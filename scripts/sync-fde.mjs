@@ -503,6 +503,7 @@ function videoUrl(url) {
   const yt = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/);
   return yt ? { kind: "youtube", id: yt[1] } : { kind: "file", src: url };
 }
+const videoKey = (v) => (v.kind === "youtube" ? `yt:${v.id}` : `file:${v.src}`);
 
 // ---------------------------------------------------------------- zoom word
 
@@ -1013,7 +1014,7 @@ function resourceList(extras) {
         const rawTitle = get("title");
         rows.push({
           id,
-          title: rawTitle.replace(/https?:\/\/\S+/g, "").trim(),
+          title: rawTitle.replace(/https?:\/\/\S+/g, "").replace(/\s{2,}/g, " ").trim(),
           url: (rawTitle.match(/https?:\/\/\S+/) || [])[0] || "",
           kind: get("kind"),
           date: get("date"),
@@ -1115,18 +1116,39 @@ function renderExtra(x, notes, extras) {
   <span class="numeral" aria-hidden="true">${esc(x.id)}</span>
 </header>`;
 
+  // 영상: frontmatter our_video(우리 영상)가 있으면 그걸 맨 위에 크게, 원본(url)이 다르면 아래 "원본 강연" 칸에 작게
+  const ours = m.our_video ? videoUrl(m.our_video) : null;
+  const main = ours || vu;
+  const orig = ours && vu && videoKey(vu) !== videoKey(ours) ? vu : null;
+  const screenOf = (v, label, loading = "lazy") => v.kind === "youtube"
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" title="${esc(label)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="${loading}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+    : `<video controls playsinline preload="metadata" src="${esc(v.src)}"></video>`;
+  const watchLabel = (v) => `${v.kind === "youtube" ? "유튜브에서 보기" : "원본 열기"} <span aria-hidden="true">↗</span>`;
+  const officialLink = m.official_page ? outLink(m.official_page, `${orig ? "공식 강연 페이지" : "원문 보기"} <span aria-hidden="true">↗</span>`, "go go-out") : "";
+
   let videoRoom = "";
-  if (vu) {
-    const screen = vu.kind === "youtube"
-      ? `<iframe src="https://www.youtube-nocookie.com/embed/${vu.id}?rel=0" title="${esc(x.id)} 영상: ${esc(x.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
-      : `<video controls playsinline preload="metadata" src="${esc(vu.src)}"></video>`;
-    videoRoom = `<section class="room r-video" style="${room("ink", "butter", "80%")}" aria-labelledby="h-v">
+  if (main) {
+    const mainUrl = ours ? m.our_video : m.url;
+    // 우리 영상 = 원본(url 과 같음)이면 길이·언어가 그 영상 것, 원본이 따로 있으면 그 칸에 붙여요
+    const mainUnder = orig ? ["우리말 요약 영상", m.our_video_length].filter(Boolean) : [m.length, m.language].filter(Boolean);
+    const origRoom = orig ? `<div class="orig" aria-labelledby="h-vo">
+      <div class="orig-screen screen">${screenOf(orig, `${x.id} 원본 강연: ${x.title}`)}</div>
+      <div class="orig-copy">
+        <p class="mono orig-mark">원본 강연</p>
+        <h3 id="h-vo">${inline(x.title)}</h3>
+        <p class="mono orig-meta">${[m.length, m.language, m.source].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join("")}</p>
+        <div class="go-row">${outLink(m.url, watchLabel(orig), "go go-out")}${officialLink}</div>
+      </div>
+    </div>` : "";
+    videoRoom = `<section class="room r-video${orig ? " has-orig" : ""}" style="${room("ink", "butter", "80%")}" aria-labelledby="h-v">
   <div class="inner">
-    ${mark(vu.kind === "youtube" ? "영상" : "자료")}
+    ${mark(ours ? "우리 영상" : main.kind === "youtube" ? "영상" : "자료")}
     <h2 id="h-v" class="title">먼저 보고, <span class="ser">아래에서</span> 정리해요</h2>
-    <div class="screen">${screen}</div>
-    <div class="under"><span>${esc([m.length, m.language].filter(Boolean).join(" · "))}</span><span>${esc(m.source || "")}</span></div>
-    <div class="go-row ext-links">${outLink(m.url, `${vu.kind === "youtube" ? "유튜브에서 보기" : "원본 열기"} <span aria-hidden="true">↗</span>`, "go go-out")}${m.official_page ? outLink(m.official_page, `공식 강연 페이지 <span aria-hidden="true">↗</span>`, "go go-out") : ""}</div>
+    <div class="screen">${screenOf(main, `${x.id} ${ours ? "우리 영상" : "영상"}: ${x.title}`, "eager")}</div>
+    <div class="under"><span>${esc(mainUnder.join(" · "))}</span><span>${esc(ours ? (orig ? "" : m.source || "") : m.source || "")}</span></div>
+    <div class="go-row ext-links">${outLink(mainUrl, watchLabel(main), "go go-out")}${orig ? "" : officialLink}</div>
+    ${hasSlides(x.id) ? `<div class="go-row slide-row">${link(slideHref(x.id), `<span aria-hidden="true">▶</span> 슬라이드로 보기`, "go go-slide")}<span class="slide-hint">장면을 넘기며 같은 내용을 음성·자막으로</span></div>` : ""}
+    ${origRoom}
   </div>
 </section>`;
   }

@@ -11,6 +11,16 @@
       "마지막엔 파일럿 계획서 한 장"
     ]
   },
+  "slideExtras": [
+    {
+      "id": "X01",
+      "title": "FDE는 왜 존재하는가 — Kevin Bai FDE 101 요약"
+    },
+    {
+      "id": "X02",
+      "title": "MCP가 이제 '일하는 법'까지 들고 옵니다"
+    }
+  ],
   "sessions": {
     "S01": {
       "video": "https://youtu.be/ZH9xzCGXthI",

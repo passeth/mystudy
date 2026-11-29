@@ -13,6 +13,8 @@
  *   claude-fde-course/slides-overlay/ ──copy──▶ _shared/mystudy_*  (mystudy 쪽 덧붙임: 강의 이동·위치 표시)
  *                                    + 세션 페이지마다 <link>/<script> 한 줄씩 삽입 (--check 에서도 다시 맞춰요)
  *   추가 자료 xNN/ (42편 밖, 선택)    ──▶ 그대로 복사 + _shared/mystudy_extras.js (fde.config.json slideExtras + xNN 폴더)
+ *                                    + assets/study_data.js 의 노트 경로·영상을 사이트 자료 노트(frontmatter our_video, 없으면 url)로 맞춤
+ *                                    + 아래 패널에 "영상" 탭(맨 앞)을 넣어요
  *
  * 원본 폴더는 읽기만 해요. 묶음이 다 만들어지지 않았으면(세션 폴더·_shared 누락) 복사하지 않고 멈춰요.
  * 다 가져온 뒤에는 `npm run fde:render` 로 세션 페이지의 "슬라이드로 보기" 버튼을 다시 만들어요.
@@ -107,6 +109,71 @@ function applyOverlay() {
     pages++;
   }
   return { files: files.length, pages, extras };
+}
+
+const EXTRA_NOTE_DIR = join(root, "claude-fde-course", "source", "extra");
+const YT_ID = /(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/;
+
+/** 자료 노트 frontmatter 에서 한 줄 값 (our_video, url …) */
+function frontValue(md, key) {
+  const fm = md.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  const m = fm && fm[1].match(new RegExp(`^${key}:\\s*["']?([^"'\\r\\n]+?)["']?\\s*$`, "m"));
+  return m ? m[1].trim() : "";
+}
+
+/** 추가 자료 xNN 슬라이드: 아래 패널(학습 자료 + 영상)이 사이트 노트와 우리 영상을 가리키게 맞춰요.
+ *  묶음의 study_data.js 는 notePath 가 비어 있고, 영상은 원본 강연(또는 없음)이라서요. 여러 번 돌려도 같아요. */
+function patchExtras(lessons) {
+  const out = [];
+  if (!existsSync(outDir)) return out;
+  for (const e of readdirSync(outDir, { withFileTypes: true })) {
+    if (!e.isDirectory() || !EXTRA_DIR.test(e.name)) continue;
+    const slug = lessons.bySession.get(e.name);
+    const dataFile = join(outDir, e.name, "assets", "study_data.js");
+    const pageFile = join(outDir, e.name, "index.html");
+    if (!slug || !existsSync(dataFile) || !existsSync(pageFile)) { out.push(`${e.name.toUpperCase()}(노트 없음, 그대로)`); continue; }
+    const mdFile = join(EXTRA_NOTE_DIR, `${slug}.md`);
+    const md = existsSync(mdFile) ? readFileSync(mdFile, "utf8") : "";
+    const ourVideo = frontValue(md, "our_video");
+    const videoUrl = ourVideo || frontValue(md, "url");
+    const ytId = (videoUrl.match(YT_ID) || [])[1] || "";
+
+    const raw = readFileSync(dataFile, "utf8");
+    const jm = raw.match(/window\.STUDY_DATA\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+    if (!jm) throw new Error(`${relative(root, dataFile)}: window.STUDY_DATA={…} 형식이 아니에요`);
+    const data = JSON.parse(jm[1]);
+    data.noteSlug = slug;
+    data.notePath = `/t/${TOPIC}/${slug}`;
+    if (ytId) {
+      data.youtubeUrl = videoUrl;
+      data.youtubeId = ytId;
+      const sources = Array.isArray(data.sources) ? data.sources : [];
+      if (!sources.some((t) => String(t).includes(ytId))) {
+        sources.unshift(`${ourVideo ? "우리 영상" : "영상"}: ${data.title || ""} ${videoUrl}`.replace(/\s+/g, " "));
+      }
+      data.sources = sources;
+    }
+    const next = `window.STUDY_DATA=${JSON.stringify(data)};\n`;
+    if (next !== raw) writeFileSync(dataFile, next);
+
+    // 아래 패널: "영상" 탭을 맨 앞에(기본 탭), 원본 강연 이름표는 "영상"으로
+    const before = readFileSync(pageFile, "utf8");
+    let html = before;
+    if (ytId) {
+      html = html.replace(/(<div class="study-tabs"[^>]*>)([\s\S]*?)(\n?\s*<\/div>)/, (_m, open, tabs, close) => {
+        const rest = tabs.replace(/\s*<button[^>]*data-tab="video"[^>]*>[\s\S]*?<\/button>/, "").replace(/aria-selected="true"/g, 'aria-selected="false"');
+        return `${open}\n    <button class="study-tab" type="button" role="tab" data-tab="video" aria-selected="true">영상</button>${rest}${close}`;
+      });
+      html = html
+        .replace(/(<button id="btn-study"[^>]*?)aria-label="[^"]*"/, '$1aria-label="학습 자료 및 영상 열기"')
+        .replace(/(<button id="btn-study"[^>]*?)title="[^"]*"/, '$1title="학습 자료 · 영상"')
+        .replace(/(<section id="study-sheet"[^>]*?)aria-label="[^"]*"/, '$1aria-label="학습 자료 및 영상"')
+        .replace(/(<div class="panel-hdr-title">[\s\S]*?<span>[^<]*?)\s*·\s*원본 강연(<\/span>)/, "$1$2");
+    }
+    if (html !== before) writeFileSync(pageFile, html);
+    out.push(`${e.name.toUpperCase()} → ${slug}${ytId ? ` · 영상 ${ytId}${ourVideo ? "(우리 영상)" : ""}` : " · 영상 없음"}`);
+  }
+  return out;
 }
 
 function resolveSrc() {
@@ -218,6 +285,8 @@ function main() {
 
   // 링크·슬래시 보정을 먼저 해야 추가 자료 제목을 읽을 때 <title> 이 그대로예요(순서 무관), 덧붙임은 그다음
   const { total, changed, broken, extraFallback } = fixLinks(lessons);
+  const patched = patchExtras(lessons);
+  if (patched.length) console.log(`✓ extras: 아래 패널 노트·영상 맞춤 — ${patched.join(" · ")}`);
   const ov = applyOverlay();
   if (ov.files) {
     const ex = ov.extras.length ? ov.extras.map((x) => `${x.id}${x.available ? "" : "(준비 중)"}`).join(", ") : "없음(목록에서 숨김)";
