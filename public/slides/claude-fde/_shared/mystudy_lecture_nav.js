@@ -3,6 +3,9 @@
    - 마지막 장면이 끝나면 "다음 강의" 안내(자동 넘김이 켜져 있으면 취소 가능한 카운트다운)
    - 강의 목록 패널: 지금 위치 카드, 현재 코스·세션 강조, 코스별 완료 수
    - 단축키: Shift+→ / N 다음 강의, Shift+← / P 이전 강의 (→/← 장면 이동과 따로)
+   - 추가 자료(xNN, 42편 밖): 목록 맨 아래 "추가 자료" 묶음에서 골라 들어가요. 다음/이전 이동은 S01~S42만 오가요.
+     항목은 window.MYSTUDY_EXTRAS(npm run fde:slides 가 fde.config.json slideExtras + xNN 폴더로 만듦)와
+     CURRICULUM 안의 X로 시작하는 세션을 합쳐요. 0개면 묶음을 숨겨요.
 
    이 파일은 mystudy 저장소(claude-fde-course/slides-overlay/)가 원본이에요.
    `npm run fde:slides` 가 public/slides/claude-fde/_shared/ 로 복사하고 각 세션 페이지에 넣어요.
@@ -16,23 +19,78 @@
   const EP = window.EPISODE || {};
   const C = window.CUES || {};
   const STUDY = window.STUDY_DATA || {};
-  const pathSid = (location.pathname.match(/\/(s\d{2})\/?(?:index\.html)?$/i) || [])[1];
+  const pathSid = (location.pathname.match(/\/([sx]\d{2})\/?(?:index\.html)?$/i) || [])[1];
   const CUR = String(EP.session || C.session || STUDY.session || pathSid || '').toUpperCase();
   const STORAGE_KEY = 'claude_fde_completed_v1'; // study_panels.js 와 같은 키
 
-  const courses = (CURR.courses || []).filter(c => Array.isArray(c.sessions) && c.sessions.length);
+  const isExtraId = id => /^X\d+$/i.test(String(id || ''));
+  // study_panels.js 가 그리는 코스 순서 그대로(목록 꾸미기에 씀)
+  const allCourses = (CURR.courses || []).filter(c => Array.isArray(c.sessions) && c.sessions.length);
+  // 본 강의(S01~S42) 코스만. 추가 자료(X..) 세션은 빼요.
+  const mainOf = new Map();
+  const courses = [];
+  allCourses.forEach(c => {
+    const main = c.sessions.filter(s => !isExtraId(s.id));
+    if (!main.length) { mainOf.set(c, null); return; }
+    const mc = main.length === c.sessions.length ? c : { ...c, sessions: main };
+    mainOf.set(c, mc);
+    courses.push(mc);
+  });
   const flat = [];
   courses.forEach((c, ci) => c.sessions.forEach(s => flat.push({ ...s, course: c, courseIdx: ci })));
-  const curIdx = flat.findIndex(s => s.id === CUR);
-  if (curIdx < 0 || !document.getElementById('app-main')) return;
 
-  const cur = flat[curIdx];
+  // 추가 자료 목록
+  const extras = [];
+  const addExtra = (x, fromCurriculum) => {
+    if (!x || !x.id) return;
+    const id = String(x.id).toUpperCase();
+    if (!isExtraId(id)) return;
+    const have = extras.find(e => e.id === id);
+    if (have) {
+      if (fromCurriculum && x.available !== false) have.available = true;
+      return;
+    }
+    extras.push({
+      id,
+      slug: String(x.slug || id.toLowerCase()),
+      title: String(x.title || id),
+      durText: x.durText || '',
+      available: x.available !== false,
+    });
+  };
+  (Array.isArray(window.MYSTUDY_EXTRAS) ? window.MYSTUDY_EXTRAS : []).forEach(x => addExtra(x, false));
+  allCourses.forEach(c => c.sessions.forEach(x => addExtra(x, true)));
+  extras.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+  const curIdx = flat.findIndex(s => s.id === CUR);
+  const extraIdx = curIdx < 0 ? extras.findIndex(x => x.id === CUR) : -1;
+  if ((curIdx < 0 && extraIdx < 0) || !document.getElementById('app-main')) return;
+  const isExtra = extraIdx >= 0;
+
+  const readDone = () => {
+    try {
+      const arr = JSON.parse(window.localStorage.getItem('claude_fde_completed_v1') || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  };
   const findAvail = (from, step) => {
     for (let i = from; i >= 0 && i < flat.length; i += step) if (flat[i].available !== false) return flat[i];
     return null;
   };
-  const prev = findAvail(curIdx - 1, -1);
-  const next = findAvail(curIdx + 1, 1);
+  let cur, prev, next;
+  if (isExtra) {
+    // 추가 자료에선 "다음"이 본 강의 이어 듣기(아직 완료 안 한 첫 편)예요. 이전은 없어요.
+    const doneNow = readDone();
+    cur = { ...extras[extraIdx], isExtra: true, course: null, courseIdx: -1 };
+    prev = null;
+    next = flat.find(s => s.available !== false && !doneNow.has(s.id)) || findAvail(0, 1);
+  } else {
+    cur = flat[curIdx];
+    prev = findAvail(curIdx - 1, -1);
+    next = findAvail(curIdx + 1, 1);
+  }
   // 공식 코스(C1~C11)만 셉니다. 캡스톤(CAP)처럼 번호 밖 묶음은 "캡스톤"으로 따로 보여요.
   const isOfficial = c => /^C\d+$/i.test(c.id || '');
   const official = courses.filter(isOfficial);
@@ -42,6 +100,8 @@
     : `${totalCourses}개 코스 마무리`);
   const totalSessions = flat.length;
   const homePath = CURR.courseHomePath || '/t/claude-fde/0000-course-home';
+  const mainDone = done => flat.filter(s => done.has(s.id)).length;
+  const extraCount = () => `추가 자료 ${extraIdx + 1}/${extras.length}`;
 
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -83,7 +143,9 @@
     const wrap = document.createElement('div');
     wrap.className = `ln-track ${cls || ''}`;
     wrap.setAttribute('role', 'img');
-    wrap.setAttribute('aria-label', `전체 ${totalSessions}편 중 ${curIdx + 1}번째 강의 · 완료 ${done.size}편`);
+    wrap.setAttribute('aria-label', isExtra
+      ? `본 강의 ${totalSessions}편 · 완료 ${mainDone(done)}편 (지금은 추가 자료)`
+      : `전체 ${totalSessions}편 중 ${curIdx + 1}번째 강의 · 완료 ${mainDone(done)}편`);
     courses.forEach((c, ci) => {
       const g = document.createElement('span');
       g.className = 'ln-track-course' + (ci === cur.courseIdx ? ' is-current' : '');
@@ -110,6 +172,15 @@
 
   const navBtn = (dir, target) => {
     const isNext = dir === 'next';
+    if (isExtra && !isNext) {
+      return `<span class="ln-nav ln-prev is-disabled" aria-disabled="true" title="추가 자료는 강의 목록에서 골라 들어요">
+        <span class="ln-arrow" aria-hidden="true">+</span><span class="ln-nav-txt"><small>42편 밖</small><b>추가 자료</b></span></span>`;
+    }
+    if (isExtra && target) {
+      return `<a class="ln-nav ln-next" href="${esc(hrefOf(target))}" data-ln="next"
+        aria-label="본 강의 이어 듣기: ${esc(target.id)} ${esc(target.title)} (단축키 Shift+→)"
+        title="본 강의 이어 듣기 · ${esc(target.id)} ${esc(target.title)} (Shift+→ 또는 N)"><span class="ln-nav-txt"><small>본 강의 이어 듣기 <kbd>Shift+→</kbd></small><b>${esc(target.id)}</b></span><span class="ln-arrow" aria-hidden="true">›</span></a>`;
+    }
     const label = isNext ? '다음 강의' : '이전 강의';
     const key = isNext ? 'Shift+→' : 'Shift+←';
     const arrow = isNext ? '›' : '‹';
@@ -132,14 +203,17 @@
     <div class="ln-row">
       ${navBtn('prev', prev)}
       <button type="button" class="ln-where" aria-controls="toc-drawer" title="강의 목록 열기">
-        <span class="ln-line ln-course">
+        <span class="ln-line ln-course">${isExtra ? `
+          <span class="ln-tag is-extra">추가</span>
+          <span class="ln-count">추가 자료</span>
+          <span class="ln-name">42편 밖 · 강의 목록에서 골라 듣기</span>` : `
           <span class="ln-tag">${esc(cur.course.id)}</span>
           <span class="ln-count">${esc(courseCount(cur.course))}</span>
-          <span class="ln-name">${esc(cur.course.title)}</span>
+          <span class="ln-name">${esc(cur.course.title)}</span>`}
         </span>
         <span class="ln-line ln-sess">
           <span class="ln-tag is-acc">${esc(cur.id)}</span>
-          <span class="ln-count">세션 ${curIdx + 1}/${totalSessions}</span>
+          <span class="ln-count">${isExtra ? esc(extraCount()) : `세션 ${curIdx + 1}/${totalSessions}`}</span>
           <span class="ln-name ln-sess-title">${esc(cur.title)}</span>
           <span class="ln-scene" id="ln-scene">표지</span>
         </span>
@@ -221,6 +295,21 @@
 
   function endHtml() {
     const done = readCompleted();
+    if (isExtra) {
+      return `
+        <div class="ln-end-card" role="dialog" aria-modal="false" aria-labelledby="ln-end-h">
+          <div class="ln-end-kicker">✓ 추가 자료 ${esc(cur.id)} 끝</div>
+          ${next ? `<div class="ln-end-label">본 강의 이어 듣기</div>
+          <h2 id="ln-end-h" class="ln-end-title"><span class="ln-tag is-acc">${esc(next.id)}</span> ${esc(next.title)}</h2>
+          <p class="ln-end-sub">${esc(next.course.id)} ${esc(next.course.title)} · ${esc(courseCount(next.course))} · 본 강의 완료 ${mainDone(done)}/${totalSessions}</p>` : `<h2 id="ln-end-h" class="ln-end-title">${esc(cur.title)}</h2>`}
+          <div class="ln-end-actions">
+            ${next ? `<a class="ln-btn is-primary" href="${esc(hrefOf(next))}" data-ln-focus>${esc(next.id)} 듣기 →</a>` : ''}
+            <button type="button" class="ln-btn" data-ln-act="toc">강의 목록</button>
+            <button type="button" class="ln-btn" data-ln-act="replay">이 자료 다시 ↺</button>
+            <button type="button" class="ln-btn is-ghost" data-ln-act="close">닫기</button>
+          </div>
+        </div>`;
+    }
     if (!next) {
       const missing = flat.filter(s => !done.has(s.id));
       const firstMissing = missing[0];
@@ -228,7 +317,7 @@
         <div class="ln-end-card" role="dialog" aria-modal="false" aria-labelledby="ln-end-h">
           <div class="ln-end-kicker">✓ ${esc(cur.id)} 완료 · 마지막 강의</div>
           <h2 id="ln-end-h" class="ln-end-title">Claude FDE 코스를 끝까지 들었어요</h2>
-          <p class="ln-end-sub">${totalCourses}개 코스${courses.length > totalCourses ? '와 캡스톤' : ''} · ${totalSessions}편 중 완료 표시 <b>${done.size}편</b>${
+          <p class="ln-end-sub">${totalCourses}개 코스${courses.length > totalCourses ? '와 캡스톤' : ''} · ${totalSessions}편 중 완료 표시 <b>${mainDone(done)}편</b>${
             firstMissing ? ` · 아직 안 들은 강의 ${missing.length}편 (처음: ${esc(firstMissing.id)})` : ''}</p>
           <div class="ln-end-actions">
             <a class="ln-btn is-primary" href="${esc(homePath)}" data-ln-focus>코스 홈으로 ↗</a>
@@ -275,6 +364,10 @@
         const act = e.target.closest('[data-ln-act]')?.dataset.lnAct;
         if (e.target === endEl || act === 'close') hideEnd();
         else if (act === 'cancel') cancelCountdown();
+        else if (act === 'toc') {
+          hideEnd();
+          window.__studyPanels?.openToc();
+        }
         else if (act === 'replay') {
           hideEnd();
           player()?.goTo(0, 'jump');
@@ -293,7 +386,7 @@
     }, 80);
 
     const s = sceneInfo();
-    if (next && s.auto) {
+    if (next && s.auto && !isExtra) {
       const cd = endEl.querySelector('.ln-cd');
       const n = endEl.querySelector('.ln-cd-n');
       const fill = endEl.querySelector('.ln-cd-fill');
@@ -380,15 +473,22 @@
       });
     }
     const done = readCompleted();
+    const rowCourse = isExtra
+      ? `<div class="ln-toc-row"><span class="ln-tag is-extra">추가</span><span><b>추가 자료</b></span><span class="ln-toc-name">42편 밖 · 아래 묶음에서 골라 듣기</span></div>`
+      : `<div class="ln-toc-row"><span class="ln-tag is-dark">${esc(cur.course.id)}</span><span><b>${esc(courseCount(cur.course))}</b></span><span class="ln-toc-name">${esc(cur.course.title)}</span></div>`;
+    const rowSess = `<div class="ln-toc-row"><span class="ln-tag is-acc">${esc(cur.id)}</span><span>${isExtra ? `<b>${esc(extraCount())}</b>` : `세션 <b>${curIdx + 1}</b>/${totalSessions}`}</span><span class="ln-toc-name">${esc(cur.title)}</span></div>`;
+    const prevBtn = isExtra
+      ? '<span class="ln-btn is-small is-disabled">추가 자료</span>'
+      : (prev ? `<a href="${esc(hrefOf(prev))}" data-ln="prev" class="ln-btn is-small">‹ 이전 ${esc(prev.id)}</a>` : '<span class="ln-btn is-small is-disabled">첫 강의</span>');
+    const nextBtn = next
+      ? `<a href="${esc(hrefOf(next))}" data-ln="next" class="ln-btn is-small is-primary">${isExtra ? '본 강의' : '다음'} ${esc(next.id)} ›</a>`
+      : `<a href="${esc(homePath)}" class="ln-btn is-small is-primary">코스 홈 ↗</a>`;
     tocCard.innerHTML = `
       <div class="ln-toc-k">지금 듣는 위치</div>
-      <div class="ln-toc-row"><span class="ln-tag is-dark">${esc(cur.course.id)}</span><span><b>${esc(courseCount(cur.course))}</b></span><span class="ln-toc-name">${esc(cur.course.title)}</span></div>
-      <div class="ln-toc-row"><span class="ln-tag is-acc">${esc(cur.id)}</span><span>세션 <b>${curIdx + 1}</b>/${totalSessions}</span><span class="ln-toc-name">${esc(cur.title)}</span></div>
-      <div class="ln-toc-row"><span class="ln-toc-scene" id="ln-toc-scene"></span><span class="ln-toc-done">완료 ${done.size}/${totalSessions}</span></div>
-      <div class="ln-toc-nav">
-        ${prev ? `<a href="${esc(hrefOf(prev))}" data-ln="prev" class="ln-btn is-small">‹ 이전 ${esc(prev.id)}</a>` : '<span class="ln-btn is-small is-disabled">첫 강의</span>'}
-        ${next ? `<a href="${esc(hrefOf(next))}" data-ln="next" class="ln-btn is-small is-primary">다음 ${esc(next.id)} ›</a>` : `<a href="${esc(homePath)}" class="ln-btn is-small is-primary">코스 홈 ↗</a>`}
-      </div>`;
+      ${rowCourse}
+      ${rowSess}
+      <div class="ln-toc-row"><span class="ln-toc-scene" id="ln-toc-scene"></span><span class="ln-toc-done">본 강의 완료 ${mainDone(done)}/${totalSessions}</span></div>
+      <div class="ln-toc-nav">${prevBtn}${nextBtn}</div>`;
     tocCard.insertBefore(buildTrack('ln-track-toc'), tocCard.querySelector('.ln-toc-nav'));
     syncScene();
   }
@@ -396,10 +496,17 @@
   function decorateCourses() {
     if (!tocCourses) return;
     const done = readCompleted();
-    [...tocCourses.querySelectorAll('details.toc-course')].forEach((det, i) => {
-      const c = courses[i];
-      if (!c || det.dataset.lnDone === '1') return;
+    [...tocCourses.querySelectorAll('details.toc-course:not(.ln-extras)')].forEach((det, i) => {
+      const src = allCourses[i];
+      if (!src || det.dataset.lnDone === '1') return;
       det.dataset.lnDone = '1';
+      const c = mainOf.get(src);
+      if (!c) { det.hidden = true; return; } // 추가 자료만 든 코스는 아래 "추가 자료" 묶음으로
+      // 본 코스 안에 섞인 X 세션 줄은 숨겨요
+      [...det.querySelectorAll('.toc-session')].forEach(el => {
+        const code = el.querySelector('.toc-sess-code');
+        if (code && isExtraId(code.textContent.trim())) el.hidden = true;
+      });
       const isCur = c === cur.course;
       det.classList.toggle('ln-is-current-course', isCur);
       if (isCur) det.open = true;
@@ -414,6 +521,47 @@
     });
   }
 
+  function renderExtras() {
+    if (!tocCourses || !extras.length) return;
+    if (tocCourses.querySelector('details.ln-extras')) return;
+    const done = readCompleted();
+    const det = document.createElement('details');
+    det.className = 'toc-course ln-extras' + (isExtra ? ' ln-is-current-course' : '');
+    det.dataset.lnDone = '1';
+    det.open = true;
+    det.innerHTML = `
+      <summary class="toc-course-sum">
+        <span class="toc-course-sum-l">
+          <span class="toc-course-tag ln-extras-tag">추가</span>
+          <span class="toc-course-name">추가 자료 · 42편 밖</span>
+        </span>
+        <span class="ln-course-meta">${isExtra ? '<span class="ln-course-now">지금</span>' : ''}<span class="ln-course-cnt">${extras.length}편</span></span>
+        <span class="toc-course-chev" aria-hidden="true">▸</span>
+      </summary>
+      <div class="toc-course-list">${extras.map(x => {
+        const here = isExtra && x.id === cur.id;
+        const tag = x.available ? 'a' : 'div';
+        const attrs = x.available
+          ? `href="../${esc(x.slug)}/"${here ? ' aria-current="page"' : ''}`
+          : 'aria-disabled="true"';
+        const badge = here ? '<span class="toc-sess-badge is-now">현재</span>'
+          : (!x.available ? '<span class="toc-sess-badge">준비 중</span>' : '');
+        return `<${tag} class="toc-session${here ? ' is-current' : ''}${x.available ? '' : ' is-pending'}" ${attrs}>
+          ${done.has(x.id) ? '<span class="toc-check" title="완료">✓</span>' : ''}
+          <span class="toc-sess-code">${esc(x.id)}</span>
+          <span class="toc-sess-title">${esc(x.title)}</span>
+          <span class="toc-sess-meta">${x.durText ? `<span class="toc-sess-dur">${esc(x.durText)}</span>` : ''}${badge}</span>
+        </${tag}>`;
+      }).join('')}</div>`;
+    tocCourses.appendChild(det);
+  }
+
+  // study_panels.js 는 완료 수를 모든 저장 항목으로 세서, 추가 자료를 들으면 43/42 처럼 보일 수 있어요. 본 강의만 다시 세요.
+  function fixProgressPill() {
+    const pill = document.getElementById('toc-prog-pill');
+    if (pill) pill.textContent = `완료 ${mainDone(readCompleted())} / ${totalSessions}`;
+  }
+
   function scrollCurrentIntoView() {
     const el = tocCourses && tocCourses.querySelector('.toc-session.is-current');
     if (!el) return;
@@ -421,8 +569,13 @@
   }
 
   if (tocCourses) {
-    new MutationObserver(() => decorateCourses()).observe(tocCourses, { childList: true });
-    decorateCourses();
+    const decorateAll = () => {
+      decorateCourses();
+      renderExtras();
+      fixProgressPill();
+    };
+    new MutationObserver(decorateAll).observe(tocCourses, { childList: true });
+    decorateAll();
   }
   const drawer = document.getElementById('toc-drawer');
   if (drawer) {
@@ -432,6 +585,8 @@
       if (open && !wasOpen) {
         renderTocCard();
         decorateCourses();
+        renderExtras();
+        fixProgressPill();
         setTimeout(scrollCurrentIntoView, 60);
       }
       wasOpen = open;
@@ -507,7 +662,10 @@
   (window.__ready || Promise.resolve()).then(() => setTimeout(syncOverlayMetrics, 60));
 
   window.__lectureNav = {
-    current: () => ({ id: cur.id, course: cur.course.id, courseLabel: courseCount(cur.course), sessionIdx: curIdx + 1, totalSessions, totalCourses }),
+    current: () => (isExtra
+      ? { id: cur.id, extra: true, extraLabel: extraCount(), totalSessions, totalCourses }
+      : { id: cur.id, course: cur.course.id, courseLabel: courseCount(cur.course), sessionIdx: curIdx + 1, totalSessions, totalCourses }),
+    extras: () => extras.map(x => ({ ...x })),
     prev: prev && prev.id,
     next: next && next.id,
     showEnd,

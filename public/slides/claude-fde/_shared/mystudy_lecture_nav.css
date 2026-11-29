@@ -385,3 +385,9 @@ body.is-overlay .ln-cd { margin-top: 8px; }
 @media (min-height: 600px) {
   .ln-toc-card { position: sticky; top: -12px; z-index: 3; }
 }
+
+/* ---------- 추가 자료 (xNN, 42편 밖) ---------- */
+.ln-tag.is-extra { background: #5D9DC5; color: #fff; }
+.toc-course-tag.ln-extras-tag { background: #5D9DC5; color: #fff; }
+.toc-course.ln-extras { border-style: dashed; }
+.toc-course.ln-extras.ln-is-current-course { border-style: solid; }
