@@ -13,6 +13,7 @@ claude-fde-course/
   fde.config.json    # 원본 경로, 공식 경로 링크, 세션별 영상 URL·포스터
   assets/fde.css     # 세션·코스 홈 공통 스타일
   assets/fde.js      # 진행 상태(완료 체크, localStorage)
+  slides-overlay/    # 슬라이드 강의에 덧붙이는 mystudy 코드 (강의 이동·위치 표시, 여기서 고치기)
 scripts/sync-fde.mjs # 원본 → 스냅샷 → public/lessons/claude-fde/*.html
 scripts/sync-fde-slides.mjs  # 슬라이드 묶음 → public/slides/claude-fde/ (+ 링크 후처리)
 public/lessons/claude-fde/   # 생성 결과 (커밋함. 직접 고치지 않기)
@@ -139,7 +140,35 @@ git add public/slides/claude-fde public/lessons/claude-fde && git commit
   1. 묶음 안의 `/t/claude-fde/<id>` 링크를 `public/lessons/claude-fde/`의 실제 노트 파일과 맞춰요.
      세션 번호(`sNN-`)가 같은 노트로 바꾸고, 코스 홈은 `0000-course-home`으로. 맞출 수 없는 링크가 있으면 실패해요.
   2. `index.html`마다 `<!-- mystudy:trailing-slash -->` 한 줄을 넣어, 끝 슬래시 없이 열렸을 때 슬래시를 붙여 다시 열어요.
-- 사본만 다시 검사: `npm run fde:slides -- --check`.
+  3. `claude-fde-course/slides-overlay/`의 `lecture_nav.{js,css}`를 `_shared/mystudy_lecture_nav.*`로 복사하고,
+     세션 페이지마다 `<!-- mystudy:lecture-nav -->` 줄(내용 해시 `?v=` 포함)을 `study_panels` 다음에 넣어요.
+- 사본만 다시 검사 + 덧붙임 다시 넣기: `npm run fde:slides -- --check`.
+
+### 강의 이동·위치 표시 (mystudy 덧붙임)
+
+묶음(`_shared/slide_player.js`, `study_panels.js`)은 고치지 않고, `window.__slidePlayer`·`window.__studyPanels`와
+`slideplayer:change`·`slideplayer:session-complete` 이벤트만 써요. 고칠 땐 `slides-overlay/`를 고치고 `npm run fde:slides -- --check`.
+
+- 위치 막대: 코스 n/11 · 세션 n/42 · 장면 n/N, 이전/다음 강의 버튼, 42편 진행 막대(코스별 묶음, 완료는 진하게, 현재는 주황).
+  데스크톱·세로는 무대 위에 늘 보이고, 휴대폰 가로는 아래 컨트롤 바로 위에 함께 떴다 숨어요(자막은 그만큼 더 올라가요). 누르면 강의 목록.
+- 마지막 장면이 끝나면 다음 강의 안내(제목·코스·길이). "자동 넘김"이 켜져 있으면 10초 카운트다운, "자동 넘김 취소"·Esc·다른 키로 멈춰요.
+  S42 다음엔 코스 완료 안내(코스 홈, 아직 안 들은 첫 강의). 다른 강의로 넘어가면 브라우저가 소리 자동 재생을 허락할 때만 바로 시작하고,
+  아니면 시작 버튼을 강조해 기다려요.
+- 강의 목록 패널: 맨 위 "지금 듣는 위치" 카드, 현재 코스 펼침·강조, 코스마다 완료 수, 현재 세션으로 스크롤.
+- 단축키: `Shift+→`/`N` 다음 강의, `Shift+←`/`P` 이전 강의 (`→`/`←`는 그대로 장면 이동).
+- 캡스톤(CAP, S42)은 11개 코스 밖이라 "11개 코스 마무리"로 보여요.
+
+### 추가 자료 (xNN, 42편 밖)
+
+본 강의 순서(S01~S42) 밖의 슬라이드 강의예요. 강의 목록 맨 아래 "추가 자료" 묶음에서 골라 들어가요.
+
+- 번들: 묶음 폴더에 `x02/`처럼 넣고 `npm run fde:slides`. 형식은 `sNN/`과 같아요(`index.html` + `assets/`). 있으면 검사하고, 없어도 괜찮아요.
+- 목록 데이터: `fde.config.json`의 `slideExtras`(예: `[{ "id": "X02", "title": "MCP 서버가 이제 스킬까지 보내 준다" }]`, `slug`·`durText`는 선택)
+  와 묶음의 `xNN/` 폴더를 합쳐 `_shared/mystudy_extras.js`를 만들어요. 폴더가 아직 없는 항목은 "준비 중"으로 보이고,
+  봇의 `curriculum.js`에 `X..` 세션이 들어와도 같은 묶음으로 모여요. 항목이 0개면 묶음을 숨겨요.
+- 위치 표시: "추가 자료 X02 · 추가 자료 1/N". 다음/이전 강의 이동은 S01~S42만 오가요. 추가 자료에서 `Shift+→`는
+  "본 강의 이어 듣기"(아직 완료 안 한 첫 편), `Shift+←`는 아무것도 안 해요. 완료 수(n/42)는 본 강의만 세요.
+- 추가 자료 안의 `/t/claude-fde/xNN-…` 링크는 사이트에 노트가 없으면 코스 홈으로 바꾸고 알림만 띄워요(실패하지 않아요).
 
 ### 용량
 
