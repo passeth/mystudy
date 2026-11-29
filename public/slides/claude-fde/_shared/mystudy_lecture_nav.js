@@ -65,10 +65,17 @@
     return { idx: st.slideIdx, total: st.totalSlides, mode: st.mode, auto: st.autoAdvance };
   }
 
+  // 자동 넘김이 켜져 있으면 다음 강의에서도 이어지게 주소에 실어 보내요
+  const autoOn = () => { const p = player(); return !!(p && p.getState().autoAdvance); };
+  const withAuto = href => (autoOn() && !/[?&]auto=1/.test(href) ? `${href}&auto=1` : href);
   function goLecture(target) {
     if (!target) return;
-    location.href = hrefOf(target);
+    location.href = withAuto(hrefOf(target));
   }
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="?continue=1"]');
+    if (a) a.setAttribute('href', withAuto(a.getAttribute('href')));
+  }, true);
 
   /* ---------- 42편 진행 막대 (코스별 묶음) ---------- */
   function buildTrack(cls) {
@@ -295,6 +302,11 @@
       const t0 = Date.now();
       countdown = {
         timer: setInterval(() => {
+          // 카운트다운 중에 아래 컨트롤에서 자동 넘김을 끄면 멈춰요
+          if (!autoOn()) {
+            cancelCountdown();
+            return;
+          }
           const left = AUTO_SEC - (Date.now() - t0) / 1000;
           if (left <= 0) {
             cancelCountdown();
@@ -434,9 +446,25 @@
   }
 
   /* ---------- 다음/이전 강의로 넘어와서 열렸을 때 ---------- */
+  // 0.1초 무음 WAV (8kHz·8bit·mono). 소리 자동 재생 허락 여부만 확인하는 용도예요.
+  const SILENT_WAV = (() => {
+    const n = 800;
+    const b = new Uint8Array(44 + n);
+    const v = new DataView(b.buffer);
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    str(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+    let bin = '';
+    b.forEach(x => { bin += String.fromCharCode(x); });
+    return `data:audio/wav;base64,${btoa(bin)}`;
+  })();
   const params = new URLSearchParams(location.search);
   if (params.has('continue')) {
+    const carryAuto = params.get('auto') === '1';
     params.delete('continue');
+    params.delete('auto');
     try {
       const qs = params.toString();
       history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
@@ -445,21 +473,32 @@
     const start = document.getElementById('btn-start');
     if (hint) hint.innerHTML = `<b>${esc(cur.id)}</b> 이어 듣기 준비됨 · 소리가 나도록 ▶ 강의 시작을 눌러 주세요`;
     if (start) start.classList.add('ln-pulse');
-    // 브라우저가 소리 자동 재생을 허락하면 바로 시작, 아니면 시작 버튼을 기다려요
+    // 브라우저가 "소리 나는" 자동 재생을 허락할 때만 바로 시작, 아니면 시작 버튼을 기다려요.
+    // 소리 없는(음소거·볼륨 0) 재생만 허락하는 브라우저도 있어서, 음소거하지 않은 무음 소리로 확인해요.
     const ready = window.__ready || Promise.resolve();
     ready.then(() => {
       const pl0 = player();
-      const firstAudio = pl0 && pl0.slides && pl0.slides[0] && pl0.slides[0].audio;
-      if (!firstAudio) return;
-      const probe = new Audio(firstAudio);
-      probe.volume = 0;
+      if (!pl0) return;
+      if (carryAuto && !pl0.getState().autoAdvance) pl0.toggleAuto();
+      const begin = () => {
+        const pl = player();
+        if (pl && pl.getState().slideIdx < 0) pl.start();
+      };
+      try {
+        if (typeof navigator.getAutoplayPolicy === 'function') {
+          if (navigator.getAutoplayPolicy('mediaelement') === 'allowed') begin();
+          return;
+        }
+      } catch (_) {}
+      const probe = new Audio(SILENT_WAV);
+      probe.muted = false;
+      probe.volume = 1;
       let p;
       try { p = probe.play(); } catch (_) { return; }
       if (!p || typeof p.then !== 'function') return;
       p.then(() => {
         try { probe.pause(); } catch (_) {}
-        const pl = player();
-        if (pl && pl.getState().slideIdx < 0) pl.start();
+        begin();
       }).catch(() => {});
     });
   }
