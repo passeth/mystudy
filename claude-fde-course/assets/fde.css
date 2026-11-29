@@ -262,6 +262,27 @@ details.ans.big > summary { font-size: 1.05rem; }
 .check-list > li > a { font-weight: 700; text-decoration-color: var(--accent); }
 .check-list ul { list-style: disc; padding-left: 1.2em; margin-top: 4px; color: #4b4648; }
 
+/* 추가 자료: 코스 홈 목록, 세션 페이지 "함께 보면 좋은 자료", 자료 페이지 */
+.xlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.xcard { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: var(--shadow); }
+.xhead { display: flex; align-items: center; gap: 10px; }
+.xid { font-size: 13px; color: var(--cardnum); letter-spacing: .06em; }
+.xcard h3 { font: 700 1.12rem/1.45 var(--f-kr); letter-spacing: -.02em; }
+.xcard h3 a { text-decoration: none; }
+.xcard h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+.xmeta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; opacity: .8; }
+.xwhy { font-size: 14.5px; line-height: 1.6; }
+.xwhy::before { content: "→ "; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chips .mono { margin-right: 4px; opacity: .75; }
+.chip { font: 700 12px var(--f-kr); color: var(--ink); border: 1px solid rgba(32,30,31,.45); border-radius: 999px; padding: 2px 10px; text-decoration: none; white-space: nowrap; }
+a.chip:hover { background: var(--ink); color: var(--paper); }
+.xcard .go-row { margin-top: auto; }
+.r-tt .xcard { box-shadow: none; border-color: transparent; }
+.r-tt .pager { margin-bottom: clamp(10px, 3vw, 30px); }
+.go-out { background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); }
+.go-out:hover { background: var(--ink); color: var(--paper); border-color: var(--paper); }
+
 /* 밤 */
 .night { background: var(--night); color: var(--paper); padding: 60px var(--gut-r) calc(env(safe-area-inset-bottom, 0px) + 60px) var(--gut); }
 .night .inner { gap: 14px; font-size: 14px; }

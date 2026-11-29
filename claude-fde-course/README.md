@@ -1,13 +1,14 @@
 # Claude FDE 스터디 (사이트 섹션 원본)
 
-사이트 경로: `/t/claude-fde` (코스 홈: `/t/claude-fde/0000-course-home`, 세션: `/t/claude-fde/s01-next-token-prediction` …)
+사이트 경로: `/t/claude-fde` (코스 홈: `/t/claude-fde/0000-course-home`, 세션: `/t/claude-fde/s01-next-token-prediction` …, 추가 자료: `/t/claude-fde/x01-fde-101-kevin-bai` …)
 
 이 폴더는 Study_FDE 봇이 쓴 세션 노트를 사이트로 옮길 때 쓰는 **스냅샷과 설정**이에요.
 노트의 원본은 봇 폴더(`/Users/passeth/.orca/bots/study-fde/study/`)에 있고, 이 저장소에서는 고치지 않아요.
 
 ```text
 claude-fde-course/
-  source/            # 봇 원본에서 복사한 README.md + s01~s42 노트 (자동, 직접 고치지 않기)
+  source/            # 봇 원본에서 복사한 README.md + s01~s42 노트 + resources.md (자동, 직접 고치지 않기)
+  source/extra/      # 봇 원본 extra/xNN-*.md 추가 자료 노트 (자동, 직접 고치지 않기)
   overview.md        # 코스 홈 위쪽 소개 글 (사이트용으로 직접 쓰는 글)
   fde.config.json    # 원본 경로, 공식 경로 링크, 세션별 영상 URL·포스터
   assets/fde.css     # 세션·코스 홈 공통 스타일
@@ -28,10 +29,30 @@ git add claude-fde-course public/lessons/claude-fde && git commit
 
 - 다른 위치에서 가져오려면 `npm run fde:sync -- --src <study 폴더 또는 study/course 폴더>` 또는 `FDE_SRC=<경로> npm run fde:sync`.
 - 원본 없이 화면만 다시 만들 때(스타일·변환기 수정 뒤): `npm run fde:render`.
-- 가져오는 것: `README.md`(커리큘럼 표), `sNN-*.md` 노트, 설정에 적힌 이미지(1MB 이하).
+- 가져오는 것: `README.md`(커리큘럼 표), `sNN-*.md` 노트, `resources.md`(추가 자료 목록), `extra/xNN-*.md`(추가 자료 노트), 설정에 적힌 이미지(1MB 이하).
 - 가져오지 않는 것: `_official-outline-*.txt`(공식 개요 원문 메모), `_template.md`, `classroom.html`, `_needs-check.md`, 영상 파일.
   "확인이 필요한 곳" 목록은 노트 본문의 `(확인 필요)` 표시에서 직접 모아서 코스 홈에 보여 줘요.
 - 원본에서 지워진 노트는 스냅샷과 사이트에서도 지워져요.
+
+## 추가 자료 (42개 세션 밖의 강연·글)
+
+새 자료는 **봇 폴더에 파일 하나 넣고 sync** 하면 돼요.
+
+1. `<study>/course/extra/xNN-<짧은-이름>.md` 를 만든다(형식은 `x01-fde-101-kevin-bai.md`를 따라).
+   frontmatter에서 쓰는 값: `id`, `kind`(예: `추가 자료 (외부 영상)`), `title`, `source`, `url`(유튜브면 임베드),
+   `official_page`, `published`, `length`, `language`, `related_sessions: [S35, S36]`.
+2. `<study>/course/resources.md` 표에 한 줄 추가(`| ID | 자료 | 종류 | 날짜 | 연결 세션 | 노트 |`).
+3. `npm run fde:sync` → `npm run build` → `git add claude-fde-course public/lessons/claude-fde public/manifest.json` 후 커밋·PR.
+
+만들어지는 것:
+
+- 자료 페이지 `/t/claude-fde/xNN-…`: 위에 영상(유튜브 → youtube-nocookie 16:9 임베드, 그 밖의 링크 → `<video>`),
+  유튜브·공식 강연 페이지 링크, 아래에 노트 전체. 노트 안의 `<details><summary>…</summary> … </details>`는 접힌 채로 보여요.
+  `## 출처`는 맨 아래 밤 영역으로, `## 우리 코스와 연결` 표 첫 칸의 `S35` 같은 번호는 세션 링크가 돼요.
+- 코스 홈 시간표 아래 "추가 자료" 칸: `resources.md` 표 순서대로(제목, 종류·길이, 날짜, 연결 세션). 표에 없는 자료 파일은
+  frontmatter로 끝에 붙고, 노트를 못 찾은 행은 링크 없이 보여요(둘 다 sync가 경고).
+- `related_sessions`의 세션 페이지 끝 "함께 보면 좋은 자료" 카드. 세션 노트는 고치지 않아요.
+  카드의 한 줄 설명은 자료의 `## 우리 코스와 연결` 표에서 그 세션 줄을 가져와요.
 
 ## 페이지 디자인: 강의실(무대 세트)
 
