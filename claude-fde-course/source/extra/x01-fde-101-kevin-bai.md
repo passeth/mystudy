@@ -10,13 +10,15 @@ length: "17:48"
 language: 영어 (자동 생성 자막만 있음)
 related_sessions: [S35, S36, S37, S42]
 added: 2026-11-30
+our_video: https://youtu.be/a-SEosnG-QI
 ---
 
 # 추가 자료 X01 · Forward Deployed Engineering 101 (Kevin Bai)
 
 > 비공식 학습 노트예요. 영상 내용을 우리말로 정리한 것이고, 강연 원문을 옮겨 적지는 않았어요. 원문과 수정된 자막은 [AI Engineer 공식 강연 페이지](https://ai.engineer/talks/KwhgfwOSToQ-forward-deployed-engineering-101)에 있어요.
 
-**영상:** https://youtu.be/KwhgfwOSToQ · 17분 48초 · 2026-07-28 공개
+**우리말 3분 요약 영상:** https://youtu.be/a-SEosnG-QI
+**원본 영상:** https://youtu.be/KwhgfwOSToQ · 17분 48초 · 2026-07-28 공개
 **발표자:** Kevin Bai. Anthropic Applied AI 팀 소속이에요(발표 당시). 그 전에는 Rippling에서 FDE 팀의 첫 멤버로 1년 만에 약 25명 규모로 키웠고, 그보다 앞서 Palantir에서 일했어요.
 
 ## 왜 보면 좋은가
