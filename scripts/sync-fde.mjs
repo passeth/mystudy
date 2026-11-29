@@ -8,9 +8,12 @@
  *
  * 흐름
  *   <src>/course/README.md, sNN-*.md   ──import──▶  claude-fde-course/source/   (커밋되는 스냅샷)
+ *   <src>/course/resources.md, extra/xNN-*.md ─────▶  claude-fde-course/source/(extra/)  (추가 자료)
  *   <src>/course/img/<poster>          ──import──▶  public/lessons/claude-fde/img/
  *   claude-fde-course/source + overview.md + fde.config.json
  *                                       ──render──▶  public/lessons/claude-fde/*.html
+ *   추가 자료 xNN-*.md                   ──render──▶  public/lessons/claude-fde/xNN-*.html
+ *                                                     + 코스 홈 "추가 자료" 목록, related_sessions 세션 페이지의 "함께 보면 좋은 자료"
  *
  * 원본 폴더는 읽기만 해요. _official-outline-*.txt, _template.md, classroom.html,
  * 영상 파일(mp4)은 가져오지 않아요. 영상은 외부에 올린 뒤 fde.config.json의
@@ -27,6 +30,8 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const courseDir = join(root, "claude-fde-course");
 const snapshotDir = join(courseDir, "source");
+const extraSnapDir = join(snapshotDir, "extra");
+const EXTRA_RE = /^x\d{2}-.*\.md$/;
 const configFile = join(courseDir, "fde.config.json");
 const overviewFile = join(courseDir, "overview.md");
 const TOPIC = "claude-fde";
@@ -55,13 +60,22 @@ function importFromSource() {
   const { courseSrc, videoSrc } = resolveSrc();
   mkdirSync(snapshotDir, { recursive: true });
   const wanted = readdirSync(courseSrc).filter(
-    (f) => f === "README.md" || /^s\d{2}-.*\.md$/.test(f)
+    (f) => f === "README.md" || f === "resources.md" || /^s\d{2}-.*\.md$/.test(f)
   );
   // 원본에서 사라진 노트는 스냅샷에서도 지운다
   for (const f of readdirSync(snapshotDir)) {
     if (f.endsWith(".md") && !wanted.includes(f)) rmSync(join(snapshotDir, f));
   }
   for (const f of wanted) copyFileSync(join(courseSrc, f), join(snapshotDir, f));
+
+  // 추가 자료: <src>/course/extra/xNN-*.md → source/extra/ (원본에서 사라진 자료는 지운다)
+  const extraSrc = join(courseSrc, "extra");
+  const extras = existsSync(extraSrc) ? readdirSync(extraSrc).filter((f) => EXTRA_RE.test(f)) : [];
+  mkdirSync(extraSnapDir, { recursive: true });
+  for (const f of readdirSync(extraSnapDir)) {
+    if (f.endsWith(".md") && !extras.includes(f)) rmSync(join(extraSnapDir, f));
+  }
+  for (const f of extras) copyFileSync(join(extraSrc, f), join(extraSnapDir, f));
 
   const images = new Set(
     [
@@ -87,7 +101,7 @@ function importFromSource() {
   const videos = existsSync(videoSrc)
     ? readdirSync(videoSrc).filter((f) => /^s\d{2}\.mp4$/i.test(f))
     : [];
-  console.log(`✓ import: ${wanted.length}개 파일 → claude-fde-course/source/`);
+  console.log(`✓ import: ${wanted.length}개 파일 → claude-fde-course/source/, 추가 자료 ${extras.length}개 → source/extra/`);
   return videos.map((f) => "S" + f.slice(1, 3));
 }
 
@@ -105,7 +119,9 @@ function inline(raw) {
   let t = esc(raw);
   t = t.replace(/`([^`]+)`/g, (_m, c) => hold(`<code>${c.replace(CHECK_RE, CHECK_BADGE)}</code>`));
   t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, label, href) =>
-    hold(`<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`)
+    hold(href.startsWith("/")
+      ? `<a href="${href}" target="_top">${label}</a>`
+      : `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`)
   );
   t = t.replace(/https?:\/\/[^\s<>"\u0000]+/g, (url) => {
     let u = url;
@@ -132,6 +148,8 @@ const HEAD_RE = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
 const HR_RE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/;
 const QUOTE_RE = /^ {0,3}>/;
 const LIST_RE = /^(\s*)([-*+]|\d{1,3}[.)])\s+(.*)$/;
+// 노트 안에 직접 쓴 <details><summary>…</summary> … </details> (추가 자료의 접힌 정답)
+const DETAILS_RE = /^\s*<details\b[^>]*>(.*)$/i;
 const isTableSep = (l) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(l);
 // 표 행 나누기: \| 는 칸 구분이 아니라 글자 | 로 남긴다
 const splitRow = (l) =>
@@ -141,7 +159,7 @@ const splitRow = (l) =>
 function startsBlock(lines, i) {
   const l = lines[i];
   return (
-    FENCE_RE.test(l) || HEAD_RE.test(l) || HR_RE.test(l) || QUOTE_RE.test(l) || LIST_RE.test(l) ||
+    FENCE_RE.test(l) || HEAD_RE.test(l) || HR_RE.test(l) || QUOTE_RE.test(l) || LIST_RE.test(l) || DETAILS_RE.test(l) ||
     (l.includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1]))
   );
 }
@@ -198,6 +216,24 @@ function renderBlocks(lines, opts = {}) {
   while (i < lines.length) {
     const line = lines[i];
     if (isBlank(line)) { i++; continue; }
+
+    const det = line.match(DETAILS_RE);
+    if (det) {
+      // 접힌 채로 두고, 안쪽은 Markdown으로 그린다. 닫는 </details>까지(중첩 고려) 모은다.
+      const inner = [det[1]];
+      let depth = 1 - (det[1].match(/<\/details>/gi) || []).length;
+      i++;
+      while (depth > 0 && i < lines.length) {
+        const l = lines[i++];
+        depth += (l.match(/<details\b/gi) || []).length - (l.match(/<\/details>/gi) || []).length;
+        inner.push(l);
+      }
+      let text = inner.join("\n").replace(/<\/details>\s*$/i, "");
+      let summary = "펼쳐 보기";
+      text = text.replace(/^\s*<summary>([\s\S]*?)<\/summary>/i, (_m, t) => { summary = t.trim(); return ""; });
+      out.push(`<details class="ans big"><summary>${inline(summary)}</summary><div class="md">${renderBlocks(text.split("\n"))}</div></details>`);
+      continue;
+    }
 
     const fence = line.match(FENCE_RE);
     if (fence) {
@@ -626,7 +662,7 @@ function labRoom(lab, theme, ix) {
 
 // ---------------------------------------------------------------- session page
 
-function renderSession(n, all, idx, courses) {
+function renderSession(n, all, idx, courses, relatedExtras = []) {
   const { meta } = n;
   const theme = THEMES[n.courseIdx % THEMES.length];
   const pos = n.posInCourse;
@@ -830,7 +866,7 @@ ${lab}
 ${noteRoom}
 ${fdeRoom}
 ${cardsRoom}
-${extras}
+${[extras, relatedExtrasRoom(relatedExtras, byId, n.id)].filter(Boolean).join("\n")}
 ${endRoom}
 </main>
 ${night(srcHtml)}`;
@@ -846,7 +882,7 @@ ${night(srcHtml)}`;
 
 // ---------------------------------------------------------------- course home
 
-function renderHome(courses, notes, overviewMd) {
+function renderHome(courses, notes, overviewMd, resources = []) {
   const byId = new Map(notes.map((n) => [n.id, n]));
   const total = notes.length;
   const first = notes[0];
@@ -895,6 +931,14 @@ ${hero}
     ${ledger(courses, byId)}
   </div>
 </section>
+${resources.length ? `<section class="room r-plain r-extras" id="extras" aria-labelledby="h-x">
+  <div class="inner">
+    ${mark("추가 자료")}
+    <h2 id="h-x" class="title">42개 세션 밖에서 <span class="ser">함께</span> 볼 자료</h2>
+    <p class="lead">공식 경로 밖의 강연·글이에요. 자료마다 우리말 정리 노트와 확인 문제가 있고, 연결된 세션 페이지 끝에도 걸려 있어요.</p>
+    <ul class="xlist">${resources.map((r) => extraCard(r, byId)).join("\n")}</ul>
+  </div>
+</section>` : ""}
 <section class="room r-plain" aria-labelledby="h-chk">
   <div class="inner">
     ${mark("확인이 필요한 곳")}
@@ -911,6 +955,235 @@ ${night()}
     title: "Claude FDE 스터디 — 코스 홈",
     description: `11개 코스 → ${total}개 세션 시간표, 진도, 확인이 필요한 곳`,
     body,
+  });
+}
+
+// ---------------------------------------------------------------- extras (추가 자료)
+
+const extraHref = (x) => `/t/${TOPIC}/${x.slug}`;
+const outLink = (href, html, cls = "") =>
+  `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ""}>${html}</a>`;
+
+/** source/extra/xNN-*.md → 추가 자료 노트 */
+function loadExtras() {
+  const files = existsSync(extraSnapDir) ? readdirSync(extraSnapDir).filter((f) => EXTRA_RE.test(f)).sort() : [];
+  return files.map((f) => {
+    const raw = readFileSync(join(extraSnapDir, f), "utf8");
+    const { meta, body } = parseFrontmatter(raw);
+    const { title, pre, sections } = splitSections(body);
+    const id = String(meta.id || "X" + f.slice(1, 3)).toUpperCase();
+    const rel = Array.isArray(meta.related_sessions) ? meta.related_sessions : String(meta.related_sessions || "").split(",");
+    const related = rel.map((s) => String(s).trim().toUpperCase()).filter((s) => /^S\d{2}$/.test(s));
+    return {
+      id, slug: f.replace(/\.md$/, ""), file: f, meta, pre, sections, related,
+      title: meta.title || title || id, heading: title || meta.title || id,
+    };
+  });
+}
+
+/** "추가 자료 (외부 영상)" + "17:48" → "외부 영상 17:48" */
+const extraKindWord = (x) => (String(x.meta.kind || "").match(/\(([^)]+)\)/) || [])[1] || x.meta.kind || "자료";
+const extraKind = (x) => [extraKindWord(x), x.meta.length].filter(Boolean).join(" ");
+
+/** 자료 frontmatter로 만든 목록 한 줄 (세션 페이지용) */
+const extraRow = (x) => ({
+  id: x.id, title: x.title, url: x.meta.url || "", kind: extraKind(x), date: x.meta.published || "", related: x.related, x,
+});
+
+/**
+ * 코스 홈 목록: resources.md 의 표(ID | 자료 | 종류 | 날짜 | 연결 세션 | 노트)를 그대로 따른다.
+ * 표에 없는 자료 파일은 frontmatter로 채워 뒤에 붙이고, 노트를 못 찾은 행은 링크 없이 보여 준다.
+ */
+function resourceList(extras) {
+  const file = join(snapshotDir, "resources.md");
+  const rows = [];
+  if (existsSync(file)) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    for (let i = 0; i + 1 < lines.length; i++) {
+      if (!(lines[i].includes("|") && isTableSep(lines[i + 1]))) continue;
+      const head = splitRow(lines[i]);
+      const col = (re) => head.findIndex((h) => re.test(h));
+      const c = { id: col(/^ID$/i), title: col(/자료|제목/), kind: col(/종류/), date: col(/날짜/), rel: col(/연결/), note: col(/노트|파일/) };
+      if (c.id < 0) continue;
+      for (let j = i + 2; j < lines.length && lines[j].includes("|") && !isBlank(lines[j]); j++) {
+        const cells = splitRow(lines[j]);
+        const get = (k) => (c[k] >= 0 ? cells[c[k]] || "" : "");
+        const id = get("id").toUpperCase();
+        if (!/^X\d{2}$/.test(id)) continue;
+        const rawTitle = get("title");
+        rows.push({
+          id,
+          title: rawTitle.replace(/https?:\/\/\S+/g, "").trim(),
+          url: (rawTitle.match(/https?:\/\/\S+/) || [])[0] || "",
+          kind: get("kind"),
+          date: get("date"),
+          related: get("rel").split(/[,\s·]+/).map((s) => s.trim().toUpperCase()).filter((s) => /^S\d{2}$/.test(s)),
+          noteFile: basename(get("note").replace(/`/g, "").trim()),
+        });
+      }
+      break;
+    }
+  } else if (extras.length) {
+    console.warn("! source/resources.md 가 없어요. 추가 자료 목록을 노트 frontmatter로 만들어요.");
+  }
+  const out = rows.map((r) => {
+    const x = extras.find((e) => e.file === r.noteFile) || extras.find((e) => e.id === r.id);
+    if (!x) console.warn(`! resources.md ${r.id}: 노트(${r.noteFile || "칸 비어 있음"})를 source/extra/ 에서 못 찾아 링크 없이 보여요.`);
+    return { ...r, x };
+  });
+  for (const x of extras) {
+    if (out.some((r) => r.x === x)) continue;
+    console.warn(`! ${x.file}: resources.md 표에 없어서 frontmatter로 목록 끝에 붙여요.`);
+    out.push(extraRow(x));
+  }
+  return out;
+}
+
+/** 자료의 "우리 코스와 연결" 표에서 그 세션 줄의 설명 */
+function connectionNote(x, sid) {
+  const sec = x.sections.find((s) => s.title.includes("코스와 연결"));
+  if (!sec) return "";
+  for (const l of sec.lines) {
+    if (!l.trim().startsWith("|")) continue;
+    const cells = splitRow(l);
+    if (new RegExp(`^${sid}(?!\\d)`).test(cells[0]) && cells[1]) return cells[1];
+  }
+  return "";
+}
+
+function sessionChips(ids, byId) {
+  return ids.map((id) => {
+    const n = byId.get(id);
+    return n
+      ? `<a class="chip" href="${sessionHref(n)}" target="_top" title="${esc(n.short)}">${esc(id)}</a>`
+      : `<span class="chip">${esc(id)}</span>`;
+  }).join("");
+}
+
+/** 자료 카드: 코스 홈(연결 세션 칩) / 세션 페이지(이 세션과의 연결 지점) */
+function extraCard(r, byId, sid = "") {
+  const href = r.x ? extraHref(r.x) : "";
+  const why = sid && r.x ? connectionNote(r.x, sid) : "";
+  const tag = /영상/.test(r.kind) ? `<span class="tag v">영상</span>` : `<span class="tag n">자료</span>`;
+  const go = href
+    ? link(href, sid ? "자료 보기 →" : "보러 가기 →", "go")
+    : r.url ? outLink(r.url, "원문 보기 ↗", "go") : "";
+  return `<li class="xcard rise">
+    <p class="xhead"><span class="mono xid">${esc(r.id)}</span>${tag}</p>
+    <h3>${href ? link(href, inline(r.title)) : inline(r.title)}</h3>
+    <p class="xmeta mono">${[r.kind, r.date].filter(Boolean).map((t) => `<span>${inline(t)}</span>`).join("")}</p>
+    ${why ? `<p class="xwhy">${inline(why)}</p>` : ""}
+    ${!sid && r.related.length ? `<p class="chips"><span class="mono small">연결 세션</span>${sessionChips(r.related, byId)}</p>` : ""}
+    ${go ? `<div class="go-row">${go}</div>` : ""}
+  </li>`;
+}
+
+/** 세션 페이지 끝: frontmatter related_sessions 로 붙는 "함께 보면 좋은 자료" */
+function relatedExtrasRoom(rows, byId, sid) {
+  if (!rows.length) return "";
+  return `<section class="room r-plain r-extras" id="extras" aria-labelledby="h-x">
+  <div class="inner">
+    ${mark("함께 보면 좋은 자료")}
+    <h2 id="h-x" class="title">이 세션과 <span class="ser">함께</span> 보면 좋아요</h2>
+    <ul class="xlist">${rows.map((r) => extraCard(r, byId, sid)).join("\n")}</ul>
+  </div>
+</section>`;
+}
+
+function renderExtra(x, notes, extras) {
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  const m = x.meta;
+  const vu = m.url ? videoUrl(m.url) : null;
+
+  // 표의 첫 칸 세션 번호(S35 …)는 세션 페이지로 연결
+  const linkSessions = (lines) => lines.map((l) =>
+    l.replace(/^(\s*\|\s*)(S\d{2})(?!\d)/, (m0, p, id) => (byId.has(id) ? `${p}[${id}](${sessionHref(byId.get(id))})` : m0)));
+
+  const lines = [
+    [extraKind(x), m.language].filter(Boolean).join(" · "),
+    [m.published && `${m.published} 공개`, m.source].filter(Boolean).join(" · "),
+    x.related.length ? `함께 볼 세션 ${x.related.join(" · ")}` : "",
+  ].filter(Boolean);
+
+  const hero = `<header class="room hero type" style="${room("bottle", "beige", "78%")}">
+  <div class="copy">
+    ${mark(`추가 자료 · ${esc(extraKindWord(x))}`).replace('class="mark"', 'class="mark land"')}
+    <h1 class="land l2">${accent(x.title)}</h1>
+    <div class="lines land l3">${lines.map((l) => `<span>${inline(l)}</span>`).join("")}</div>
+    <span class="by">${esc(x.id)} · 비공식 학습 노트</span>
+  </div>
+  <span class="numeral" aria-hidden="true">${esc(x.id)}</span>
+</header>`;
+
+  let videoRoom = "";
+  if (vu) {
+    const screen = vu.kind === "youtube"
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${vu.id}?rel=0" title="${esc(x.id)} 영상: ${esc(x.title)}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+      : `<video controls playsinline preload="metadata" src="${esc(vu.src)}"></video>`;
+    videoRoom = `<section class="room r-video" style="${room("ink", "butter", "80%")}" aria-labelledby="h-v">
+  <div class="inner">
+    ${mark(vu.kind === "youtube" ? "영상" : "자료")}
+    <h2 id="h-v" class="title">먼저 보고, <span class="ser">아래에서</span> 정리해요</h2>
+    <div class="screen">${screen}</div>
+    <div class="under"><span>${esc([m.length, m.language].filter(Boolean).join(" · "))}</span><span>${esc(m.source || "")}</span></div>
+    <div class="go-row ext-links">${outLink(m.url, `${vu.kind === "youtube" ? "유튜브에서 보기" : "원본 열기"} <span aria-hidden="true">↗</span>`, "go go-out")}${m.official_page ? outLink(m.official_page, `공식 강연 페이지 <span aria-hidden="true">↗</span>`, "go go-out") : ""}</div>
+  </div>
+</section>`;
+  }
+
+  const block = (title, ls, id = "") =>
+    `<div class="block"${id ? ` id="${id}"` : ""}><h2><span class="mono">##</span>${inline(title)}</h2><div class="md">${renderBlocks(linkSessions(ls))}</div></div>`;
+  const body = x.sections.filter((s) => s.title !== "출처");
+  const noteRoom = `<section class="room r-note" aria-label="노트">
+  <div class="inner">
+    <div class="page">
+      ${nonBlank(x.pre) ? block("먼저 읽기", x.pre) : ""}
+      ${body.map((s) => block(s.title, s.lines)).join("\n")}
+    </div>
+  </div>
+</section>`;
+
+  const relCards = x.related.map((id) => {
+    const n = byId.get(id);
+    if (!n) return "";
+    const why = connectionNote(x, id);
+    return `<li class="xcard rise">
+    <p class="xhead"><span class="mono xid">${esc(id)}</span><span class="tag n">세션</span></p>
+    <h3>${link(sessionHref(n), inline(n.short))}</h3>
+    ${why ? `<p class="xwhy">${inline(why)}</p>` : ""}
+    <div class="go-row">${link(sessionHref(n), "세션으로 →", "go")}</div>
+  </li>`;
+  }).join("\n");
+  const k = extras.indexOf(x);
+  const prev = extras[k - 1];
+  const next = extras[k + 1];
+  const endRoom = `<section class="room r-tt" style="${room("cobalt", "cobalt")}" id="related" aria-labelledby="h-rel">
+  <div class="inner">
+    <nav class="pager" aria-label="자료 이동">
+      ${prev ? link(extraHref(prev), `← ${esc(prev.id)}`, "pg") : ""}
+      ${link(homeHref, "코스 홈 · 추가 자료 목록", "pg")}
+      ${next ? link(extraHref(next), `${esc(next.id)} →`, "pg pg-next") : ""}
+    </nav>
+    ${mark("연결 세션")}
+    <h2 id="h-rel" class="title">이 자료와 <span class="ser">함께</span> 볼 세션</h2>
+    ${relCards ? `<ul class="xlist">${relCards}</ul>` : ""}
+  </div>
+</section>`;
+
+  const src = x.sections.find((s) => s.title === "출처");
+  const srcHtml = src ? `<div class="sources"><p class="mono">## 출처</p><div class="md">${renderBlocks(src.lines)}</div></div>` : "";
+
+  return page({
+    title: x.heading,
+    description: [`추가 자료`, extraKind(x), m.published].filter(Boolean).join(" · "),
+    body: `${hud(`추가 자료 ${esc(x.id)}`, "#related")}
+<main>
+${hero}
+${videoRoom}
+${noteRoom}
+${endRoom}
+</main>
+${night(srcHtml)}`,
   });
 }
 
@@ -959,11 +1232,25 @@ function main() {
   copyFileSync(join(courseDir, "assets", "fde.css"), join(outDir, "fde.css"));
   copyFileSync(join(courseDir, "assets", "fde.js"), join(outDir, "fde.js"));
 
-  writeFileSync(join(outDir, `${HOME_ID}.html`), renderHome(courses, notes, readFileSync(overviewFile, "utf8")));
-  notes.forEach((n, i) => writeFileSync(join(outDir, `${n.slug}.html`), renderSession(n, notes, i, courses)));
+  const extras = loadExtras();
+  const resources = resourceList(extras);
+  const sessionIds = new Set(notes.map((n) => n.id));
+  const extrasBySession = new Map();
+  for (const x of extras) {
+    for (const sid of x.related) {
+      if (!sessionIds.has(sid)) { console.warn(`! ${x.file}: related_sessions 의 ${sid} 세션 노트가 없어요.`); continue; }
+      if (!extrasBySession.has(sid)) extrasBySession.set(sid, []);
+      extrasBySession.get(sid).push(extraRow(x));
+    }
+  }
+
+  writeFileSync(join(outDir, `${HOME_ID}.html`), renderHome(courses, notes, readFileSync(overviewFile, "utf8"), resources));
+  notes.forEach((n, i) => writeFileSync(join(outDir, `${n.slug}.html`), renderSession(n, notes, i, courses, extrasBySession.get(n.id) || [])));
+  extras.forEach((x) => writeFileSync(join(outDir, `${x.slug}.html`), renderExtra(x, notes, extras)));
 
   const checks = notes.reduce((a, n) => a + n.checks, 0);
-  console.log(`✓ render: 코스 홈 + ${notes.length}개 세션 → public/lessons/${TOPIC}/ (확인 필요 ${checks}곳)`);
+  console.log(`✓ render: 코스 홈 + ${notes.length}개 세션 + 추가 자료 ${extras.length}개 → public/lessons/${TOPIC}/ (확인 필요 ${checks}곳)`);
+  if (extras.length) console.log(`  추가 자료: ${extras.map((x) => `${x.id} → ${x.related.join(",") || "연결 세션 없음"}`).join(" · ")}`);
   console.log(`  확인 문제: 객관식 자동 채점 ${stats.auto}문항 · 서술형/상황형 예시 답 접기 ${stats.essay}문항`);
   if (stats.folded.length) console.log(`  객관식인데 접기로 대체: ${stats.folded.length}문항\n    - ${stats.folded.join("\n    - ")}`);
   if (stats.fallback.length) console.log(`  세션 전체 접기: ${stats.fallback.length}개\n    - ${stats.fallback.join("\n    - ")}`);

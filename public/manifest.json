@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T02:26:31.196Z",
+  "generatedAt": "2026-11-29T15:44:13.364Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1006,6 +1006,12 @@
           "title": "S42. 캡스톤: 파일럿 계획서 쓰기",
           "subtitle": "캡스톤 · 60분",
           "file": "lessons/claude-fde/s42-capstone-pilot-plan.html"
+        },
+        {
+          "id": "x01-fde-101-kevin-bai",
+          "title": "추가 자료 X01 · Forward Deployed Engineering 101 (Kevin Bai)",
+          "subtitle": "추가 자료 · 외부 영상 17:48 · 2026-07-28",
+          "file": "lessons/claude-fde/x01-fde-101-kevin-bai.html"
         }
       ]
     }
