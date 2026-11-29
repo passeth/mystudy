@@ -10,6 +10,8 @@
  *   <study>/slides/site/  ──copy──▶  public/slides/claude-fde/   (커밋되는 사본)
  *                         ──fix───▶  사이트 링크(/t/claude-fde/…)를 실제 노트 경로로 맞춤
  *                                    + 세션 페이지에 "끝 슬래시 보정" 한 줄 삽입
+ *   claude-fde-course/slides-overlay/ ──copy──▶ _shared/mystudy_*  (mystudy 쪽 덧붙임: 강의 이동·위치 표시)
+ *                                    + 세션 페이지마다 <link>/<script> 한 줄씩 삽입 (--check 에서도 다시 맞춰요)
  *
  * 원본 폴더는 읽기만 해요. 묶음이 다 만들어지지 않았으면(세션 폴더·_shared 누락) 복사하지 않고 멈춰요.
  * 다 가져온 뒤에는 `npm run fde:render` 로 세션 페이지의 "슬라이드로 보기" 버튼을 다시 만들어요.
@@ -19,6 +21,7 @@ import {
 } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const TOPIC = "claude-fde";
@@ -34,6 +37,41 @@ const srcArgIdx = args.indexOf("--src");
 // 정적 호스팅마다 디렉터리 처리 방식이 달라서, 페이지 안에서 한 번 보정해요.
 const SLASH_MARK = "<!-- mystudy:trailing-slash -->";
 const SLASH_FIX = `${SLASH_MARK}<script>(function(l){if(!/\\/$|\\.html$/.test(l.pathname))l.replace(l.pathname+"/"+l.search+l.hash)})(location)</script>`;
+
+// 묶음 바깥(mystudy 저장소)에서 관리하는 덧붙임. 묶음을 다시 가져와도 이 단계가 다시 넣어요.
+const OVERLAY_DIR = join(root, "claude-fde-course", "slides-overlay");
+const OVERLAY_FILES = [
+  { src: "lecture_nav.css", dest: "mystudy_lecture_nav.css", tag: (href) => `<link rel="stylesheet" href="${href}">`, after: /<link[^>]+study_panels\.css[^>]*>/i, fallback: /<\/head>/i },
+  { src: "lecture_nav.js", dest: "mystudy_lecture_nav.js", tag: (href) => `<script src="${href}"></script>`, after: /<script[^>]+study_panels\.js[^>]*><\/script>/i, fallback: /<\/body>/i },
+];
+const OVERLAY_MARK = "<!-- mystudy:lecture-nav -->";
+
+function applyOverlay() {
+  if (!existsSync(OVERLAY_DIR)) return { files: 0, pages: 0 };
+  const shared = join(outDir, "_shared");
+  const tags = OVERLAY_FILES.map((f) => {
+    const body = readFileSync(join(OVERLAY_DIR, f.src));
+    writeFileSync(join(shared, f.dest), body);
+    const v = createHash("sha1").update(body).digest("hex").slice(0, 8);
+    return { ...f, line: `${OVERLAY_MARK}${f.tag(`../_shared/${f.dest}?v=${v}`)}` };
+  });
+  const stale = new RegExp(`${OVERLAY_MARK}<(?:link|script)[^>]*mystudy_lecture_nav[^>]*>(?:</script>)?\\n?`, "g");
+  let pages = 0;
+  for (const e of readdirSync(outDir, { withFileTypes: true })) {
+    if (!e.isDirectory() || !/^s\d{2}$/.test(e.name)) continue;
+    const file = join(outDir, e.name, "index.html");
+    if (!existsSync(file)) continue;
+    const before = readFileSync(file, "utf8");
+    let html = before.replace(stale, "");
+    for (const t of tags) {
+      if (t.after.test(html)) html = html.replace(t.after, (m) => `${m}\n${t.line}`);
+      else html = html.replace(t.fallback, (m) => `${t.line}\n${m}`);
+    }
+    if (html !== before) writeFileSync(file, html);
+    pages++;
+  }
+  return { files: tags.length, pages };
+}
 
 function resolveSrc() {
   const raw = srcArgIdx >= 0 ? args[srcArgIdx + 1] : process.env.FDE_SLIDES_SRC || (config.source && join(config.source, "slides", "site"));
@@ -135,6 +173,9 @@ function main() {
   } else if (!existsSync(outDir)) {
     throw new Error(`${relative(root, outDir)} 가 없어요. 먼저 npm run fde:slides`);
   }
+
+  const ov = applyOverlay();
+  if (ov.files) console.log(`✓ overlay: 강의 이동·위치 표시 (${relative(root, OVERLAY_DIR)}/) → _shared/ · 세션 페이지 ${ov.pages}개`);
 
   const { total, changed, broken } = fixLinks(lessons);
   const uniq = [...new Set(changed)];

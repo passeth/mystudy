@@ -1,0 +1,479 @@
+/* mystudy overlay: 강의 사이 이동 + 지금 듣는 위치 표시
+   - 위쪽 위치 막대: 코스 n/11 · 세션 n/42 · 장면 n/N, 이전/다음 강의, 42편 진행 막대
+   - 마지막 장면이 끝나면 "다음 강의" 안내(자동 넘김이 켜져 있으면 취소 가능한 카운트다운)
+   - 강의 목록 패널: 지금 위치 카드, 현재 코스·세션 강조, 코스별 완료 수
+   - 단축키: Shift+→ / N 다음 강의, Shift+← / P 이전 강의 (→/← 장면 이동과 따로)
+
+   이 파일은 mystudy 저장소(claude-fde-course/slides-overlay/)가 원본이에요.
+   `npm run fde:slides` 가 public/slides/claude-fde/_shared/ 로 복사하고 각 세션 페이지에 넣어요.
+   슬라이드 묶음 쪽(_shared/slide_player.js, study_panels.js)은 고치지 않고,
+   window.__slidePlayer / window.__studyPanels / slideplayer:* 이벤트만 써요. */
+
+(() => {
+  'use strict';
+
+  const CURR = window.CURRICULUM || { courses: [] };
+  const EP = window.EPISODE || {};
+  const C = window.CUES || {};
+  const STUDY = window.STUDY_DATA || {};
+  const pathSid = (location.pathname.match(/\/(s\d{2})\/?(?:index\.html)?$/i) || [])[1];
+  const CUR = String(EP.session || C.session || STUDY.session || pathSid || '').toUpperCase();
+  const STORAGE_KEY = 'claude_fde_completed_v1'; // study_panels.js 와 같은 키
+
+  const courses = (CURR.courses || []).filter(c => Array.isArray(c.sessions) && c.sessions.length);
+  const flat = [];
+  courses.forEach((c, ci) => c.sessions.forEach(s => flat.push({ ...s, course: c, courseIdx: ci })));
+  const curIdx = flat.findIndex(s => s.id === CUR);
+  if (curIdx < 0 || !document.getElementById('app-main')) return;
+
+  const cur = flat[curIdx];
+  const findAvail = (from, step) => {
+    for (let i = from; i >= 0 && i < flat.length; i += step) if (flat[i].available !== false) return flat[i];
+    return null;
+  };
+  const prev = findAvail(curIdx - 1, -1);
+  const next = findAvail(curIdx + 1, 1);
+  // 공식 코스(C1~C11)만 셉니다. 캡스톤(CAP)처럼 번호 밖 묶음은 "캡스톤"으로 따로 보여요.
+  const isOfficial = c => /^C\d+$/i.test(c.id || '');
+  const official = courses.filter(isOfficial);
+  const totalCourses = official.length || courses.length;
+  const courseCount = c => (isOfficial(c)
+    ? `코스 ${official.indexOf(c) + 1}/${totalCourses}`
+    : `${totalCourses}개 코스 마무리`);
+  const totalSessions = flat.length;
+  const homePath = CURR.courseHomePath || '/t/claude-fde/0000-course-home';
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const pad2 = n => String(n).padStart(2, '0');
+  const hrefOf = s => `../${s.slug}/?continue=1`;
+
+  function readCompleted() {
+    try {
+      const arr = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+
+  const player = () => window.__slidePlayer || null;
+  function sceneInfo() {
+    const p = player();
+    if (!p) return { idx: -1, total: (C.scenes || []).length, mode: 'cover' };
+    const st = p.getState();
+    return { idx: st.slideIdx, total: st.totalSlides, mode: st.mode, auto: st.autoAdvance };
+  }
+
+  function goLecture(target) {
+    if (!target) return;
+    location.href = hrefOf(target);
+  }
+
+  /* ---------- 42편 진행 막대 (코스별 묶음) ---------- */
+  function buildTrack(cls) {
+    const done = readCompleted();
+    const wrap = document.createElement('div');
+    wrap.className = `ln-track ${cls || ''}`;
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', `전체 ${totalSessions}편 중 ${curIdx + 1}번째 강의 · 완료 ${done.size}편`);
+    courses.forEach((c, ci) => {
+      const g = document.createElement('span');
+      g.className = 'ln-track-course' + (ci === cur.courseIdx ? ' is-current' : '');
+      g.style.flexGrow = String(c.sessions.length);
+      g.title = `${c.id} · ${c.title}`;
+      c.sessions.forEach(s => {
+        const seg = document.createElement('span');
+        seg.className = 'ln-seg'
+          + (s.id === CUR ? ' is-current' : '')
+          + (done.has(s.id) ? ' is-done' : '');
+        seg.title = `${s.id} · ${s.title}`;
+        g.appendChild(seg);
+      });
+      wrap.appendChild(g);
+    });
+    return wrap;
+  }
+
+  /* ---------- 위쪽 위치 막대 ---------- */
+  const bar = document.createElement('div');
+  bar.id = 'lecture-bar';
+  bar.setAttribute('role', 'navigation');
+  bar.setAttribute('aria-label', '강의 위치와 강의 이동');
+
+  const navBtn = (dir, target) => {
+    const isNext = dir === 'next';
+    const label = isNext ? '다음 강의' : '이전 강의';
+    const key = isNext ? 'Shift+→' : 'Shift+←';
+    const arrow = isNext ? '›' : '‹';
+    if (!target && isNext) {
+      return `<a class="ln-nav ln-next is-finish" href="${esc(homePath)}" title="마지막 강의예요 · 코스 홈으로">
+        <span class="ln-nav-txt"><small>마지막 강의</small><b>코스 홈</b></span><span class="ln-arrow" aria-hidden="true">↗</span></a>`;
+    }
+    if (!target) {
+      return `<span class="ln-nav ln-prev is-disabled" aria-disabled="true" title="첫 강의예요">
+        <span class="ln-arrow" aria-hidden="true">‹</span><span class="ln-nav-txt"><small>이전 강의</small><b>첫 강의</b></span></span>`;
+    }
+    const txt = `<span class="ln-nav-txt"><small>${label} <kbd>${key}</kbd></small><b>${esc(target.id)}</b></span>`;
+    const arr = `<span class="ln-arrow" aria-hidden="true">${arrow}</span>`;
+    return `<a class="ln-nav ln-${dir}" href="${esc(hrefOf(target))}" data-ln="${dir}"
+      aria-label="${label}: ${esc(target.id)} ${esc(target.title)} (단축키 ${key})"
+      title="${label} · ${esc(target.id)} ${esc(target.title)} (${key} 또는 ${isNext ? 'N' : 'P'})">${isNext ? txt + arr : arr + txt}</a>`;
+  };
+
+  bar.innerHTML = `
+    <div class="ln-row">
+      ${navBtn('prev', prev)}
+      <button type="button" class="ln-where" aria-controls="toc-drawer" title="강의 목록 열기">
+        <span class="ln-line ln-course">
+          <span class="ln-tag">${esc(cur.course.id)}</span>
+          <span class="ln-count">${esc(courseCount(cur.course))}</span>
+          <span class="ln-name">${esc(cur.course.title)}</span>
+        </span>
+        <span class="ln-line ln-sess">
+          <span class="ln-tag is-acc">${esc(cur.id)}</span>
+          <span class="ln-count">세션 ${curIdx + 1}/${totalSessions}</span>
+          <span class="ln-name ln-sess-title">${esc(cur.title)}</span>
+          <span class="ln-scene" id="ln-scene">표지</span>
+        </span>
+      </button>
+      ${navBtn('next', next)}
+    </div>`;
+  bar.appendChild(buildTrack('ln-track-bar'));
+
+  const appMain = document.getElementById('app-main');
+  appMain.insertBefore(bar, appMain.firstChild);
+  document.body.classList.add('has-lecture-bar');
+
+  const sceneEl = bar.querySelector('#ln-scene');
+  function syncScene() {
+    const s = sceneInfo();
+    const txt = s.idx < 0 ? `표지 · ${s.total}장면` : `장면 ${pad2(s.idx + 1)}/${pad2(s.total)}`;
+    sceneEl.textContent = txt;
+    const card = document.getElementById('ln-toc-scene');
+    if (card) card.textContent = txt;
+  }
+
+  bar.querySelector('.ln-where').addEventListener('click', () => {
+    const sp = window.__studyPanels;
+    if (sp && typeof sp.openToc === 'function') sp.openToc();
+    else document.getElementById('btn-toc')?.click();
+  });
+  // 가로(겹침) 모드에서 막대를 만지는 동안 아래 컨트롤도 숨지 않게
+  bar.addEventListener('pointerdown', () => {
+    const p = player();
+    if (p && p.getState().overlayMode) p.showDock(true);
+  });
+
+  /* 가로(겹침) 모드: 막대가 아래 컨트롤 바로 위에 떠요. 높이를 CSS 변수로 넘겨
+     자막·시작 버튼을 그만큼 더 올려요(무대 좌표 = 화면 px / 배율). */
+  const dockEl = document.getElementById('slide-dock');
+  function syncOverlayMetrics() {
+    const st = player() ? player().getState() : null;
+    const scale = (st && st.scale) || 1;
+    const barH = bar.offsetHeight || 0;
+    const dockH = dockEl ? dockEl.offsetHeight : 0;
+    const root = document.body.style;
+    root.setProperty('--ln-dock-h', `${dockH}px`);
+    root.setProperty('--ln-bar-h', `${barH}px`);
+    root.setProperty('--ln-lift', `${Math.round(barH / scale)}px`);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => syncOverlayMetrics());
+    ro.observe(bar);
+    if (dockEl) ro.observe(dockEl);
+    const vp = document.getElementById('slide-viewport');
+    if (vp) ro.observe(vp);
+  }
+  window.addEventListener('resize', () => setTimeout(syncOverlayMetrics, 80));
+
+  /* ---------- 마지막 장면 뒤 안내 ---------- */
+  const AUTO_SEC = 10;
+  let endEl = null;
+  let countdown = null;
+
+  function cancelCountdown() {
+    if (countdown) {
+      clearInterval(countdown.timer);
+      countdown = null;
+    }
+    if (endEl) {
+      endEl.classList.remove('is-counting');
+      const cd = endEl.querySelector('.ln-cd');
+      if (cd) cd.hidden = true;
+    }
+  }
+
+  function hideEnd() {
+    cancelCountdown();
+    if (!endEl) return;
+    endEl.classList.remove('is-open');
+    endEl.setAttribute('aria-hidden', 'true');
+    bar.classList.add('is-next-ready');
+  }
+
+  function endHtml() {
+    const done = readCompleted();
+    if (!next) {
+      const missing = flat.filter(s => !done.has(s.id));
+      const firstMissing = missing[0];
+      return `
+        <div class="ln-end-card" role="dialog" aria-modal="false" aria-labelledby="ln-end-h">
+          <div class="ln-end-kicker">✓ ${esc(cur.id)} 완료 · 마지막 강의</div>
+          <h2 id="ln-end-h" class="ln-end-title">Claude FDE 코스를 끝까지 들었어요</h2>
+          <p class="ln-end-sub">${totalCourses}개 코스${courses.length > totalCourses ? '와 캡스톤' : ''} · ${totalSessions}편 중 완료 표시 <b>${done.size}편</b>${
+            firstMissing ? ` · 아직 안 들은 강의 ${missing.length}편 (처음: ${esc(firstMissing.id)})` : ''}</p>
+          <div class="ln-end-actions">
+            <a class="ln-btn is-primary" href="${esc(homePath)}" data-ln-focus>코스 홈으로 ↗</a>
+            ${firstMissing && firstMissing.id !== CUR
+              ? `<a class="ln-btn" href="${esc(hrefOf(firstMissing))}">${esc(firstMissing.id)} 듣기</a>`
+              : `<a class="ln-btn" href="${esc(hrefOf(flat[0]))}">S01부터 다시</a>`}
+            <button type="button" class="ln-btn" data-ln-act="replay">이 강의 다시 ↺</button>
+            <button type="button" class="ln-btn is-ghost" data-ln-act="close">닫기</button>
+          </div>
+        </div>`;
+    }
+    const newCourse = next.course !== cur.course;
+    return `
+      <div class="ln-end-card" role="dialog" aria-modal="false" aria-labelledby="ln-end-h">
+        <div class="ln-end-kicker">✓ ${esc(cur.id)} 강의 끝 · 세션 ${curIdx + 1}/${totalSessions}</div>
+        <div class="ln-end-label">다음 강의${newCourse ? ` · <span class="ln-newcourse">새 코스 ${esc(next.course.id)}</span>` : ''}</div>
+        <h2 id="ln-end-h" class="ln-end-title"><span class="ln-tag is-acc">${esc(next.id)}</span> ${esc(next.title)}</h2>
+        <p class="ln-end-sub">${esc(next.course.id)} ${esc(next.course.title)} · ${esc(courseCount(next.course))} · 세션 ${curIdx + 2}/${totalSessions}${next.durText ? ` · ${esc(next.durText)}` : ''}</p>
+        <div class="ln-end-actions">
+          <a class="ln-btn is-primary" href="${esc(hrefOf(next))}" data-ln-focus>다음 강의 시작 →</a>
+          <button type="button" class="ln-btn" data-ln-act="replay">이 강의 다시 ↺</button>
+          <button type="button" class="ln-btn is-ghost" data-ln-act="close">닫기</button>
+        </div>
+        <div class="ln-cd" hidden>
+          <div class="ln-cd-bar"><span class="ln-cd-fill"></span></div>
+          <span class="ln-cd-txt"><b class="ln-cd-n">${AUTO_SEC}</b>초 뒤 자동으로 넘어가요</span>
+          <button type="button" class="ln-btn is-small" data-ln-act="cancel">자동 넘김 취소</button>
+        </div>
+        <div class="ln-end-keys"><kbd>Shift+→</kbd> 다음 강의 · <kbd>Esc</kbd> 닫기</div>
+      </div>`;
+  }
+
+  function showEnd() {
+    const viewport = document.getElementById('slide-viewport');
+    if (!viewport) return;
+    if (!endEl) {
+      endEl = document.createElement('div');
+      endEl.id = 'lecture-end';
+      endEl.setAttribute('aria-hidden', 'true');
+      // 무대 클릭/스와이프(장면 이동·재생 토글)로 번지지 않게
+      ['click', 'touchstart', 'touchend', 'pointerdown'].forEach(t =>
+        endEl.addEventListener(t, e => e.stopPropagation(), { passive: t.startsWith('touch') }));
+      endEl.addEventListener('click', e => {
+        const act = e.target.closest('[data-ln-act]')?.dataset.lnAct;
+        if (e.target === endEl || act === 'close') hideEnd();
+        else if (act === 'cancel') cancelCountdown();
+        else if (act === 'replay') {
+          hideEnd();
+          player()?.goTo(0, 'jump');
+        }
+      });
+      viewport.appendChild(endEl);
+    }
+    cancelCountdown();
+    endEl.innerHTML = endHtml();
+    endEl.classList.add('is-open');
+    endEl.setAttribute('aria-hidden', 'false');
+    bar.classList.remove('is-next-ready');
+    player()?.showDock(false);
+    setTimeout(() => {
+      try { endEl.querySelector('[data-ln-focus]')?.focus({ preventScroll: true }); } catch (_) {}
+    }, 80);
+
+    const s = sceneInfo();
+    if (next && s.auto) {
+      const cd = endEl.querySelector('.ln-cd');
+      const n = endEl.querySelector('.ln-cd-n');
+      const fill = endEl.querySelector('.ln-cd-fill');
+      cd.hidden = false;
+      endEl.classList.add('is-counting');
+      const t0 = Date.now();
+      countdown = {
+        timer: setInterval(() => {
+          const left = AUTO_SEC - (Date.now() - t0) / 1000;
+          if (left <= 0) {
+            cancelCountdown();
+            goLecture(next);
+            return;
+          }
+          n.textContent = String(Math.ceil(left));
+          fill.style.transform = `scaleX(${(left / AUTO_SEC).toFixed(3)})`;
+        }, 200),
+      };
+    }
+  }
+
+  window.addEventListener('slideplayer:session-complete', () => {
+    // study_panels.js 가 같은 이벤트로 완료를 저장한 뒤 그려요
+    setTimeout(() => {
+      refreshTracks();
+      showEnd();
+    }, 30);
+  });
+  window.addEventListener('slideplayer:change', () => {
+    if (endEl && endEl.classList.contains('is-open')) hideEnd();
+    bar.classList.remove('is-next-ready');
+    syncScene();
+  });
+
+  /* ---------- 단축키 (장면 이동 →/← 보다 먼저 받아요) ---------- */
+  window.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    let target;
+    if ((e.shiftKey && e.code === 'ArrowRight') || (!e.shiftKey && e.code === 'KeyN')) target = 'next';
+    else if ((e.shiftKey && e.code === 'ArrowLeft') || (!e.shiftKey && e.code === 'KeyP')) target = 'prev';
+    else if (e.code === 'Escape' && endEl && endEl.classList.contains('is-open') && !document.body.classList.contains('panel-open')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      hideEnd();
+      return;
+    } else if (countdown && !/^(Shift|Control|Alt|Meta|CapsLock)/.test(e.key || '')) {
+      cancelCountdown(); // 다른 키를 누르면 자동 넘김을 멈춰요
+      return;
+    }
+    if (!target) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (target === 'next') {
+      if (next) goLecture(next);
+      else showEnd();
+    } else if (prev) {
+      goLecture(prev);
+    }
+  }, true);
+
+  /* ---------- 강의 목록 패널 꾸미기 ---------- */
+  const tocBody = document.querySelector('#toc-drawer .toc-body');
+  const tocCourses = document.getElementById('toc-courses-list');
+  let tocCard = null;
+
+  function renderTocCard() {
+    if (!tocBody) return;
+    if (!tocCard) {
+      tocCard = document.createElement('div');
+      tocCard.className = 'ln-toc-card';
+      tocBody.insertBefore(tocCard, tocBody.firstChild);
+      tocCard.addEventListener('click', e => {
+        const a = e.target.closest('[data-ln]');
+        if (!a) return;
+        e.preventDefault();
+        goLecture(a.dataset.ln === 'next' ? next : prev);
+      });
+    }
+    const done = readCompleted();
+    tocCard.innerHTML = `
+      <div class="ln-toc-k">지금 듣는 위치</div>
+      <div class="ln-toc-row"><span class="ln-tag is-dark">${esc(cur.course.id)}</span><span><b>${esc(courseCount(cur.course))}</b></span><span class="ln-toc-name">${esc(cur.course.title)}</span></div>
+      <div class="ln-toc-row"><span class="ln-tag is-acc">${esc(cur.id)}</span><span>세션 <b>${curIdx + 1}</b>/${totalSessions}</span><span class="ln-toc-name">${esc(cur.title)}</span></div>
+      <div class="ln-toc-row"><span class="ln-toc-scene" id="ln-toc-scene"></span><span class="ln-toc-done">완료 ${done.size}/${totalSessions}</span></div>
+      <div class="ln-toc-nav">
+        ${prev ? `<a href="${esc(hrefOf(prev))}" data-ln="prev" class="ln-btn is-small">‹ 이전 ${esc(prev.id)}</a>` : '<span class="ln-btn is-small is-disabled">첫 강의</span>'}
+        ${next ? `<a href="${esc(hrefOf(next))}" data-ln="next" class="ln-btn is-small is-primary">다음 ${esc(next.id)} ›</a>` : `<a href="${esc(homePath)}" class="ln-btn is-small is-primary">코스 홈 ↗</a>`}
+      </div>`;
+    tocCard.insertBefore(buildTrack('ln-track-toc'), tocCard.querySelector('.ln-toc-nav'));
+    syncScene();
+  }
+
+  function decorateCourses() {
+    if (!tocCourses) return;
+    const done = readCompleted();
+    [...tocCourses.querySelectorAll('details.toc-course')].forEach((det, i) => {
+      const c = courses[i];
+      if (!c || det.dataset.lnDone === '1') return;
+      det.dataset.lnDone = '1';
+      const isCur = c === cur.course;
+      det.classList.toggle('ln-is-current-course', isCur);
+      if (isCur) det.open = true;
+      const sumL = det.querySelector('.toc-course-sum-l');
+      const n = c.sessions.filter(s => done.has(s.id)).length;
+      if (sumL) {
+        const badge = document.createElement('span');
+        badge.className = 'ln-course-meta';
+        badge.innerHTML = `${isCur ? '<span class="ln-course-now">지금</span>' : ''}<span class="ln-course-cnt">${n}/${c.sessions.length}</span>`;
+        sumL.after(badge);
+      }
+    });
+  }
+
+  function scrollCurrentIntoView() {
+    const el = tocCourses && tocCourses.querySelector('.toc-session.is-current');
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center' }); } catch (_) {}
+  }
+
+  if (tocCourses) {
+    new MutationObserver(() => decorateCourses()).observe(tocCourses, { childList: true });
+    decorateCourses();
+  }
+  const drawer = document.getElementById('toc-drawer');
+  if (drawer) {
+    let wasOpen = false;
+    new MutationObserver(() => {
+      const open = drawer.classList.contains('is-open');
+      if (open && !wasOpen) {
+        renderTocCard();
+        decorateCourses();
+        setTimeout(scrollCurrentIntoView, 60);
+      }
+      wasOpen = open;
+    }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  }
+  renderTocCard();
+
+  function refreshTracks() {
+    const old = bar.querySelector('.ln-track-bar');
+    if (old) old.replaceWith(buildTrack('ln-track-bar'));
+    renderTocCard();
+  }
+
+  /* ---------- 다음/이전 강의로 넘어와서 열렸을 때 ---------- */
+  const params = new URLSearchParams(location.search);
+  if (params.has('continue')) {
+    params.delete('continue');
+    try {
+      const qs = params.toString();
+      history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+    } catch (_) {}
+    const hint = document.querySelector('#cover-overlay .cover-hint');
+    const start = document.getElementById('btn-start');
+    if (hint) hint.innerHTML = `<b>${esc(cur.id)}</b> 이어 듣기 준비됨 · 소리가 나도록 ▶ 강의 시작을 눌러 주세요`;
+    if (start) start.classList.add('ln-pulse');
+    // 브라우저가 소리 자동 재생을 허락하면 바로 시작, 아니면 시작 버튼을 기다려요
+    const ready = window.__ready || Promise.resolve();
+    ready.then(() => {
+      const pl0 = player();
+      const firstAudio = pl0 && pl0.slides && pl0.slides[0] && pl0.slides[0].audio;
+      if (!firstAudio) return;
+      const probe = new Audio(firstAudio);
+      probe.volume = 0;
+      let p;
+      try { p = probe.play(); } catch (_) { return; }
+      if (!p || typeof p.then !== 'function') return;
+      p.then(() => {
+        try { probe.pause(); } catch (_) {}
+        const pl = player();
+        if (pl && pl.getState().slideIdx < 0) pl.start();
+      }).catch(() => {});
+    });
+  }
+
+  syncScene();
+  (window.__ready || Promise.resolve()).then(() => setTimeout(syncOverlayMetrics, 60));
+
+  window.__lectureNav = {
+    current: () => ({ id: cur.id, course: cur.course.id, courseLabel: courseCount(cur.course), sessionIdx: curIdx + 1, totalSessions, totalCourses }),
+    prev: prev && prev.id,
+    next: next && next.id,
+    showEnd,
+    hideEnd,
+    cancelCountdown,
+    isCounting: () => !!countdown,
+  };
+})();
