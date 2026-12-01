@@ -152,6 +152,45 @@ function listItems(lines) {
   return collectList(lines, i).items.map((b) => b.filter((l) => !isBlank(l)).join(" ").trim());
 }
 
+const ytIdOf = (url) => (String(url || "").match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{6,})/) || [])[1] || "";
+const noteVideo = (note) => (note ? note.meta.our_video || note.meta.video || note.meta.youtube || "" : "");
+
+/** 노트의 "## 확인 문제" → study_panels.js 퀴즈 형식
+ *  **N. (객관식)** 질문 / (a) … (b) … / <details><summary>정답과 해설</summary> (c). 해설 </details> */
+function parseQuiz(note) {
+  const sec = note && note.sections.find((s) => s.title === "확인 문제");
+  if (!sec) return [];
+  const items = [];
+  let cur = null;
+  let inAns = false;
+  for (const raw of sec.lines) {
+    const l = raw.trim();
+    const q = l.match(/^\*\*(\d+)\.\s*(?:\(([^)]*)\))?\*\*\s*(.*)$/);
+    if (q && !inAns) { cur = { num: Number(q[1]), kind: q[2] || "", lines: q[3] ? [q[3]] : [], ans: [] }; items.push(cur); continue; }
+    if (!cur) continue;
+    if (/^<details/i.test(l)) { inAns = true; const rest = l.replace(/^<details[^>]*>\s*(<summary>[\s\S]*?<\/summary>)?/i, "").trim(); if (rest) cur.ans.push(rest); continue; }
+    if (/<\/details>/i.test(l)) { const rest = l.replace(/<\/details>.*/i, "").trim(); if (rest) cur.ans.push(rest); inAns = false; continue; }
+    if (!l) continue;
+    (inAns ? cur.ans : cur.lines).push(l);
+  }
+  return items.map((it) => {
+    const optLines = it.lines.filter((l) => /^\([a-h]\)\s/.test(l));
+    const promptLines = it.lines.filter((l) => !/^\([a-h]\)\s/.test(l));
+    const options = [];
+    for (const l of optLines) {
+      const parts = l.split(/\(([a-h])\)\s*/).slice(1);
+      for (let k = 0; k < parts.length; k += 2) options.push({ key: parts[k], text: parts[k + 1].trim() });
+    }
+    const ans = it.ans.join(" ").trim();
+    const am = ans.match(/^\(([a-h])\)\.?\s*(.*)$/);
+    const sequential = options.length >= 2 && options.every((o, k) => o.key === "abcdefgh"[k]);
+    const isMc = /객관식/.test(it.kind) && sequential && am && options.some((o) => o.key === am[1]);
+    const label = it.kind && !/^객관식$/.test(it.kind) ? `(${it.kind}) ` : "";
+    if (isMc) return { num: it.num, type: "mc", prompt: promptLines.join(" "), options, answerKey: am[1], explanation: am[2] };
+    return { num: it.num, type: "essay", prompt: label + [...promptLines, ...optLines].join(" "), sampleAnswer: ans.replace(/^예시 답\s*:\s*/, "") };
+  });
+}
+
 function patchStudyData(dir, note) {
   const f = join(outDir, dir, "assets", "study_data.js");
   const text = readFileSync(f, "utf8");
@@ -174,8 +213,19 @@ function patchStudyData(dir, note) {
     }
     const srcs = sec("출처") ? listItems(sec("출처").lines).filter((s) => !/digest\//.test(s)) : [];
     if (srcs.length) data.sources = srcs;
+    data.quiz = parseQuiz(note);
+    const vurl = noteVideo(note);
+    const vid = ytIdOf(vurl);
+    if (vid) {
+      data.youtubeUrl = vurl;
+      data.youtubeId = vid;
+      const sources = Array.isArray(data.sources) ? data.sources : [];
+      if (!sources.some((t) => String(t).includes(vid))) sources.unshift(`우리 영상: ${note.id} ${data.title || ""} ${vurl}`.replace(/\s+/g, " "));
+      data.sources = sources;
+    }
   }
   writeFileSync(f, `window.STUDY_DATA=${JSON.stringify(data)};\n`);
+  return { video: !!data.youtubeId, quiz: (data.quiz || []).length };
 }
 
 // ---------------------------------------------------------------- page patches
@@ -192,7 +242,7 @@ function patchPanels(dir) {
   writeFileSync(f, t);
 }
 
-function patchIndex(dir, v) {
+function patchIndex(dir, v, tabs = { video: false, quiz: false }) {
   const f = join(outDir, dir, "index.html");
   // 이전에 넣은 덧붙임 줄(MARK로 시작)을 지우고 다시 넣어요. --check 를 여러 번 돌려도 결과가 같아요.
   let h = readFileSync(f, "utf8").split("\n").filter((l) => !l.trimStart().startsWith(MARK)).join("\n");
@@ -209,6 +259,12 @@ function patchIndex(dir, v) {
   h = h.replace(/<div style="display:none;">(<div id="toc-courses-list" class="toc-courses"><\/div>)<\/div>/,
     `<div><div class="toc-sec-label"><span>전체 커리큘럼 · 17개 강의</span><span>51세션</span></div>$1</div>`);
   must(/toc-courses-list/, "toc-courses-list");
+  // 아래 패널 탭: 영상(있으면 맨 앞·기본) · 노트 · 확인 문제(있으면) · 출처
+  must(/<div class="study-tabs"[^>]*>[\s\S]*?<\/div>/, "study-tabs");
+  const tab = (id, label, on) => `\n    <button class="study-tab" type="button" role="tab" data-tab="${id}" aria-selected="${on}">${label}</button>`;
+  h = h.replace(/(<div class="study-tabs"[^>]*>)[\s\S]*?(\n?\s*<\/div>)/, (_m, open, close) =>
+    open + (tabs.video ? tab("video", "영상", true) : "") + tab("notes", "노트", !tabs.video) +
+    (tabs.quiz ? tab("quiz", "확인 문제", false) : "") + tab("sources", "출처", false) + close);
   // 덧붙임
   must(/<link[^>]+study_panels\.css[^>]*>/i, "study_panels.css");
   h = h.replace(/(<link[^>]+study_panels\.css[^>]*>)/i, `$1\n${MARK}<link rel="stylesheet" href="../_mystudy/lecture_nav.css?v=${v.css}">`);
@@ -243,9 +299,10 @@ function main() {
     const note = site.notes.get(d.toUpperCase());
     if (!note) console.warn(`! ${d}: 사이트에 ${d.toUpperCase()} 세션 노트가 없어요. 아래 패널의 노트 링크 없이 둬요.`);
     rmSync(join(outDir, d, "assets", "curriculum.js"), { force: true });
-    patchIndex(d, v);
     patchPanels(d);
-    patchStudyData(d, note);
+    const info = patchStudyData(d, note) || {};
+    patchIndex(d, v, { video: !!info.video, quiz: info.quiz > 0 });
+    console.log(`  ${d}: 영상 ${info.video ? "있음" : "없음"} · 확인 문제 ${info.quiz || 0}문항`);
   }
   console.log(`✓ slides: ${dirs.length}개 세션(${dirs.join(", ")}) · 커리큘럼 51편 중 슬라이드 ${ready}편 · 덧붙임 → public/slides/cs329z/_mystudy/`);
   console.log("  다음: npm run cs329z:render (세션 페이지·코스 홈의 '슬라이드로 보기' 버튼) → npm run build");

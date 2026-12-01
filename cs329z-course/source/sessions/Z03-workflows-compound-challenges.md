@@ -6,6 +6,7 @@ minutes: 17
 source_slides: "54–71"
 source_video: "https://youtu.be/DGI4vucR71w?t=3221 (53:41부터 끝 1:09:31까지)"
 status: draft
+our_video: https://youtu.be/WorzPXLGnxA
 ---
 
 # Z03. 워크플로 vs 에이전트, 컴파운드 AI(RAG·도구·MCP), 그리고 남은 과제
@@ -255,6 +256,5 @@ Z04부터는 2강 "빌더를 위한 LLM"으로 들어가요. 이번 1강이 에�
 ## 출처
 - 강의 슬라이드: Stanford CS329Z Lecture 1 "Intro to Agentic Systems", https://web.stanford.edu/class/cs329z/slides/lecture01.pdf — 슬라이드 54–71
 - 강의 영상: https://youtu.be/DGI4vucR71w (53:41–1:09:31)
-- 이 스터디의 강의 정리본: `digest/L01.md`
 - 슬라이드가 링크한 자료: Zaharia 외 https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/ , MCP 문서(슬라이드 표기) https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture , HAL https://hal.cs.princeton.edu/ , HAL 신뢰성 https://hal.cs.princeton.edu/reliability/ , HarnessAudit https://harnessaudit.github.io/ , Platformer https://www.platformer.news/openai-operator-ai-agent-hands-on/ , 팝업 공격 Zhang·Yu·Yang arXiv:2411.02391 , PrivacyLens(NeurIPS D&B 2024) , Anthropic https://www.anthropic.com/research/reward-tampering , METR https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/
 - 확인 필요로 남긴 것: 63장 표와 64장 막대의 숫자는 렌더된 슬라이드에서 읽은 값이라 원 대시보드와 맞춰 보지 않았어요. HAL 표의 세부 열 이름(OUTC, HARM 등)은 슬라이드에 풀이가 없어 대표적인 것만 언급했어요. 담합 사례에서 강사가 말한 공격 건수는 슬라이드에 없고 METR 원문과 대조하지 않아 쓰지 않았어요. Operator 출시 시기는 강의 말에만 있어요. 다음 강의 제목(LLMs for builders)은 정리본이 코스 일정에서 확인한 내용을 따랐어요.

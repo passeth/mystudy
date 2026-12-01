@@ -6,6 +6,7 @@ minutes: 16
 source_slides: "5–7, 14–27 (표지·강사 1–2, 목차 4·17은 장면 소개로만. 행정 안내 3, 8–13은 제외)"
 source_video: "https://youtu.be/DGI4vucR71w?t=149 (02:29부터 21:44까지)"
 status: draft
+our_video: https://youtu.be/2Popgm_0Ub4
 ---
 
 # Z01. 에이전트란 무엇인가: 역사와 지금
@@ -245,6 +246,5 @@ Z02 "에이전트 해부: 추론·계획·기억·도구·환경"에서는 오�
 ## 출처
 - 강의 슬라이드: Stanford CS329Z Lecture 1 "Intro to Agentic Systems" (Diyi Yang, Michael Ryan, John Yang), https://web.stanford.edu/class/cs329z/slides/lecture01.pdf — 슬라이드 1–27
 - 강의 영상: https://youtu.be/DGI4vucR71w (00:00–21:44)
-- 이 스터디의 강의 정리본: `digest/L01.md` (슬라이드별 정리, 9절 사실 확인 메모)
 - 슬라이드가 링크한 자료: ReAct https://arxiv.org/pdf/2210.03629 , MRKL https://arxiv.org/pdf/2205.00445 , BabyAGI https://github.com/yoheinakajima/babyagi_archive , Epoch https://epoch.ai/data-insights/gpt-capabilities-progress , Anthropic 연구 https://www.anthropic.com/research/AI-assistance-coding-skills
 - 확인 필요로 남긴 것: 영어 단어 agent가 들어온 시기(슬라이드는 15세기 말, 강의 말은 14세기 말)는 본문에서 뺐어요. 슬라이드 15의 PDF 텍스트 층에만 있는 수치(엔지니어 수, 퀴즈 하락 폭)는 원문을 확인하지 않아 쓰지 않았어요. 26~27장 차트의 개별 모델 이름·좌표는 스크린샷 값이라 옮기지 않았어요.

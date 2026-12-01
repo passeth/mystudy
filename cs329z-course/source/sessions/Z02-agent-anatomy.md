@@ -6,6 +6,7 @@ minutes: 18
 source_slides: "28–53"
 source_video: "https://youtu.be/DGI4vucR71w?t=1304 (21:44부터 53:41까지)"
 status: draft
+our_video: https://youtu.be/pyFwBLoKAg4
 ---
 
 # Z02. 에이전트 해부: 추론·계획·기억·도구·환경
@@ -302,6 +303,5 @@ Z03 "워크플로 vs 에이전트, 컴파운드 AI, 그리고 남은 과제"에�
 ## 출처
 - 강의 슬라이드: Stanford CS329Z Lecture 1 "Intro to Agentic Systems", https://web.stanford.edu/class/cs329z/slides/lecture01.pdf — 슬라이드 28–53
 - 강의 영상: https://youtu.be/DGI4vucR71w (21:44–53:41)
-- 이 스터디의 강의 정리본: `digest/L01.md`
 - 슬라이드가 링크한 자료: ReAct https://arxiv.org/pdf/2210.03629 , Weng https://lilianweng.github.io/posts/2023-06-23-agent/ , Cognitive Language Agents https://arxiv.org/pdf/2309.02427 , Multi-agent debate https://arxiv.org/pdf/2305.14325 , Generative Agents https://arxiv.org/abs/2304.03442 , Voyager https://arxiv.org/abs/2305.16291 , Toolformer https://arxiv.org/pdf/2302.04761 , Gorilla https://arxiv.org/pdf/2305.15334
 - 확인 필요로 남긴 것: 슬라이드 45는 Generative Agents를 "Park 외, 2025"로, 46장과 링크는 2023으로 적어 이 노트는 2023을 따랐어요. 37장 실패 비율은 각 칸 안의 구성비로 읽었어요(ReAct 실패 칸 합이 99%). 40장 ALFWorld 수치와 52장 산점도 위치는 그림에서 읽은 대략값이에요. 메일 일화의 제품 이름은 자막만으로 확정할 수 없어 쓰지 않았어요. 후추통 과제의 목적지는 슬라이드 궤적대로 "서랍 1"로 썼어요(강의 말은 "병").

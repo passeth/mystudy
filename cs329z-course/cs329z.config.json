@@ -3,6 +3,15 @@
   "siteUrl": "https://cs329z.stanford.edu/",
   "courseName": "Engineering AI Agents",
   "term": "Fall 2026",
-  "instructors": ["Diyi Yang", "Michael Ryan", "John Yang"],
+  "instructors": [
+    "Diyi Yang",
+    "Michael Ryan",
+    "John Yang"
+  ],
+  "publish": [
+    "Z01",
+    "Z02",
+    "Z03"
+  ],
   "sessions": {}
 }

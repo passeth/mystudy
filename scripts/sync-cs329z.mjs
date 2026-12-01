@@ -56,20 +56,62 @@ function resolveSrc() {
 function importFromSource() {
   const src = resolveSrc();
   const sessSrc = join(src, "sessions");
-  const wanted = existsSync(sessSrc) ? readdirSync(sessSrc).filter((f) => SESSION_RE.test(f)) : [];
+  const all = existsSync(sessSrc) ? readdirSync(sessSrc).filter((f) => SESSION_RE.test(f)) : [];
+  // 공개 관문: status 가 draft 가 아니거나(review·done·final), cs329z.config.json "publish" 에 적힌 세션만 가져와요.
+  // 나머지 노트는 본문을 저장소에 넣지 않고, 코스 홈 목차에 "준비 중"으로만 보여요.
+  const allow = new Set((config.publish || []).map((x) => String(x).toUpperCase()));
+  const skipped = [];
+  const wanted = all.filter((f) => {
+    const { meta } = parseFrontmatter(readFileSync(join(sessSrc, f), "utf8"));
+    const id = String(meta.id || f.slice(0, 3)).toUpperCase();
+    const status = String(meta.status || "draft").toLowerCase();
+    const ok = allow.has(id) || (status && status !== "draft");
+    if (!ok) skipped.push(id);
+    return ok;
+  });
   mkdirSync(sessionsSnapDir, { recursive: true });
   // 원본에서 사라진 노트는 스냅샷에서도 지운다
   for (const f of readdirSync(sessionsSnapDir)) {
     if (f.endsWith(".md") && !wanted.includes(f)) rmSync(join(sessionsSnapDir, f));
   }
-  copyFileSync(join(src, "README.md"), join(snapshotDir, "README.md"));
-  for (const f of wanted) copyFileSync(join(sessSrc, f), join(sessionsSnapDir, f));
+  writeFileSync(join(snapshotDir, "README.md"), publicReadme(readFileSync(join(src, "README.md"), "utf8")));
+  for (const f of wanted) writeFileSync(join(sessionsSnapDir, f), publicNote(readFileSync(join(sessSrc, f), "utf8")));
 
   // 로컬에 영상 파일만 있고 주소가 없는 세션 (알림용)
   const outSrc = join(src, "out");
   const videos = existsSync(outSrc) ? readdirSync(outSrc).filter((f) => /^z\d{2}\.mp4$/i.test(f)) : [];
   console.log(`✓ import: README.md + 세션 노트 ${wanted.length}개 → cs329z-course/source/`);
+  if (skipped.length) console.log(`  공개 대기(draft, publish 목록에 없음) ${skipped.length}개는 가져오지 않음: ${skipped[0]}${skipped.length > 1 ? `~${skipped[skipped.length - 1]}` : ""} — 공개하려면 cs329z.config.json "publish" 에 추가`);
   return videos.map((f) => "Z" + f.slice(1, 3));
+}
+
+// ---------------------------------------------------------------- 공개용으로 거르기
+// 이 저장소는 공개예요. 봇 원본의 제작 흐름(원본 PDF·자막, digest, 생성 도구, 내부 경로) 문구는
+// 스냅샷에 넣지 않아요. 봇 원본 파일은 그대로 두고, 복사하면서만 걸러요.
+const PRIVATE_RE = /digest\/|source\/|\bGrok\b|\bagy\b|자막|제작 흐름|SPEC\.md|Claude\)|\(Claude|out\/z\d/i;
+
+/** README → 제목 + 원본 링크 + 커리큘럼 표 + 표 아래 안내(공개 예정 강의) + 비공식 안내만 */
+function publicReadme(text) {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const title = lines.find((l) => /^#\s/.test(l)) || "# Stanford CS329Z \"Engineering AI Agents\" 한국어 스터디 — 커리큘럼";
+  const origin = lines.find((l) => /^-\s*원본\s*:/.test(l) && !PRIVATE_RE.test(l));
+  const table = lines.filter((l) => l.startsWith("|"));
+  const lastRow = lines.map((l, i) => (l.startsWith("|") ? i : -1)).filter((i) => i >= 0).pop() ?? -1;
+  const after = lastRow >= 0
+    ? lines.slice(lastRow + 1).filter((l) => l.trim() && !l.startsWith("|") && !PRIVATE_RE.test(l))
+    : [];
+  return [
+    "<!-- 봇 원본 README에서 커리큘럼 표·원본 링크만 옮긴 공개용 스냅샷 (scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 마세요) -->",
+    title, "",
+    ...(origin ? [origin] : [`- 원본: ${SITE_URL}`]),
+    "- 비공식 한국어 학습 자료예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 원본 슬라이드와 강의 영상이에요.",
+    "", ...table, "", ...after, "",
+  ].join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** 세션 노트 → 내부 정리본·제작 경로를 가리키는 줄만 빼요(본문은 그대로) */
+function publicNote(text) {
+  return text.split("\n").filter((l) => !/digest\//.test(l)).join("\n");
 }
 
 // ---------------------------------------------------------------- curriculum (README 표)
@@ -204,7 +246,7 @@ function loadNotes(localVideos) {
     const { title, pre, sections } = splitSections(body);
     const id = meta.id || f.slice(0, 3);
     const cfg = (config.sessions || {})[id] || {};
-    const videoUrl = meta.video || meta.youtube || cfg.video || "";
+    const videoUrl = meta.our_video || meta.video || meta.youtube || cfg.video || ""; // our_video: 추가 자료 노트와 같은 키
     return {
       id, meta, pre, sections, cfg, file: f,
       slug: f.replace(/\.md$/, "").toLowerCase(),
@@ -519,6 +561,17 @@ h1{font-size:1.5rem;margin:.2em 0}a{color:#7BE0C3}.k{font:600 12px/1 ui-monospac
     write("", shell("CS329Z 슬라이드 강의", `<h1>${esc(firstSl.id)} 슬라이드 강의로 이동해요</h1><p><a href="${to}">바로 가기 →</a></p>`)
       .replace("<title>", `<meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script><title>`));
   } else write("", shell("CS329Z 슬라이드 강의 준비 중", `<h1>슬라이드 강의 준비 중</h1><p>장면 단위로 넘겨 보는 슬라이드 강의를 만들고 있어요. 그동안 <a href="${homeHref}">코스 홈</a>에서 노트로 공부할 수 있어요.</p>`));
+  // 공개 목록에서 빠진 세션의 "준비 중" 자리는 지워요 (진짜 묶음은 건드리지 않아요)
+  const keep = new Set(notes.map((x) => x.id.toLowerCase()));
+  if (existsSync(slidesDir)) {
+    for (const e of readdirSync(slidesDir, { withFileTypes: true })) {
+      if (!e.isDirectory() || !/^z\d{2}$/.test(e.name) || keep.has(e.name)) continue;
+      const f = join(slidesDir, e.name, "index.html");
+      if (existsSync(f) && readFileSync(f, "utf8").includes(PLACEHOLDER_MARK) && readdirSync(join(slidesDir, e.name)).length === 1) {
+        rmSync(join(slidesDir, e.name), { recursive: true });
+      }
+    }
+  }
   let n = 0;
   for (const x of notes) {
     if (write(x.id.toLowerCase(), shell(`${x.id} 슬라이드 강의 준비 중`, `<h1>${esc(x.id)} 슬라이드 강의 준비 중</h1><p>${esc(x.title)}</p><p><a href="${sessionHref(x.slug)}">${esc(x.id)} 노트로 가기 →</a></p>`))) n++;

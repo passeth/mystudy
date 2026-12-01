@@ -36,6 +36,11 @@ git add cs329z-course public/lessons/cs329z public/slides/cs329z public/manifest
 - 다른 위치에서 가져오려면 `npm run cs329z:sync -- --src <cs329z 폴더>` 또는 `CS329Z_SRC=<경로> npm run cs329z:sync`.
 - 원본 없이 화면만 다시 만들 때(스타일·변환기·config 수정 뒤): `npm run cs329z:render`.
 - **가져오는 것:** `README.md`, `sessions/ZNN-*.md` 뿐이에요.
+- **공개 관문:** 세션 노트는 frontmatter `status`가 `draft`가 아니거나(`review`·`done`·`final`) `cs329z.config.json`의
+  `"publish": ["Z01", "Z02", "Z03"]` 목록에 있을 때만 가져와요. 나머지는 본문을 저장소에 넣지 않고 코스 홈 목차에 "준비 중"으로만 보여요.
+  강의를 공개하려면 `publish`에 세션 번호를 더하고(또는 노트 status를 바꾸고) `npm run cs329z:sync`.
+- **공개용 거르기:** 이 저장소는 공개예요. README 스냅샷에는 제목, 원본 링크, 커리큘럼 표, 표 아래 안내, 비공식 안내만 남기고
+  제작 흐름(원본 PDF·자막, digest, 생성 도구, 내부 경로) 문구는 빼요. 세션 노트에서는 `digest/`를 가리키는 줄만 빼요. 봇 원본 파일은 그대로예요.
 - **절대 가져오지 않는 것:** `source/`(원본 슬라이드·자막), `digest/`(내부 정리본), `video/`(영상 원고), `out/`(영상 파일),
   `*_SPEC.md`. 노트의 `## 출처`에 있는 `digest/…` 줄도 페이지에서는 빼요.
 - 원본에서 지워진 노트는 스냅샷과 사이트에서도 지워져요.
@@ -64,7 +69,7 @@ git add cs329z-course public/lessons/cs329z public/slides/cs329z public/manifest
 
 영상 파일은 **저장소에 넣지 않아요**(이유는 `claude-fde-course/README.md`의 "영상" 참고). 유튜브(일부 공개)에 올린 뒤 주소를 적어요.
 
-1. 세션 노트 frontmatter에 `video: https://youtu.be/…` (또는 `youtube:`)를 넣고 `npm run cs329z:sync`, 또는
+1. 세션 노트 frontmatter에 `our_video: https://youtu.be/…` (추가 자료 노트와 같은 키. `video:`·`youtube:`도 읽어요)를 넣고 `npm run cs329z:sync`, 또는
 2. 봇 노트를 건드리지 않으려면 `cs329z.config.json`에 `"sessions": { "Z01": { "video": "https://youtu.be/…" } }` 후 `npm run cs329z:render`.
 
 - 유튜브 링크는 youtube-nocookie 16:9 임베드, `.mp4` 같은 직접 링크는 `<video>`로 붙어요. 코스 홈 목차 태그도 "노트" → "영상"으로 바뀌어요.
@@ -100,6 +105,9 @@ git add public/slides/cs329z public/lessons/cs329z && git commit
   2. `index.html`: 끝 슬래시 보정, 오른쪽 패널 "전체 커리큘럼 · 17개 강의" 칸 보이기, 덧붙임 `<link>`/`<script>`(`<!-- mystudy:cs329z -->`, 내용 해시 `?v=`).
   3. `assets/study_panels.js`: 진도 키를 `cs329z_completed_v1`로(FDE 진도와 섞이지 않게), 출처 탭의 FDE 안내 문구를 CS329Z 안내로.
   4. `assets/study_data.js`(아래 패널): 노트 경로(`/t/cs329z/zNN-…`), 오늘의 목표·핵심 정리 제목·출처를 사이트 세션 노트에서 채워요(`digest/` 줄 제외).
+     노트의 `## 확인 문제`(`**N. (객관식)** …` + `(a) … (b) …` + `<details>` 정답)를 퀴즈로 바꿔 넣어요: 객관식은 고르면 바로 채점, 서술형은 "예시 답 보기".
+     노트 `our_video`가 있으면 영상(유튜브 nocookie)도 넣고 출처 맨 앞에 "우리 영상"을 적어요.
+  5. 아래 패널 탭을 다시 만들어요: 영상(있으면 맨 앞·기본) · 노트 · 확인 문제(문제가 있으면) · 출처.
 
 ### 강의 이동·위치 표시 (mystudy 덧붙임, `slides-overlay/`)
 
@@ -113,7 +121,8 @@ FDE의 `claude-fde-course/slides-overlay/lecture_nav.*`를 옮긴 사본이에�
 - 단축키: `Shift+→`/`N` 다음 강의, `Shift+←`/`P` 이전 강의.
 - `progress_sync.js`: 사이트 세션 페이지의 "마쳤어요"(`mystudy.cs329z.done`)와 슬라이드 완료(`cs329z_completed_v1`)를 이어요.
   슬라이드를 열 때 사이트 쪽 완료를 합치고, 슬라이드를 끝까지 들으면 사이트 쪽에도 적어요.
-- 색: 막대·컨트롤을 블루·그린으로(`lecture_nav.css` 맨 아래). 묶음 자체의 패널 강조색(주황 일부)은 묶음 그대로예요.
+- 색: 막대·컨트롤과 묶음 패널(`slide_player.css`·`study_panels.css`)에 남은 주황을 틸 `#0D9488`로 덮어요(`lecture_nav.css` 맨 아래, 묶음 파일은 그대로).
+  무대 안 그림(stage_kit)은 묶음의 theme-bluegreen 그대로예요.
 
 ### 용량
 
