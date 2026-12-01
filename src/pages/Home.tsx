@@ -16,6 +16,8 @@ export default function Home() {
       }))
     )
     .slice(0, 10);
+  const cs329z = topics.find((topic) => topic.id === "cs329z");
+  const cs329zReady = cs329z ? cs329z.lessons.filter((l) => /^z\d{2}-/.test(l.id)).length : 0;
 
   return (
     <>
@@ -57,6 +59,29 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {cs329z && (
+        <section className="archive-section" aria-labelledby="course-cs329z">
+          <div className="sec-head">
+            <span className="num">00</span>
+            <span className="title"><strong>COURSE</strong> / 새 코스</span>
+            <span className="right">{cs329zReady} / 51 sessions</span>
+          </div>
+          <Link to="/t/cs329z" className="course-card cs329z-card">
+            <span className="cc-kicker">Stanford CS329Z · Fall 2026 · 비공식 한국어 스터디</span>
+            <span className="cc-title" id="course-cs329z">Engineering AI Agents</span>
+            <span className="cc-sub">에이전트를 만들고, 재고, 안전하게 내보내는 법. 17개 강의를 51개 세션으로 우리말로 따라가요.</span>
+            <span className="cc-stats">
+              <span><b>9</b>주</span>
+              <span><b>17</b>강의</span>
+              <span><b>51</b>세션</span>
+              <span><b>{cs329zReady}</b>준비됨</span>
+            </span>
+            <span className="cc-open">코스 열기 <span aria-hidden="true">→</span></span>
+            <span className="cc-note">비공식 한국어 학습 자료 · 원본: Stanford CS329Z (cs329z.stanford.edu)</span>
+          </Link>
+        </section>
+      )}
 
       <section id="topics" className="archive-section">
         <div className="sec-head">

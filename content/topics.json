@@ -75,5 +75,13 @@
     "subtitle": "Claude Forward Deployed Engineer 학습 경로(11개 코스)를 42개 세션으로 나눈 비공식 학습 노트 — 개념, 실습, 확인 문제, 파일럿 계획서",
     "color": "mint",
     "order": 11
+  },
+  {
+    "id": "cs329z",
+    "title": "Stanford CS329Z 한국어 스터디",
+    "subtitle": "Engineering AI Agents(Fall 2026) 17개 강의를 51개 세션으로 따라가는 비공식 한국어 학습 노트 — 영상 자리, 노트, 확인 문제",
+    "color": "mint",
+    "order": 12,
+    "home": "0000-course-home"
   }
 ]

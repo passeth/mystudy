@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { useManifest, findTopic } from "../lib/manifest";
 
 export default function Topic() {
@@ -21,6 +21,10 @@ export default function Topic() {
         <div className="empty">토픽을 찾을 수 없습니다. <Link to="/">아카이브로</Link></div>
       </div>
     );
+  }
+
+  if (topic.home && topic.lessons.some((l) => l.id === topic.home)) {
+    return <Navigate to={`/t/${topic.id}/${topic.home}`} replace />;
   }
 
   return (
