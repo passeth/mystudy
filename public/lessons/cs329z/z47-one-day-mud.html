@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z47 — L16 Guest: SWE-bench. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z47 · 하루짜리 아이디어, 한 계절의 진흙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z47">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z47 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>9주차</span><span>L16 Guest: SWE-bench</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z47</span>
+      <div>
+        <h1>하루짜리 아이디어, 한 계절의 진흙</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 없음. 자막 구간 7–12 앞부분</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/mlPHkSPXr9w" title="Z47 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://youtu.be/heiGKFgvJvk?t=942" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>15:42부터 38:00까지</span></a><a href="/slides/cs329z/z47/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>26장면 · 16분 41초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-구간-지도">원본 구간 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>과제 정식화에 든 시간(15분–하루)과 공개까지 든 시간(3–4개월)을 구분하고, 긴 쪽에 무엇이 있었는지 말할 수 있다.</li><li>fail-to-pass, pass-to-pass, 미정의 테스트를 한 예시로 가를 수 있다.</li><li>검증을 PR에서 가져온 이유와, 손으로 쓰는 Terminal-Bench식 선택과의 트레이드오프를 설명할 수 있다.</li><li>2023년 9월 트윗 뒤의 조용함, 2024년 3월 Devin, 그리고 당시에는 RLVR이 없었다는 사실을 시간 순으로 놓을 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>시계가 두 개다 (구간 7)</h3></div>
+<div class="md"><p>세 사람은 프린스턴에서 여름에 일했어요. 캠퍼스가 공사 중이라 드릴 소리가 났어요 [16:10]. 학생들은 지금 homework 2로 자기 벤치마크를 만들어요. 이 이야기는 그 과제의 선배 버전이에요 [15:55].</p>
+<ul><li>화면에는 Carlos의 <strong>Notion</strong> 문서가 있어요. 아주 이른 SWE-bench 개념. John이 scikit-learn 이슈를 보내 &quot;네가 찾던 것과 맞다&quot;고 한 순간이 있어요 [16:35]. 픽셀은 이 폴더에 없어요.</li><li>첫째 날 화이트보드에 세 사람이 전부 적었어요. <strong>과제 정식화는 하루</strong>, 길어야 그보다 조금 더 [17:08]. 결과물을 내는 데는 <strong>3–4개월</strong> [17:29].</li><li>Carlos [18:11]: 공이 굴러간 뒤 <strong>15분</strong> 안에 구조가 선명했어요. John과 자신에게는 이미 그 모양의 큰 노션이 있었어요.</li><li>데이터가 선명한 이유 [18:26]: 타임스탬프가 있는 문제의 큰 더미, 풀리퀘스트라는 <strong>전문가 사람 입력</strong>이 붙은 풀이. 기계학습에서 학습·평가 데이터로 값진, 거의 정석인 구조 [18:50].</li><li>Carlos는 아이디어가 너무 분명해 <strong>스쿱</strong>(남이 먼저 발표할까)을 걱정했어요. John은 그보다 덜 걱정했다고 Carlos는 기억해요 [19:25].</li><li>바로 앉아서, 모델 출력과 사람 라벨을 비교할 <strong>환경을 만드는</strong> 노동을 시작했어요. 필요한 노동의 본체는 환경 구축 [19:39].</li><li>비유: 레시피는 점심에 끝나는데, 주방을 짓는 데 계절이 걸리는 일이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>진흙: 저장소와 테스트의 경계 (구간 8)</h3></div>
+<div class="md"><p>환경 설치의 가장 큰 기여자는 John이에요. 후보 저장소는 손으로 골랐어요. 한때 <strong>NumPy</strong>와 <strong>Hugging Face Transformers</strong>를 고려했어요 [20:15].</p>
+<ul><li>NumPy는 C 의존이 복잡하고, 옛 의존은 더 이상 잘 지원되지 않아요. John은 <strong>3년 된 NumPy</strong> 설치 로그를 팠어요. 최근 이슈용 파이프라인은 되고, 옛 PR용은 안 되는 일이 있었어요 [20:30].</li><li>테스트 프레임워크를 가르는 일도 컸어요. 아이디어는 단순한데 경계가 많아요 [21:08].</li><li><strong>fail-to-pass:</strong> 패치 전에는 실패하고, 패치 후에는 통과해야 하는 테스트.</li><li><strong>pass-to-pass:</strong> 패치 전에도 후에도 통과해야 하는 회귀 테스트. 고친 척하면서 원래 되던 것을 망가뜨리면 여기서 걸려요.</li><li><strong>미정의:</strong> 의존이 없어 테스트가 에러 나는 상태. 그걸 통과로 두면, 모델이 아니라 설치가 점수를 정해요 [21:20].</li><li>지금은 코딩 에이전트가 이 노동의 상당수를 해요. <strong>SWE-smith</strong>는 이 형식을 따르되, 에이전트에게 의존 설치와 테스트 분류를 맡겨요. 당시에는 그게 없어 <strong>손으로</strong> 했어요 [21:56]. 학습 세트로서의 SWE-smith는 약 2년 뒤이고, Z48에서 순서로 다시 봐요.</li><li>John [22:51]: 손을 더럽히는 것을 대신하지는 못한다. Carlos의 말: <strong>trudge through mud</strong>, 진흙을 걸어라 [23:00]. 환경과 PR의 긴 꼬리는 데이터를 보지 않으면 발견이 안 돼요 [23:36].</li><li>마감이 빡빡해 품질 보증은 제한적이었고, 뒤의 <strong>Verified</strong>가 크게 도왔다 [23:49]. &quot;3개월 뒤&quot;는 회상이에요. 공개일이 논문 정확히 3개월 뒤인지는 자막이 증명하지 않아요.</li><li>비유: 새 소스가 맛있는지와 원래 수프가 여전히 맛있는지를 둘 다 보고, 가스가 안 켜진 것은 요리사의 실패로 세지 않는 것.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>검증은 야생에서 (구간 9)</h3></div>
+<div class="md"><p>논문 그림 전에는 손스케치가 있어요. &quot;이게 저것이 되기 전 모습.&quot; 그 그림에 며칠을 썼어요 [24:06]. <strong>Figma</strong>로 옮긴 뒤 지도교수 <strong>Karthik</strong>의 크리틱을 받았어요. 15번 고쳐도 얼핏 같아 보이지만 같지 않았어요 [24:30]. 성은 자막에 없어요.</p>
+<ul><li>John의 과제 모형은 세 성분이에요 [24:55]. <strong>문제 진술, 환경, 검증.</strong></li><li>Terminal-Bench는 검증을 <strong>손으로</strong> 썼어요. SWE-bench는 <strong>야생의 PR에서</strong> 가져왔어요 [25:08].</li><li>손으로 쓸 수 없는 분포가 강점이에요. 자신들은 파이썬과 일부 기계학습에는 익숙해도 <strong>Matplotlib 백엔드는 몰라요</strong> [26:13]. 처음은 파이썬이었지만 <strong>SWE-bench Multilingual</strong>로 넓히기 쉬웠어요 [26:40]. 수천 명 프로그래머의 전문성이 들어 있어요.</li><li>반대 선택: Terminal-Bench의 과학 초점은 기여자 기준이 매우 높고, 작성자를 아니까 주석 기준을 더 높일 수 있어요. 오픈소스 기여자 전원에게 &quot;이 풀이를 어떻게 보세요&quot;라고 물을 수는 없었어요 [26:57]. 트레이드오프예요.</li><li>완벽한 벤치마크는 아니었고, 큰 과정을 시작했어요 [27:53]. 이후 소프트웨어 공학 쪽에 유료 주석이 많이 생겼어요. 자막이 &quot;speed marathon&quot;처럼 듣는 그림의 정식 이름은 확인하지 못해, 이 노트에서는 빼요.</li><li>비유: 야생 검증은 여러 식당의 레시피를 모아 온 것이고, 손 검증은 우리 주방에서 직접 쓴 레시피예요. 다양함과 의도 통제가 맞바뀌어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>128자, 여덟 환경, 만 문항 (구간 10)</h3></div>
+<div class="md"><p>John이 좋아하는 버그 [28:31]. 초기에 Docker가 아니라 <strong>Conda</strong>로 환경을 만들었어요. 환경 <strong>이름이 128자를 넘으면</strong> Conda가 비결정적인 이상한 오류를 냈어요. 그 원인을 넘긴 순간이 유레카예요 [29:13].</p>
+<ul><li>환경 씨름은 흥미로운 일을 하고 있다는 표시로 보라. 겁먹고 멈추지 말라 [29:04].</li><li>한 장 뒤, 화면에서 <strong>환경 여덟 개</strong>를 동시에 고쳐요 [29:20]. <strong>Slurm</strong> 클러스터에서 하려다 지원이 안 됐고, root가 아닌 권한과 싸웠어요 [29:40].</li><li>원래는 <strong>1만 문항</strong>을 하고 싶었어요 [29:54]. 처음 돌린 뒤 멈춘 이유는 시간보다 <strong>가격</strong>. 지금 사람들이 평가에 쓰는 돈에 비하면 작지만 당시엔 컸고, 이후 비용은 많이 내려갔어요 [30:06]. 금액과 최종 공개 크기는 이 강의가 말하지 않아요.</li><li>비유: 폴더 이름이 너무 길어서 주방 문이 가끔 안 열리는 고장. 같은 요리도 어떤 날은 되고 어떤 날은 안 되면, 요리사 실력이 아니라 문 문제입니다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>조용한 가을, 그리고 Devin (구간 11)</h3></div>
+<div class="md"><p>John의 시간표 [30:36]. <strong>2023년 6월</strong>에 세 사람이 아이디어를 모았어요. Carlos가 <strong>9월에 트윗으로 공개</strong>. 처음 몇 달은 거의 아무도 안 썼어요. 사용이 크게 뛴 계기는 Cognition의 <strong>Devin</strong>, <strong>2024년 3월</strong>.</p>
+<ul><li>직후 관심이 학술 논문의 보통 영향력과 같은 수준은 아니었어요. 그 전에 정확히 이 주제로 많이 쌓아 둔 프로필도 아니었어요 [31:48].</li><li>그래도 바로 집은 사람이 있어요. Cognition과 이야기했을 때, &quot;AI로 코딩 제품·서비스를 할 수 있겠다&quot;가 그들에게도 클릭됐어요 [32:05].</li><li>아이디어는 다소 필연이었어요 [32:44]. 돌이켜 보면, <strong>검증 가능한 문제</strong>와 큰 데이터가 있으면 그것으로 학습하거나 모델을 개선할 수 있어요. 당시에는 그렇게 잘 보이지 않았어요 [33:06].</li><li>차로 오며 한 이야기 [33:33]: 당시 <strong>RLVR이 없었어요.</strong> 사람들은 대체로 <strong>SFT</strong>였어요. 롤아웃과 <strong>GRPO</strong> 이전이었어요. 자막은 RLVR을 &quot;RLBR&quot;, GRPO를 &quot;GRP&quot;로 들어요. 바로 다음 문장(롤아웃, SFT)과 맞춰 읽은 교정이고, 다른 약어일 여지를 남깁니다.</li><li>비유: 좋은 시험지가 나왔다고 바로 학원이 생기지 않아요. 누군가 그 시험으로 제품을 보여 준 뒤에야 줄이 섭니다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>끝낸 뒤의 1년 (구간 12 앞)</h3></div>
+<div class="md"><p>SWE-bench는 Carlos의 박사에서 특별했어요. 끝난 뒤의 <strong>커뮤니티 노동</strong>이 거대했어요. 최소 1년. 오픈소스 유지, 리더보드, 버그, 하네스 [34:47].</p>
+<ul><li>Kilian 등과 에이전트 설정을 돌리기 쉽게 만드는 작업을 했어요 [35:08]. 당시 오픈소스에는 에이전트 루프 지원이 훨씬 적었어요. LM 출력을 터미널에 파이프하는 일은 John과 Carlos가 직접 했고, 그 전에 John이 <strong>InterCode</strong> 쪽에서 일부를 해 둔 상태예요 [35:37]. 자막 &quot;InnerCode&quot;는 InterCode로 읽어요.</li><li>사람들이 쓰고 싶은 제품에는 경험과 마케팅이 있어요. <strong>Ofir</strong>가 마케팅을 잘했고, 트위터 참여가 많았어요 [36:23]. 자막은 성을 말하지 않아요. 공저 Ofir Press일 가능성은 있으나 이 노트는 이름으로만 적어요.</li><li>Alex [36:52]: Docker처럼 옮기기 쉬운 표준으로 바꾸고, 산업 사람들과 돌릴 수 있게 한 일이 컸어요. 끝내자마자 다음으로 뛰는 본능이 있지만, <strong>끝난 뒤의 노동</strong>이 여기서 보상받았어요.</li><li>순서 [37:24]: SWE-agent는 어떤 면에서 SWE-bench의 <strong>기준선</strong>이고, 논문은 부록처럼 읽을 수 있어요. 학습으로 빨리 오르는 쪽으로 멀리 가지 않고, 먼저 에이전트 기준선을 만들었어요. <strong>약 2년 뒤</strong> SWE-smith로 학습 세트에 집중했어요.</li><li>하네스가 어떻게 가벼워졌는지는 Z48이에요. 오늘은 &quot;끝낸 뒤 1년을 더 머물렀다&quot;에서 멈춰요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-plain" id="원본-구간-지도" aria-labelledby="원본-구간-지도-h">
+  <h2 id="원본-구간-지도-h"><span class="sec-icon" aria-hidden="true">#</span>원본 구간 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>구간</th><th>시각</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>7</td><td>15:42–22:01</td><td>15분·하루 대 3–4개월. 노션, 화이트보드, 스쿱, 환경이 본체</td><td>핵심 1</td></tr><tr><td>8</td><td>20:04–25:48</td><td>NumPy의 옛 의존, fail-to-pass / pass-to-pass / 미정의, 손으로. SWE-smith는 나중</td><td>핵심 2</td></tr><tr><td>9</td><td>24:00–28:21</td><td>손스케치와 Figma 15번. 야생 PR 대 손 검증. Matplotlib, Multilingual</td><td>핵심 3</td></tr><tr><td>10</td><td>28:21–30:23</td><td>Conda 128자, 환경 여덟, Slurm, 1만 문항과 당시의 가격</td><td>핵심 4</td></tr><tr><td>11</td><td>30:23–34:33</td><td>2023-09 트윗의 조용함, 2024-03 Devin, 당시엔 RLVR 없음</td><td>핵심 5</td></tr><tr><td>12 앞</td><td>34:35–38:00</td><td>최소 1년의 리더보드·버그·Docker. 순서는 벤치, 기준선, 그다음 학습</td><td>핵심 6</td></tr></tbody></table></div>
+<p>구간 8은 구간 7과 시각이 겹쳐요. 자막의 이야기 경계가 그렇게 나 있어요.</p></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/heiGKFgvJvk?t=1091" target="_blank" rel="noopener noreferrer">▶ 18:11</a> Carlos: 15분 안에 구조 전체가 아주 선명했다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1169" target="_blank" rel="noopener noreferrer">▶ 19:29</a> &quot;스쿱당할까 너무 걱정했다.&quot; John은 덜 걱정했다고 그는 기억한다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1179" target="_blank" rel="noopener noreferrer">▶ 19:39</a> 필요한 노동의 본체는 환경 구축이다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1371" target="_blank" rel="noopener noreferrer">▶ 22:51</a> John: 손을 더럽히는 것을 이기는 것은 없다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1380" target="_blank" rel="noopener noreferrer">▶ 23:00</a> Carlos: trudge through mud.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1577" target="_blank" rel="noopener noreferrer">▶ 26:17</a> 우리가 손으로 쓸 수 없는 분포였다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1673" target="_blank" rel="noopener noreferrer">▶ 27:53</a> 완벽한 벤치마크는 아니었다. 큰 과정을 시작했다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1719" target="_blank" rel="noopener noreferrer">▶ 28:39</a> 환경 이름이 128자를 넘으면 Conda가 비결정적으로 깨졌다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1744" target="_blank" rel="noopener noreferrer">▶ 29:04</a> 그 씨름은 제대로 가고 있다는 표시다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1846" target="_blank" rel="noopener noreferrer">▶ 30:46</a> 사용이 크게 뛴 계기는 2024년 3월 Devin.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=1964" target="_blank" rel="noopener noreferrer">▶ 32:44</a> 어떻게든 일어났을 일이다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=2013" target="_blank" rel="noopener noreferrer">▶ 33:33</a> 당시에는 RLVR이 없었다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=2220" target="_blank" rel="noopener noreferrer">▶ 37:00</a> 끝난 뒤의 노동이 여기서 보상받았다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>환경 구축</td><td>옛 커밋의 의존을 설치하고 테스트를 돌릴 수 있게 만드는 일. 아이디어 다음의 본체 노동</td></tr><tr><td>fail-to-pass</td><td>패치 전에 실패하고 패치 후에 통과해야 하는 테스트</td></tr><tr><td>pass-to-pass</td><td>패치 전후에도 통과해야 하는 회귀 테스트</td></tr><tr><td>미정의 테스트</td><td>의존이 없어 에러가 나는 테스트. 통과로 두면 설치가 점수를 정한다</td></tr><tr><td>trudge through mud</td><td>Carlos의 말. 환경의 진흙을 손으로 건너는 태도</td></tr><tr><td>SWE-smith</td><td>설치·테스트 분류를 에이전트에게 맡기는 후속. 학습 세트 집중은 약 2년 뒤</td></tr><tr><td>야생 검증 / 손 검증</td><td>PR에서 테스트를 가져오기 / 출제자가 직접 쓰기. SWE-bench는 전자, Terminal-Bench는 후자</td></tr><tr><td>SWE-bench Multilingual</td><td>파이썬으로 시작한 형식을 다른 언어로 넓힌 것</td></tr><tr><td>Conda 128자</td><td>환경 이름이 128자를 넘으면 비결정적 오류. 이후 Docker로 옮김</td></tr><tr><td>Devin</td><td>Cognition이 2024년 3월 공개한 제품. John이 사용 급증의 계기로 지목</td></tr><tr><td>RLVR / GRPO / SFT</td><td>검증 가능한 보상의 강화학습, 그 계열의 최적화, 그 전에 사람들이 하던 지도학습 미세조정. 2023년 SWE-bench 당시에는 앞의 둘이 없었다</td></tr><tr><td>리더보드 유지</td><td>논문 다음 최소 1년의 커뮤니티 노동. 리더보드, 버그, 돌리기 쉬운 하네스</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 과제 정식화와 공개까지의 시간으로 강의가 대비한 것은?<br>(a) 둘 다 15분 (b) 정식화는 15분에서 하루, 공개까지는 3–4개월 (c) 정식화 3–4개월, 공개는 하루 (d) 둘 다 2년</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [17:08], [17:29], [18:11]. 2년은 SWE-smith로 학습 세트에 집중하기까지의 간격에 가깝습니다.</p></div></details>
+<p><strong>2. (서술)</strong> NumPy를 후보에서 고생한 이유를 환경 문제로 설명하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>C 의존이 복잡하고 역사적 의존이 더 이상 잘 지원되지 않아요. John은 3년 된 NumPy 설치 로그를 팠고, 최근 이슈용 설치는 되는데 옛 PR용은 안 되는 식으로 파이프라인이 갈라졌어요 [20:30].</p></div></details>
+<p><strong>3. (객관식)</strong> 의존이 없어 테스트가 에러 날 때, 그 에러를 모델의 오답으로 세면 안 되는 이유는?<br>(a) 파이썬이 아니라서 (b) 설치가 점수를 정하게 되니까 (c) PR에 테스트가 없어서 (d) 사람이 이미 만점을 줬으니까</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 미정의 테스트를 통과로 두거나 실패로 세면, 모델이 아니라 환경이 점수를 정해요 [21:20]. 새 테스트(fail-to-pass)와 회귀(pass-to-pass)는 그와 다른 축이에요.</p></div></details>
+<p><strong>4. (객관식)</strong> 초기 환경이 비결정적으로 깨진 원인으로 John이 말한 것은?<br>(a) Docker 버전 (b) Conda 환경 이름이 128자를 넘음 (c) GPU 메모리 (d) 테스트 타임아웃 1초</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b) [28:39]. 나중에는 Docker로 옮겼고, Slurm에서는 root 없는 권한과도 싸웠어요.</p></div></details>
+<p><strong>5. (객관식)</strong> SWE-bench 사용이 크게 늘었다고 John이 지목한 2024년 사건은?<br>(a) ICLR 카메라레디 (b) Cognition의 Devin 공개, 3월 (c) GPT-4 출시 (d) HumanEval의 폐기</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 공개 트윗은 2023년 9월이고, 그 뒤 몇 달은 거의 쓰이지 않았다고 해요 [30:46].</p></div></details>
+<p><strong>6. (서술)</strong> 야생에서 가져온 검증과 손으로 쓴 검증의 트레이드오프를 Matplotlib와 Terminal-Bench로 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>PR의 테스트는 자신들이 모르는 Matplotlib 백엔드 같은 분포와 수천 명의 전문성을 담지만, 작성자 전원에게 주석 기준을 물어볼 수는 없어요. Terminal-Bench처럼 손으로 쓰면 의도를 알고 기준을 높일 수 있지만, 출제자가 아는 세계에 갇혀요 [26:13], [26:57].</p></div></details>
+<p><strong>7. (서술)</strong> 2023년에 RLVR이 없었다는 말이 왜 중요한가요? 자막의 오인식은 어떻게 읽나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>검증 가능한 문제로 모델을 개선한다는 생각이, 돌이켜 보면 당연하지만 당시에는 잘 안 보였어요. 사람들은 대체로 SFT였고, 롤아웃과 GRPO 이전이었어요 [33:33]. 자막은 RLVR을 RLBR, GRPO를 GRP로 들어요. 다음 문장과 맞춰 읽은 교정이고, 다른 약어일 여지를 남깁니다.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;아이디어는 끝났으니 다음 논문으로 가자&quot;고 해요. Carlos·Alex의 1년으로 한 문장 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;논문 다음 최소 1년의 리더보드, 버그, Docker 같은 끝난 뒤의 노동이 사람들이 실제로 돌리게 만들었고, Alex는 그 노동이 여기서 보상받았다고 했어요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>읽기는 Z46과 같은 논문이에요. Jimenez et al., ICLR 2024. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.06770</a>
+<ul><li>왜 읽나: 채점이 fail-to-pass와 pass-to-pass로 나뉜다는 것을 논문 쪽이 어떻게 쓰는지 대조하려고요. 강의는 경계 사례(미정의)를 말로 강조하고, 논문의 정의 문장을 다시 읽지는 않아요.</li><li>어디부터: 평가 방법, 그러니까 패치를 적용한 뒤 어떤 테스트가 바뀌어야 하는지를 적은 절. 저장소 선정 일화(NumPy를 왜 빼었는지)는 논문보다 이 강연이 더 자세히 말해요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>파일럿 설계가 하루에 끝나도, 일정은 환경에 두세요. 옛 의존, 비결정적 설치, 테스트가 환경을 채점하는 버그가 본 일정인 경우가 많아요.</li><li>고객 데이터로 평가를 만들 때 &quot;우리가 그 도메인을 손으로 출제할 수 있는가&quot;를 먼저 물으세요. 모르면 야생의 기존 검수(티켓을 닫은 기록)를 가져오고, 안다면 손으로 쓰되 출제자의 세계에 갇힌다는 걸 적으세요.</li><li>데모 다음 날이 아니라, 다른 팀이 돌릴 수 있는 주가 제품이에요. Docker로 옮기고 리더보드를 유지한 1년이 그 주예요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z48 &quot;하네스는 가벼워지고, 점수의 권위는 사람 눈에&quot;에서는 RAG 기준선, 무거운 SWE-agent, <code>rm -r</code>의 빈 출력, 그리고 Verified 500이 &quot;더 어려운 500&quot;이 아니라 &quot;이 시험이 의도를 재나&quot;라는 질문인 이유를 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z47"><span class="box" aria-hidden="true"></span><span><b>Z47 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z46-issue-pr-pair" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z46</span><span class="nv-t">문제와 정답이 이미 저장소에 붙어 있었다</span></a><a href="/t/cs329z/z48-harness-and-authority" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z48</span><span class="nv-t">하네스는 가벼워지고, 점수의 권위는 사람 눈에</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L16</span> Guest: SWE-bench</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z46-issue-pr-pair" target="_top"><span class="mono">Z46</span><span class="tt">문제와 정답이 이미 저장소에 붙어 있었다</span><span class="done-mark" data-done-mark="Z46" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z47-one-day-mud" target="_top"><span class="mono">Z47</span><span class="tt">하루짜리 아이디어, 한 계절의 진흙</span><span class="done-mark" data-done-mark="Z47" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z48-harness-and-authority" target="_top"><span class="mono">Z48</span><span class="tt">하네스는 가벼워지고, 점수의 권위는 사람 눈에</span><span class="done-mark" data-done-mark="Z48" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 영상: <a href="https://youtu.be/heiGKFgvJvk" target="_blank" rel="noopener noreferrer">https://youtu.be/heiGKFgvJvk</a> (15:42–38:00)</li><li>자막: <code>source/transcripts/16_heiGKFgvJvk.txt</code></li><li>논문: <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.06770</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: Karthik의 성, Ofir의 성, Verified가 정확히 3개월 뒤인지, 1만 문항의 가격 액수와 최종 공개 크기, &quot;speed marathon&quot;으로 들리는 그림의 정식 이름, Rishi가 만든 데이터 포인트의 작품명. 화면 속 노션·화이트보드 문장은 자막이 복원해 주지 않아 지어내지 않았어요. RLVR·GRPO·InterCode는 자막 오인식의 문맥 교정이에요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

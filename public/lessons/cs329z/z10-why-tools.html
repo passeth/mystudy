@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z10 — L04 Tool Use &amp; Function Calling. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z10 · 문서를 더 넣어도 가운데를 못 읽는다 — 왜 도구인가</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z10">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z10 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>3주차</span><span>L04 Tool Use &amp; Function Calling</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z10</span>
+      <div>
+        <h1>문서를 더 넣어도 가운데를 못 읽는다 — 왜 도구인가</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1, 3–12, 15–21</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/QNnJsjWH0Ck" title="Z10 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1, 3–12, 15–21장</span></a><a href="https://youtu.be/s0S38lz6O7M?t=13" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:13부터 30:52까지</span></a><a href="/slides/cs329z/z10/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 17분 39초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 4강 &quot;Tool Use&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z07–Z09에서 본 검색 증강 생성(RAG)이 어디서 무너지는지에서 출발해요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>RAG가 검색·읽기·루프 세 쪽에서 어떻게 깨지는지, 그중 &quot;가운데를 못 읽는다&quot;가 무슨 뜻인지 말할 수 있다.</li><li>문서를 더 넣는 일과 그 문서를 쓰는 일이 왜 다른지, 인용이 있어도 사실이 아닌 이유를 설명할 수 있다.</li><li>창이 길다는 것과 그 창을 쓴다는 것이 다르다는 것을, 바늘 테스트의 말로 설명할 수 있다.</li><li>이 강의가 말하는 도구가 자동차가 아니라, 모델 밖에서 도는 프로그램의 이름과 인자라는 것을 예시로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>오늘 강의의 자리</h3><span class="card-src">슬라이드 1, 3</span></div>
+<div class="md"><p>4강은 Diyi Yang 교수의 &quot;Tool Use&quot;예요. 학습 목표는 네 줄이에요. 엘엘엠이 왜 도구가 필요한지, 모델이 호출을 어떻게 배우는지, 도구가 표준 인터페이스로 어떻게 열리는지, 도구 사용을 어떻게 평가하는지.<br>시간 막대는 일곱 칸이에요. RAG 마무리 5분, 왜 도구인가 5분, 도구란 무엇인가 5분, 호출을 배우기(Toolformer) 15분, 많은 도구로 넓히기(Gorilla) 10분, 표준 인터페이스 15분, 평가 15분.<br>이 세션은 앞의 세 칸이에요. 호출을 배우는 법은 Z11, 인터페이스와 평가는 Z12예요.</p>
+<ul><li>비유: 오늘 강의는 서랍장을 여는 시간이에요. 검색은 서랍 하나이고, 계산기와 날씨와 성적 입력은 다른 서랍이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>RAG는 원칙이고, 실패는 세 서랍이다</h3><span class="card-src">슬라이드 4</span></div>
+<div class="md"><p>강의는 RAG를 알고리즘보다 설계 원칙으로 봐요. 답을 하거나 일을 하는 도중에 찾아 보고, 그 내용을 써요. 실패는 세 열이에요.</p>
+<ul><li><strong>검색 쪽.</strong> 재현율의 천장(빠진 증거가 에이전트를 가둠), 낡은 색인(임베딩이 안 갱신됨), 권한 누수(보면 안 되는 내용을 씀).</li><li><strong>읽기 쪽.</strong> 가운데 실종(lost in the middle), 위치 편향, 한눈(비슷하지만 무관한 글), 증거가 서로 싸움.</li><li><strong>루프 쪽.</strong> 이른 실수가 뒤로 번짐, 끝낼 규칙이 없음, 프롬프트 인젝션(검색된 글이 에이전트를 조종).<br>강의는 이 중에서 가운데 실종만 깊게 봐요. 인젝션은 학기 뒤로 미뤄요.</li><li>예: &quot;우유가 건강에 좋은가&quot;를 물으면 이로운 글과 해로운 글이 같이 와요. 그게 한눈과 증거 충돌이에요.</li><li>그림: 세 열 불릿. 화살표는 없어요. 영상에서는 서랍 세 개로 새로 그려요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>정답은 2번 문서에 있다. 그런데 인터넷을 통째로?</h3><span class="card-src">슬라이드 5</span></div>
+<div class="md"><p>프롬프트는 &quot;주어진 검색 결과만 써서 답하라. 일부는 무관할 수 있다&quot;예요.</p>
+<ul><li>문서 1: 과학 기술 분야의 아시아계 미국인. J/ψ, 찬드라세카르.</li><li>문서 2: 노벨 물리학상 수상자 목록. 첫 상은 1901년 독일의 빌헬름 콘라트 뢴트겐. 이 문서가 정답으로 굵게 표시돼 있어요.</li><li>문서 3: 과학자. 라미온 이 카할, 1906년 노벨상.</li><li>질문: 첫 노벨 물리학상은 누구인가. 원하는 답: 빌헬름 콘라트 뢴트겐.<br>강의의 질문 [04:19]: 창이 허락한다면 인터넷을 통째로 주면 안 되나. 정답이 2번이 아니라 13번, 43번이면 결과가 바뀌나. 답은 바뀐다예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>가운데에 두면 못 읽는다</h3><span class="card-src">슬라이드 6, Liu 외 2023</span></div>
+<div class="md"><p>같은 실험의 세 패널이에요. 세로축은 정확도, 가로축은 정답 문서의 위치예요.</p>
+<ul><li>왼쪽: 문서 10개, 약 2천 토큰. 위치는 1번, 5번, 10번.</li><li>가운데: 20개, 약 4천 토큰.</li><li>오른쪽: 30개, 약 6천 토큰.<br>모양은 U자예요. 맨 앞이 가장 높고, 가운데에서 가라앉았다가, 맨 끝에서 조금 회복해요. 개별 점의 정확한 높이는 눈금 읽기라 이 노트는 옮기지 않아요.<br>하단 문장(슬라이드 글자): 검색 없이 답하는 closed-book의 최고는 GPT-3.5-Turbo 약 56%. 관련 문서만 넣어 주는 oracle의 최고도 GPT-3.5-Turbo 약 88.5%. 강사는 oracle을 &quot;88%&quot;로 반올림해요.<br>강의의 말: 정답이 맨 앞이나 맨 뒤(가장 최근)면 잘 쓰고, 가운데면 떨어져요. 이게 위치 편향이에요. 가운데에서는 검색이 없는 수준까지 무너질 수 있어요. 정답은 창 안에 있는데 모델이 무시해요.</li><li>비유: 긴 복도예요. 현관과 안방의 물건은 찾는데, 복도 가운데 둔 열쇠는 못 찾아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>더 넣는다고 더 똑똑해지지 않는다</h3><span class="card-src">슬라이드 7</span></div>
+<div class="md"><p>가로축은 가져온 문서 수(5, 10, 20, 30, 40, 50), 세로축은 지표예요.</p>
+<ul><li>노란 점선은 contriever recall, 답이 검색된 묶음 안에 있을 비율이에요. 슬라이드 문장으로 문서가 늘면 약 90% recall까지 천천히 올라가요. 눈금상 50개에서 90에 약간 못 미친다는 것은 강의 정리의 눈금 읽기라, 기억할 말은 &quot;약 90%&quot;예요.</li><li>나머지 선은 읽는 모델의 정확도예요. 강의 말로 10–20개 뒤에서 포화하고, 50–60% 근처에 눕거나 어떤 선은 내려가요.<br>노란 선과 나머지 선의 간격이 &quot;찾아 둔 것을 모델이 못 쓴다&quot;는 증거예요. 그래서 더 넣지 말고, 골라 넣고 다시 순서를 매겨야 해요.</li><li>비유: 책상 위에 자료를 쌓는 능력과, 그 더미에서 한 문장을 집어 내는 능력은 달라요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>각주가 있어도, 각주도 모델이 쓴다</h3><span class="card-src">슬라이드 8, 9</span></div>
+<div class="md"><p>RAG를 좋아한 이유는 환각에 증거를 달고 싶어서예요. 그런데 인용 문장도 엘엘엠이 생성해요.<br>슬라이드 8의 예는 토론토 이틀 일정이에요. CN 타워, 세인트 로런스 마켓, 퀸 웨스트, 엔터테인먼트 디스트릭트, 로열 온타리오 박물관, 토론토 제도, 차이나타운. 문장 끝에 번호가 있고 Learn more에 cntower.ca, travel.usnews.com, bing.com, rom.on.ca, tripadvisor.com이 붙어요. 질문이 &quot;그 번호가 그 문장을 받치는가&quot;예요.<br>슬라이드 9는 Liu 외 2023의 표예요. 행은 Bing Chat, NeevaAI, perplexity.ai, YouChat, 평균.</p>
+<div class="table-scroll"><table><thead><tr><th></th><th>느껴지는 유용성</th><th>유창함</th><th>인용 정밀도</th><th>인용 재현율</th></tr></thead><tbody><tr><td>평균</td><td>4.50</td><td>4.48</td><td>74.5%</td><td>51.5%</td></tr><tr><td>YouChat 재현율만</td><td></td><td></td><td></td><td>11.1%</td></tr></tbody></table></div>
+<p>유용성은 1–5점이에요. 사람은 4.5점짜리로 느껴요. 인용 정밀도 평균 74.5%를 강사는 &quot;약 75, 네 개 중 하나는 가짜&quot;로 읽어요. 재현율 51.5%는 받쳤어야 할 출처를 절반쯤 빠뜨린다는 뜻이에요. NeevaAI는 표에만 있고 말에는 없어요. YouChat 재현율 11.1%가 평균을 끌어내려요.<br>강의는 변호사가 엘엘엠으로 법원 서면을 썼더니 그럴듯한 판례가 환각이었다는 이야기를 들어요. 사건 이름과 연도는 자막에 없어요.</p>
+<ul><li>비유: 각주가 달린 리포트예요. 각주 번호가 있다고 그 페이지가 있는 것은 아니에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>권위 있어 보여도 확인하라. 두 이야기를 합치지 않기</h3><span class="card-src">슬라이드 10</span></div>
+<div class="md"><p>화면에 두 가지가 같이 있어요. 하나로 합치면 안 돼요.</p>
+<ul><li>강사의 말. 지난해 NeurIPS에서 채택 논문을 검사하니 환각 인용이 적어도 100건. 올해 ICLR에서 자신이 program chair였고, 환각 참고문헌 때문에 학회 차원의 desk reject가 있었다.</li><li>화면의 ICLR 글 &quot;Taking Actions on Hallucinated References&quot;. 참고문헌을 서지 데이터베이스와 웹 검색으로 대조하고, 거짓 양성(비영어 제목을 저자가 영어로 옮긴 경우 등)이 있어 area chair가 1차, program chair가 손으로 확인한다. 확인된 논문은 desk reject.</li><li>옆 카드. GPTZero 분석으로 읽혀요. &quot;4841 papers accepted&quot;, &quot;at least 100 with confirmed hallucination&quot;, 날짜는 2026-01-21. 이 카드가 어느 학회의 프로시딩인지는 슬라이드 문장만으로 닫히지 않아요. NeurIPS 100건과 이 카드를 한 통계로 쓰지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>창이 20만이라는 것과, 20만을 쓴다는 것</h3><span class="card-src">슬라이드 11, 12</span></div>
+<div class="md"><p>바늘 테스트는 긴 문서의 어느 깊이에 사실 하나를 넣고 다시 꺼내는지예요. 채점은 GPT-4가 해요. 출처 저장소는 <a href="https://github.com/gkamradt/needle-in-a-haystack" target="_blank" rel="noopener noreferrer">https://github.com/gkamradt/needle-in-a-haystack</a> 예요.</p>
+<ul><li>Claude 2.1, 창 200K. 35개 문서 깊이(위→아래, sigmoid 분포) × 35개 맥락 길이(1K→200K). 짧은 맥락은 거의 초록, 길어질수록 빨강이 퍼져요. 강사는 빨강이 위와 가운데에 모이고, 아래(방금 읽은 위치)는 괜찮다고 읽어요. 캡션: 맥락이 길어질수록 검색 정확도가 점점 떨어졌다. 셀 전부를 이 노트는 옮기지 않아요.</li><li>GPT-4 128K, 모델은 GPT-4 (1106-preview). 15개 깊이 × 15개 길이, 긴 맥락은 표본을 위해 2회. 대부분은 초록이에요. 캡션의 공식 문장: 맥락이 길 때, 사실이 문서 깊이 10%–50%에 있으면 정확도가 떨어지기 시작했다. 강사는 &quot;73K 근처에서 빨강·노랑&quot;이라고 말해요. 그 구간의 &quot;10–15%&quot;는 말과 캡션을 합친 것이라, 칸의 수치로 쓰지 않아요.<br>강의 [13:13]: 200K를 다룰 수 있다고 해서 그 창을 믿을 수 있게 쓰는 것은 아니다.</li><li>비유: 창고가 넓다고 해서, 가운데 선반의 상자를 꺼낼 수 있는 것은 아니에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>왜 그런가, 그리고 검색도 도구다</h3><span class="card-src">슬라이드 12 뒤 질문</span></div>
+<div class="md"><ul><li>[15:06] 첫째, 어텐션에서 이른 위치의 긴 의존은 어려워요. 둘째, 위치 편향의 인공물이에요. 사람도 어제 일은 보고 지난주는 잊는 지름길을 써요. 모델이 맥락을 믿을 수 있게 못 쓴다는 신호이고, 기억 부품에서 다시 본다고 해요.</li><li>[16:29] RAG의 문제를 보여 준 것이지 RAG가 나쁘다는 뜻은 아니에요. 검색 자체도 도구 사용의 한 종류예요. 바깥 데이터가 필요하면 RAG를 쓰되, 가운데 실종, 위치 편향, 검색물의 보안, 인젝션이 없는지를 검사하라.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>계산도, 자릿수가 늘면 무너진다</h3><span class="card-src">슬라이드 15, 16</span></div>
+<div class="md"><p>슬라이드 15의 제목은 인쇄 그대로 &quot;LLMs Cannot Solving That?&quot;예요.</p>
+<ul><li>현 미국 대통령 질문에는 &quot;실시간 데이터가 없다&quot;는 식의 거절.</li><li>말풍선 &quot;999 곱하기 867&quot;. 오답 숫자는 말풍선이 잘려 있어 적지 않아요. 노란 상자: &quot;GPT-4의 곱셈 정확도는 59%&quot;.</li><li>오른쪽은 o1-mini 히트맵이에요. 두 축 모두 자릿수 1–20. 두 수가 짧으면 초록(100 근처), 두 수가 함께 길어지면 빨강(0). 4×4 근처 칸은 여전히 100에 가깝다는 것이 정리본의 읽기예요. 강사의 &quot;자릿수 4만 돼도 빨개진다&quot;를 특정 칸의 수치로 쓰지 않아요. Yejin Choi 언급은 말뿐이에요.<br>슬라이드 16은 Dziri 외 2023, zero-shot이에요. 캡션: 축은 문제 크기. 곱셈은 자릿수, 퍼즐은 집과 속성의 수, 동적 계획(DP)은 수열 길이. 각 패널의 가로·세로가 둘 중 어느 쪽인지는 작은 눈금이 흐려요. 칸에 인쇄된 값 중 강의가 강조하는 모양만 적어요.</li><li>GPT-4 곱셈: 1×1은 1, 3×3은 0.59, 5×5는 0.</li><li>GPT-4 퍼즐: 2×2는 1, 6행은 전부 0.</li><li>GPT-4 DP, 길이 2–6: 0.88, 0.63, 0.45, 0.38, 0.31. GPT-3.5와 GPT-3도 길이가 늘면 내려가요.<br>강의 [20:39]: 특정 모델의 버그가 아니에요. 문제가 작으면 잘하고, 필요한 단계가 늘면 떨어져요. 그 부분을 다른 무언가에 맡기면 어떨까.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">11</span><h3>못 하는 일 세 묶음</h3><span class="card-src">슬라이드 17</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>모델이 못 하는 것</th><th>맡길 곳</th></tr></thead><tbody><tr><td>못 계산한다. 큰 산술, 다단계 논리, 검증 가능한 연산</td><td>계산기, 코드 인터프리터, 기호 솔버, 검증기, 결정적 실행</td></tr><tr><td>학습에서 못 봤다. 롱테일, 컷오프 이후, 비공개 데이터</td><td>웹 검색, 라이브 API, 뉴스, 내부 코퍼스 RAG</td></tr><tr><td>못 닿는다. API·DB, 물리 세계, 지금 이 순간의 상태</td><td>함수 호출, MCP, 브라우저, 로봇, 시계·센서·시장 데이터</td></tr></tbody></table></div>
+<p>강의의 예: 팔로알토의 오늘 날씨는 학습에 없을 수 있어요. 예전에 에이전트 정의 논쟁이 있었고, 큰 갈림은 도구를 쓸 줄 아는가였다고 해요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">12</span><h3>도구는 차가 아니다</h3><span class="card-src">슬라이드 18</span></div>
+<div class="md"><p>Wang 외 2024의 정의: 엘엠이 쓰는 도구는, 엘엠 밖에서 도는 컴퓨터 프로그램에 대한 함수 인터페이스이고, 엘엠은 그 도구를 쓰려고 함수 호출과 입력 인자를 만든다.<br>강의는 정의 문장보다 두 단어를 강조해요.</p>
+<ul><li><strong>바깥(external).</strong> 모델이 일을 직접 하지 않아요. 인자를 적으면 바깥 프로그램이 해요.</li><li><strong>함수 인터페이스.</strong> 자동차가 아니에요. 이름, 시그니처, 인자가 있는 문자열이에요. 엘엘엠은 텍스트로 훈련되므로, 도구도 텍스트면 잘 붙어요.<br>그림: get_time()이 현실 세계로 나가고, 계산기는 여러 단계 말풍선 끝에 453.7을 돌려줘요. &quot;3:00 PM&quot;은 말뿐이고 슬라이드 숫자 예는 453.7이에요. 말풍선의 식과 453.7을 하나의 등식으로 합치지는 않아요.</li><li>비유: 일 잘하는 사람은 암산을 끝까지 하지 않고, 계산기 버튼을 눌러요. 모델도 버튼을 누르는 문자열만 쓰면 돼요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">13</span><h3>도구의 다섯 장면, 그리고 곱셈은 문자열이 나간다</h3><span class="card-src">슬라이드 19, 20</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>장면</th><th>시그니처 예</th></tr></thead><tbody><tr><td>지식</td><td>sql_executor, search_engine, retriever</td></tr><tr><td>계산</td><td>calculator, python_interpreter, worksheet.insert_row</td></tr><tr><td>세계와 상호 작용</td><td>get_weather, get_location, calendar.fetch_events, email.verify</td></tr><tr><td>글이 아닌 것</td><td>고양이 이미지 삭제, spotify.play_music, visual_qa</td></tr><tr><td>이미 있는 전문 모델</td><td>QA, translation</td></tr></tbody></table></div>
+<p>&quot;밈 이미지를 생성한다&quot;는 말이에요. 표의 예는 삭제, 재생, visual QA예요.<br>기본 예 둘.</p>
+<ul><li>&quot;17,423 × 892는?&quot; 모델은 <code>calculate(17423 × 892)</code>라는 문자열을 내요. 계산기가 <strong>15,541,316</strong>을 돌려줘요. 검산이 슬라이드 결과와 같아요. 모델이 곱을 스스로 맞힌 것이 아니에요.</li><li>&quot;오늘 날씨는?&quot; <code>check_weather()</code>가 날씨 서버로 가고 &quot;It is sunny today&quot;가 돌아와요.</li><li>비유: 주문서예요. 주방장이 요리하고, 홀 직원은 주문 용지만 써요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">14</span><h3>그 문자열도 지어낼 수 있다</h3><span class="card-src">슬라이드 20 뒤 질문</span></div>
+<div class="md"><ul><li>[29:11] 예전 분산 객체는 타입 검사로 호출을 맞췄어요. 이 예시들은 문자열이에요. 강사: 모델이 인자 문자열을 만들므로, 인용을 지어내듯 그 문자열도 지어내요. 바깥에 타입 검사가 있으면 실패해요. 표준 인터페이스에서 다시 힌트를 준다고 해요. Z12의 이야기로 이어져요.</li><li>[29:59] 널리 쓰이는 도구 말고, 이 일을 하려면 인터페이스를 만드는 편이 낫다고 판단하면 그 자리에서 도구를 만들 수도 있어요. 새 도구이므로 환각, 또는 남의 도구를 외워서 내놓는 문제가 그대로예요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지. Tool Use. Diyi Yang</td><td>이름 라벨만</td></tr><tr><td>2</td><td>공지(제안서, 크레딧, 과제)</td><td>제외(행정)</td></tr><tr><td>3</td><td>오늘 지도 일곱 칸, 학습 목표</td><td>핵심 1</td></tr><tr><td>4</td><td>RAG 실패 세 열: 검색, 읽기, 루프</td><td>핵심 2</td></tr><tr><td>5</td><td>노벨 물리학상 문서 셋. 정답은 2번</td><td>핵심 3</td></tr><tr><td>6</td><td>위치별 정확도 U자. closed-book 약 56%, oracle 약 88.5%</td><td>핵심 4</td></tr><tr><td>7</td><td>문서 수를 늘리면 recall은 오르고 독자는 포화</td><td>핵심 5</td></tr><tr><td>8</td><td>토론토 일정. 인용도 생성</td><td>핵심 6</td></tr><tr><td>9</td><td>유용성 4.50, 정밀도 74.5, 재현율 51.5</td><td>핵심 6</td></tr><tr><td>10</td><td>ICLR 글과 &quot;적어도 100&quot; 카드. 두 통계로 합치지 않음</td><td>핵심 7</td></tr><tr><td>11</td><td>Claude 2.1 200K 바늘 히트맵</td><td>핵심 8</td></tr><tr><td>12</td><td>GPT-4 128K 바늘. 캡션은 깊이 10–50%</td><td>핵심 8, 9</td></tr><tr><td>13–14</td><td>RAG 세 열과 목차의 반복</td><td>장면 전환만</td></tr><tr><td>15</td><td>999×867, 곱셈 59%, o1-mini 히트맵</td><td>핵심 10</td></tr><tr><td>16</td><td>Dziri 외. 문제 크기가 늘면 정확도가 떨어짐</td><td>핵심 10</td></tr><tr><td>17</td><td>왜 도구인가. 못 계산 / 못 봄 / 못 닿음</td><td>핵심 11</td></tr><tr><td>18</td><td>도구의 정의. 바깥, 함수 인터페이스. 453.7</td><td>핵심 12</td></tr><tr><td>19</td><td>도구 사용 다섯 장면</td><td>핵심 13</td></tr><tr><td>20</td><td>17,423×892와 날씨. 결과는 바깥이 돌려줌</td><td>핵심 13, 14</td></tr><tr><td>21</td><td>목차. 다음은 호출을 배우는 15분</td><td>다음 세션 예고</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/s0S38lz6O7M?t=77" target="_blank" rel="noopener noreferrer">▶ 01:17</a> RAG는 설계 원칙이다. 도중에 검색해서 그 내용을 쓴다. 알고리즘보다 실패를 보라.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=189" target="_blank" rel="noopener noreferrer">▶ 03:09</a> 프롬프트 인젝션은 나쁜 행위자가 검색 문서에 악성 내용을 넣는 것이다. 이번 학기 나중에 본다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=292" target="_blank" rel="noopener noreferrer">▶ 04:52</a> 정답 문서의 위치가 바뀌면 RAG 결과도 바뀐다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=335" target="_blank" rel="noopener noreferrer">▶ 05:35</a> 검색 없이 약 56%, 관련 문서만 주면 약 88%. 가운데에서는 그 이점이 무너질 수 있다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=381" target="_blank" rel="noopener noreferrer">▶ 06:21</a> 문서를 더 넣는다고 좋아지지 않는다. 골라 넣고 다시 순서를 매겨라.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=506" target="_blank" rel="noopener noreferrer">▶ 08:26</a> 인용도 모델이 쓴다. 변호사의 서면에 그럴듯한 판례가 환각이었던 이야기.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=665" target="_blank" rel="noopener noreferrer">▶ 11:05</a> 권위 있어 보이고 링크가 있어도, 그 참고문헌이 맞는지는 불명확하다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=793" target="_blank" rel="noopener noreferrer">▶ 13:13</a> 20만 토큰을 담을 수 있다고 해서, 그 창을 믿을 수 있게 쓰는 것은 아니다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=906" target="_blank" rel="noopener noreferrer">▶ 15:06</a> 긴 의존이 어렵고, 위치 편향이라는 지름길이 있다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=989" target="_blank" rel="noopener noreferrer">▶ 16:29</a> 검색도 도구 사용의 한 종류다. RAG가 나쁘다는 뜻이 아니다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=1239" target="_blank" rel="noopener noreferrer">▶ 20:39</a> 단계가 늘면 정확도가 떨어진다. 그 부분을 다른 무언가에 맡기자.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=1452" target="_blank" rel="noopener noreferrer">▶ 24:12</a> 도구의 두 단어는 바깥, 그리고 함수 인터페이스다. 차가 아니다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=1629" target="_blank" rel="noopener noreferrer">▶ 27:09</a> 모델도 답을 모른다. 호출 문자열을 내면 계산기가 답을 돌려준다.</li><li><a href="https://youtu.be/s0S38lz6O7M?t=1751" target="_blank" rel="noopener noreferrer">▶ 29:11</a> 인자 문자열도 인용처럼 지어낼 수 있다. 타입 검사가 있으면 그 호출은 실패한다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>RAG</td><td>검색 증강 생성. 도중에 찾아 보고 그 내용을 써서 답하는 설계 원칙</td></tr><tr><td>Lost in the middle</td><td>정답 문서가 맥락 한가운데 있으면 모델이 그것을 못 쓰는 현상. Liu 외 2023</td></tr><tr><td>Position bias</td><td>같은 문서도 놓인 위치에 따라 성능이 달라지는 편향</td></tr><tr><td>Closed-book / Oracle</td><td>검색 없이 답하기 / 관련 문서만 넣어 주고 답하기</td></tr><tr><td>Contriever recall</td><td>답이 검색된 문서 묶음 안에 있을 비율. 슬라이드 7의 노란 선</td></tr><tr><td>Citation precision / recall</td><td>단 인용이 그 문장을 실제로 받치는 비율 / 받쳤어야 할 출처를 빠뜨리지 않은 비율</td></tr><tr><td>Needle in a haystack</td><td>긴 문서의 어느 깊이에 사실 하나를 넣고 다시 꺼내는지</td></tr><tr><td>Tool (이 강의)</td><td>엘엠 밖에서 도는 프로그램에 대한 함수 인터페이스. 엘엠은 호출과 인자만 만든다</td></tr><tr><td>External</td><td>실행은 바깥 프로그램</td></tr><tr><td>Function interface</td><td>이름, 시그니처, 인자가 있는 문자열</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">9문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 슬라이드 6에서 GPT-3.5-Turbo의 closed-book과 oracle(관련 문서만)에 대해 슬라이드가 적는 것은?<br>(a) 약 56%와 약 88.5% (b) 약 88.5%와 약 56% (c) 약 90%와 약 50% (d) 74.5%와 51.5%</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). (d)는 슬라이드 9의 인용 정밀도와 재현율이에요. 강사는 oracle을 88%로 반올림해요.</p></div></details>
+<p><strong>2. (객관식)</strong> 슬라이드 7의 노란 선이 가리키는 것은?<br>(a) 독자 정확도가 90% (b) 답이 검색 집합 안에 있을 비율이 문서 약 50개에서 약 90%까지 올라감 (c) 인용 정밀도 (d) 창 길이 200K<br>(a)가 아니라 독자 선은 10–20개 뒤에서 포화해요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 나머지 선이 독자 정확도이고, 강의 말로 50–60% 근처에 눕거나 어떤 선은 내려가요.</p></div></details>
+<p><strong>3. (객관식)</strong> 인용 정밀도 평균 74.5%를 강사가 푼 말은?<br>(a) 유용성 점수가 75점이다 (b) 인용 네 개 중 하나는 가짜일 수 있다 (c) 재현율이 75%다 (d) 문서 50개 중 75개를 찾는다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 정밀도는 &quot;단 인용이 그 문장을 받치는 비율&quot;이에요. 유용성 평균은 4.50(1–5점)이고, 재현율 평균은 51.5%예요.</p></div></details>
+<p><strong>4. (객관식)</strong> 바늘 테스트에 대한 설명으로 강의와 맞는 것은?<br>(a) 창이 200K이면 어느 위치의 사실이든 꺼낸다 (b) 담을 수 있는 것과, 그 위치의 사실을 꺼내는 것은 다르다 (c) GPT-4 128K는 모든 칸이 빨강이다 (d) 채점은 사람이 손으로 한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 채점은 GPT-4예요. Claude 2.1은 긴 맥락에서 빨강이 늘고, GPT-4 128K는 대부분 초록이지만 긴 맥락의 특정 깊이에서 떨어지기 시작했다고 캡션이 적어요.</p></div></details>
+<p><strong>5. (객관식)</strong> 17,423 × 892 예에서 15,541,316을 내는 쪽은?<br>(a) 언어 모델이 암산한다 (b) 모델은 호출 문자열을 내고, 계산기 서버가 결과를 돌려준다 (c) 검색 문서 2번 (d) 인용 재현율</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 20. 노란 강조가 도구 호출이고 형식은 텍스트예요.</p></div></details>
+<p><strong>6. (객관식)</strong> 이 강의가 말하는 도구가 아닌 것은?<br>(a) 이름과 인자가 있는 바깥 프로그램 (b) 계산기 호출 문자열 (c) 자동차 그 자체 (d) get_time()</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 강의 [24:12]는 현실의 자동차와 구분해요. 도구는 함수 인터페이스예요.</p></div></details>
+<p><strong>7. (서술)</strong> 슬라이드 4의 세 열을 한 열에 하나씩, 실패 예로 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>검색: 빠진 증거, 낡은 색인, 권한 누수. 읽기: 가운데 실종, 위치 편향, 비슷한 무관 글, 서로 싸우는 증거. 루프: 이른 실수가 번짐, 끝낼 규칙 없음, 검색 문서가 에이전트를 조종하는 인젝션. 강의는 가운데 실종만 깊게 보고 인젝션은 뒤로 미뤄요.</p></div></details>
+<p><strong>8. (서술)</strong> &quot;문서를 50개 넣었으니 더 정확해야 한다&quot;는 말에, 슬라이드 6과 7로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>검색 recall은 문서가 늘면 약 90%까지 오를 수 있어요. 그러나 읽는 모델은 10–20개 뒤에서 포화하고, 정답이 가운데에 있으면 U자로 떨어져요. 관련 문서만 주면 약 88.5%까지 오르던 이점이, 위치를 잘못 두면 검색 없이 답하는 약 56% 쪽으로 무너질 수 있어요. 더 넣지 말고 골라 넣고 다시 순서를 매겨야 해요.</p></div></details>
+<p><strong>9. (서술, 상황형)</strong> 고객이 &quot;위키를 전부 프롬프트에 넣으면 환각이 사라진다&quot;고 해요. 이 세션 내용으로 세 문장 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;바깥 글을 붙이는 것 자체는 좋은 원칙이에요. 다만 정답이 가운데에 있으면 모델이 무시할 수 있고, 문서를 늘려도 독자는 10–20개에서 포화해요. 인용을 달아도 그 인용을 모델이 쓰므로, 네 개 중 하나는 가짜일 수 있어요. 계산·오늘 날씨·비공개 시스템처럼 문장으로 못 하는 일은 바깥 함수에 맡기는 편이 맞아요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>4강의 공식 읽기 세 편은 Toolformer, Gorilla, MCP 명세예요. 호출을 배우는 Toolformer와 Gorilla는 Z11, MCP는 Z12에서 안내해요.</li><li>이 세션에서 슬라이드가 그림의 출처로 건 것은 Liu 외 2023(가운데 실종과 인용 표), Dziri 외 2023(문제 크기가 늘면 정확도가 떨어짐), Wang 외 2024 도구 설문(arXiv:2403.15452)이에요. 코스 페이지의 Readings 칸은 아니에요.
+<ul><li>왜 읽나: &quot;더 넣으면 더 똑똑하다&quot;가 어디서 깨지는지, 논문 그림이 강의 슬라이드와 같은지 확인하게 돼요.</li><li>어디부터: Liu 외 논문의 위치별 정확도 그림(U자)과 인용 표만 먼저 보세요. 바늘 테스트 저장소의 히트맵은 셀 숫자를 외우지 말고, 짧은 맥락과 긴 맥락의 색 차이만 보면 돼요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객 위키를 통째로 넣는 파일럿은 이 세션의 실패를 그대로 만나요. 검색 개수, 정답의 위치, 다시 정렬을 실험 표에 두세요. &quot;문서를 더 넣었더니 점수가 안 오른다&quot;는 고장이 아니라 이 강의의 예측이에요.</li><li>답변에 링크가 있다고 근거 검토를 빼지 마세요. 정밀도 74.5%는 &quot;링크가 있는 문장도 표본을 열어 봐야 한다&quot;는 운영 규칙이 돼요.</li><li>산술, 지금 시각, 사내 데이터베이스는 프롬프트로 해결하지 말고 도구 경계로 빼세요. 모델이 내는 것은 호출 문자열이고, 숫자는 바깥이 돌려주게 하세요. 그 문자열이 지어내질 수 있으니 실행 전에 이름과 인자 검사가 필요해요. Z12에서 그 검사를 인터페이스로 봐요.</li><li>검색을 도구의 반대말로 두지 마세요. 고객 설계에서 RAG는 도구함의 한 서랍이에요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z11 &quot;도구 호출을 배우는 법과 수천 개 API&quot;에서는 모델이 언제, 어떤 호출을 남기는지를 봐요. Toolformer는 다음 단어의 손실이 내려가는 호출만 남기고, Gorilla는 없는 API를 구문 트리로 재요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z10"><span class="box" aria-hidden="true"></span><span><b>Z10 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z09-retrievers-agentic-rag" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z09</span><span class="nv-t">점수, 그리고 검색을 행동으로</span></a><a href="/t/cs329z/z11-learning-tool-calls" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z11</span><span class="nv-t">도구 호출을 배우는 법과 수천 개 API (Toolformer·Gorilla·ToolLLM)</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L04</span> Tool Use &amp; Function Calling</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z10-why-tools" target="_top"><span class="mono">Z10</span><span class="tt">문서를 더 넣어도 가운데를 못 읽는다 — 왜 도구인가</span><span class="done-mark" data-done-mark="Z10" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z11-learning-tool-calls" target="_top"><span class="mono">Z11</span><span class="tt">도구 호출을 배우는 법과 수천 개 API (Toolformer·Gorilla·ToolLLM)</span><span class="done-mark" data-done-mark="Z11" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z12-interfaces-and-eval" target="_top"><span class="mono">Z12</span><span class="tt">REST에서 함수 호출, MCP까지 — 그리고 평가</span><span class="done-mark" data-done-mark="Z12" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 4 &quot;Tool Use&quot; (Diyi Yang), <a href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture04.pdf</a> — 이 세션은 PDF 순서 1, 3–12, 15–21. 인쇄 쪽번호는 PDF 순서와 어긋나요.</li><li>강의 영상: <a href="https://youtu.be/s0S38lz6O7M" target="_blank" rel="noopener noreferrer">https://youtu.be/s0S38lz6O7M</a> (00:13–30:52)</li><li>슬라이드가 링크한 자료: Liu 외 2023(가운데 실종), 바늘 테스트 <a href="https://github.com/gkamradt/needle-in-a-haystack" target="_blank" rel="noopener noreferrer">https://github.com/gkamradt/needle-in-a-haystack</a> , Dziri 외 2023, Wang 외 2024 <a href="https://arxiv.org/abs/2403.15452" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2403.15452</a> , 곱셈 게시 <a href="https://x.com/yuntiandeng/status/1836114401213989366" target="_blank" rel="noopener noreferrer">https://x.com/yuntiandeng/status/1836114401213989366</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 6·7·11·12·15장 히트맵과 곡선의 눈금 좌표는 쓰지 않았어요. 10장의 &quot;적어도 100&quot; 카드가 어느 학회인지는 슬라이드 문장만으로 닫히지 않아 NeurIPS 100건과 합치지 않았어요. 999×867의 오답 숫자는 말풍선이 잘려 적지 않았어요. 16장 칸의 값은 인쇄된 것 중 모양을 보여 주는 것만 적었고, 각 패널의 축 방향은 흐려요. 18장의 453.7과 말풍선 식을 하나의 등식으로 합치지 않았어요. 변호사의 판례 이야기에는 사건 이름·연도가 없어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

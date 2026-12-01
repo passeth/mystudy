@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z46 — L16 Guest: SWE-bench. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z46 · 문제와 정답이 이미 저장소에 붙어 있었다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z46">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z46 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>9주차</span><span>L16 Guest: SWE-bench</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z46</span>
+      <div>
+        <h1>문제와 정답이 이미 저장소에 붙어 있었다</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 없음. 게스트 강연이라 슬라이드 PDF가 없고, 자막 구간 1–6</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/EKQEHaaHxtg" title="Z46 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://youtu.be/heiGKFgvJvk?t=5" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:05부터 15:42까지</span></a><a href="/slides/cs329z/z46/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>25장면 · 17분 44초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-구간-지도">원본 구간 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>2023년 5–6월의 코딩 평가가 어떤 모양이었는지, HumanEval과 바늘 찾기(needle in a haystack)로 말할 수 있다.</li><li>SWE-bench가 깃허브의 이슈–풀리퀘스트 쌍을 문제와 라벨로 본 이유를 설명할 수 있다.</li><li>팀이 더 무서워한 실패가 0%가 아니라 정답 diff를 외우는 일이었고, 왜 API 구조가 그 암기를 어렵게 했는지 말할 수 있다.</li><li>출시 때 최고 1.96%를 &quot;사다리의 첫 칸&quot;으로 읽고, 오라클 파일 제공이 치트가 아니라 진단인 이유를 구분할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>누가 말하는가 (구간 1)</h3></div>
+<div class="md"><p>진행은 수업 강사 <strong>John Yang</strong>예요. 게스트는 <strong>Carlos Jimenez</strong>와 <strong>Alexander Wettig</strong>예요.</p>
+<ul><li>Carlos [01:30]: 프린스턴 박사. John, Alex와 SWE-bench를 만들었어요. 박사 과정의 대부분은 평가였고, 박사 마치고 1년 조금 넘은 지금도 그 일을 해요. 코스 페이지는 그를 Anthropic 소속으로 적지만, 그 문장은 본인 입에서 확인되지 않아요.</li><li>Alex [01:58]: 마찬가지로 프린스턴 박사. SWE-bench 다음이 SWE-agent예요. 박사 본업은 학습, 그중 사전학습과 긴 문맥이었어요. 그 관심이 SWE-bench로 들어온 입구예요. 박사 후 Cursor에서 1년, 지금은 Anthropic에서 사전학습을 해요.</li><li>John의 예고 [00:29]: Terminal-Bench 팀이 이 작업에서 많이 빌려 갔다. &quot;OG가 집에 있다.&quot;</li><li>비유: 시험 문제를 만든 출제위원 세 명이, 채점표가 생기기 전의 회의실로 데려가 주는 시간이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>2023년 봄·여름, 평가가 있던 자리 (구간 2)</h3></div>
+<div class="md"><p>John은 시점을 <strong>2023년 5–6월</strong>, 세 사람이 모이기 전으로 잡아요 [02:44].</p>
+<ul><li><strong>10만 토큰</strong>이 &quot;비교적 긴&quot; 문맥이던 때예요 [03:18]. SWE-bench 초기 기준선으로 Alex가 기억하는 모델은 <strong>3만 2천 토큰 GPT-4</strong>예요 [03:34].</li><li>긴 문맥 평가의 대표는 <strong>needle-in-a-haystack</strong>, 건초더미에서 바늘 찾기였어요. 긴 글 한가운데 심어 둔 문장을 찾게 하는 과제인데, 대부분 장난감이거나 작위적이었어요 [03:54].</li><li>당시의 진짜 질문 [04:18]: 큰 파일, 코드베이스 전체를 넣으면 모델이 그걸 다루나.</li><li>코딩 평가의 최전선은 few-shot 코드 완성과 수정, 유명한 <strong>HumanEval</strong>, 코딩 대회·LeetCode 스타일이에요 [04:57].</li><li>Carlos [05:23]: 에이전트는 아직 사람들의 생각에 없었어요. 토큰이 들어가고, 모델이 생성하고, 평가 함수가 있는 <strong>한 단계</strong>.</li><li>비유: 운전면허 시험이 &quot;핸들을 10도 돌려라&quot; 한 문항뿐인 세상이에요. 시내 한 바퀴는 아직 시험이 아니에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>이슈는 문제, PR은 사람 라벨 (구간 3)</h3></div>
+<div class="md"><p>평가 데이터는 예나 지금이나 인터넷에서 가져오는 일이 흔해요. Carlos가 말한 필요조건은 두 개예요 [06:26]. <strong>문제</strong>와, 그 문제의 <strong>라벨</strong>.</p>
+<ul><li>그 둘을 이렇게 붙인 사람이 그때까지 없었어요 [06:43].</li><li>깃허브의 <strong>이슈–풀리퀘스트 쌍</strong>이 바로 그 공개 원천이에요. 이슈는 문제 진술, 풀리퀘스트는 사람 풀이이고, 보통 테스트 변화도 따라와요. 정보가 짙어요 [06:51].</li><li>이전의 LeetCode 스타일보다 야심이 컸어요. 모델이 좋아지면서, 질문–답 구조가 공개된 곳에 그냥 있었어요 [07:34]. Carlos의 말: &quot;out there in the open.&quot;</li><li>비유: 퀴즈 질문만 모으면 시험지가 반쪽이에요. 채점표가 옆에 붙어 있어야 채점을 할 수 있어요. 깃허브에는 질문지와 채점표가 이미 한 세트로 공개돼 있었어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>걱정은 0%가 아니라 암기였다 (구간 4)</h3></div>
+<div class="md"><p>데이터를 모은 뒤, 성적이 어떨지 감이 없었어요. 너무 어려워 <strong>0%</strong>일 수도 있다고 생각했어요 [08:47].</p>
+<ul><li>진짜 걱정은 반대쪽이에요 [08:58]. 인터넷에 있던 과거 데이터라, 학습 때 보고 <strong>추론 없이 제로샷으로 정답 diff를 토해</strong> 낼까.</li><li>그건 일어나지 않았어요. 모델은 매우 못했어요 [09:23].</li><li>암기 지적은 그 뒤로도 여러 번 나왔어요. Alex [09:39]: 내부 개발 벤치마크로 쓰려면 그 데이터를 학습에서 빼는 편이 맞다. 공개 벤치마크는 그 데이터로 학습해 그럴듯한 <strong>100%</strong>를 만드는 것이 기술적으로 가능하다.</li><li>외워지기 어려웠던 구조 [10:06]: GitHub API가 이슈 전체와 PR 전체를 <strong>각각</strong> 준 뒤에야, 어느 이슈가 어느 PR과 연결되는지 사람이 이을 수 있었어요. API가 &quot;이 이슈는 이 PR&quot;로 한 방에 줬다면 사전학습이 외웠을 것이라고 Alex는 생각해요. 경험적으로는 외워지지 않았고, 이후 모델이 좋아진 방식도 정답 암기와는 달랐어요 [10:42].</li><li>비유: 문제집과 해설집을 다른 상자에 넣어 두면, 책을 통째로 읽은 학생도 어느 해설이 어느 문제인지 바로 맞추기 어려워요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>1.96%는 사다리의 첫 칸 (구간 5)</h3></div>
+<div class="md"><p>출시 때 최고 모델의 해결률로 John이 말한 숫자는 <strong>1.96%</strong>예요 [12:11]. 같은 시기 MMLU는 더 단순한 과제인데도 40–50%대였어요. John은 &quot;2%짜리를 어떻게 언덕 오르기로 믿었나&quot;를 물어요 [12:20].</p>
+<ul><li>Carlos [12:45]: 초기 부분집합에서 본 약 2%가 흥분되는 숫자였어요. <strong>0%보다 2%가 낫다.</strong> 0%면 버그이거나, 무슨 일인지를 더 파야 해요 [12:56]. 2%는 모델이 붙잡을 구조가 있다는 뜻이에요 [13:09].</li><li>요즘은 모델이 사다리의 맨 아래 칸에만 걸친, 그렇게 어려운 벤치마크를 만들기가 어렵다고도 해요 [13:16].</li><li>확신이 일찍 온 이유 [13:48]: 문제 정식화가 자연스럽고, 데이터가 밖에 있으며, 터미널 같은 반응하는 환경이 비교적 결정적이에요. 코딩 에이전트는 모델이 붙잡을 실제 능력이 될 것이라고 보았어요.</li><li>John이 같은 입구에서 든 후속 이름 [11:21]: 이슈가 우리가 원하는 것을 재는지 → <strong>SWE-bench Verified</strong>. 더 어려운 과제 → <strong>SWE-bench Pro</strong>. 자막 초반의 &quot;alignment&quot;는, 구간 18에서 John이 &quot;이 테스트가 내가 신경 쓰는 것을 재나&quot;로 풀어 말한 쪽에 가깝게 들어요. Verified의 500은 Z48에서 다시 봐요.</li><li>비유: 등산이에요. 정상이 안 보이고 첫 발판도 없으면 길이 없는 거예요. 2%는 가파르지만 발판이 있는 길이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>8쪽으로 &quot;그냥 던진 데이터가 아니다&quot;를 말하기 (구간 6)</h3></div>
+<div class="md"><p>Alex [14:18]: 벤치마크 논문은 영향이 크지만, 8쪽짜리 산출물로 &quot;데이터를 그냥 던진 것이 아니다&quot;를 설득하기 어려워요.</p>
+<ul><li>리뷰어가 집었던 추가 분석은 <strong>오라클</strong>이에요 [14:55]. 골드 패치가 중요하다고 가리키는 <strong>파일만</strong> 모델에 줘요. 해결률이 올라갔어요. 문장: 어렵지만, 단순화하면 모델이 더 한다.</li><li><strong>SWE-Llama</strong> [15:19]: SWE-bench 문제 분포로 학습한 모델. 같은 오라클(맞는 파일 제공)에서 크게 오르고, 일부 API 모델을 이겼어요. 그 설정에서의 정확한 퍼센트는 이 자막이 말하지 않아요.</li><li>오라클은 본 점수를 바꿔 치는 치트가 아니에요. &quot;저장소에서 어디를 볼지&quot;와 &quot;그 파일 안에서 고칠지&quot;가 다른 난도라는 진단이에요. 시험으로 치면 범위를 알려 준 뒤의 점수예요.</li><li>리뷰가 공개됐는지는 Alex가 &quot;잘 모르겠다&quot;고 해요 [14:51].</li><li>비유: 열린 책장에서 길을 잃는지, 해당 챕터를 펼쳐 주면 푸는지를 나눠 보는 일이에요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-plain" id="원본-구간-지도" aria-labelledby="원본-구간-지도-h">
+  <h2 id="원본-구간-지도-h"><span class="sec-icon" aria-hidden="true">#</span>원본 구간 지도</h2>
+  <div class="md"><p>슬라이드가 없어서, 자막의 이야기 순서가 지도예요. 화면 픽셀은 이 폴더에 없고, 말이 존재를 확인한 것만 적어요.</p>
+<div class="table-scroll"><table><thead><tr><th>구간</th><th>시각</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>00:05–03:04</td><td>John 진행, Carlos·Alex 소개. Terminal-Bench가 빌려 간 OG</td><td>핵심 1</td></tr><tr><td>2</td><td>03:04–06:07</td><td>2023년 5–6월. 10만 토큰, 32k GPT-4, 바늘 찾기, HumanEval, 한 단계 생성</td><td>핵심 2</td></tr><tr><td>3</td><td>06:07–08:15</td><td>문제와 라벨. 이슈–PR 쌍이 공개된 곳에 있었다</td><td>핵심 3</td></tr><tr><td>4</td><td>08:15–11:05</td><td>0%도 가능했지만 진짜 걱정은 암기. API가 쌍을 한 방에 주지 않음</td><td>핵심 4</td></tr><tr><td>5</td><td>11:05–14:16</td><td>최고 1.96%. 0%보다 2%. Verified·Pro는 이름만</td><td>핵심 5</td></tr><tr><td>6</td><td>14:16–15:42</td><td>8쪽 논문, 오라클 파일, SWE-Llama</td><td>핵심 6</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/heiGKFgvJvk?t=29" target="_blank" rel="noopener noreferrer">▶ 00:29</a> John: Terminal-Bench 팀이 이 작업에서 많이 빌려 갔다. &quot;OG가 집에 있다.&quot;</li><li><a href="https://youtu.be/heiGKFgvJvk?t=198" target="_blank" rel="noopener noreferrer">▶ 03:18</a> Alex: 그때 10만 토큰이 비교적 긴 문맥이었다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=323" target="_blank" rel="noopener noreferrer">▶ 05:23</a> Carlos: 에이전트는 아직 사람들의 생각에 없었다. 토큰, 생성, 평가 함수. 한 단계.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=386" target="_blank" rel="noopener noreferrer">▶ 06:26</a> Carlos: 필요한 것은 문제와 라벨이다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=466" target="_blank" rel="noopener noreferrer">▶ 07:46</a> &quot;out there in the open.&quot; 질문–답 구조가 공개된 곳에 있었다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=538" target="_blank" rel="noopener noreferrer">▶ 08:58</a> 진짜 걱정은 추론 없이 정답 diff를 토해 내는 일이었다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=606" target="_blank" rel="noopener noreferrer">▶ 10:06</a> API가 이슈와 PR을 각각 준 뒤에야 연결할 수 있었다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=731" target="_blank" rel="noopener noreferrer">▶ 12:11</a> John: 출시 때 최고 모델 1.96%.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=781" target="_blank" rel="noopener noreferrer">▶ 13:01</a> Carlos: 0%면 아마 버그다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=789" target="_blank" rel="noopener noreferrer">▶ 13:09</a> 2%는 붙잡을 구조가 있다는 뜻이다.</li><li><a href="https://youtu.be/heiGKFgvJvk?t=913" target="_blank" rel="noopener noreferrer">▶ 15:13</a> Alex: 단순화하면 모델이 더 한다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>SWE-bench</td><td>실제 깃허브 이슈를 문제로, 그 이슈를 닫은 PR의 테스트 변화를 채점으로 쓰는 벤치마크</td></tr><tr><td>이슈–PR 쌍</td><td>이슈(문제 진술)와 풀리퀘스트(사람 풀이와 보통 테스트 변화)가 연결된 쌍</td></tr><tr><td>HumanEval</td><td>2023년 당시 코딩 평가의 대표. 짧은 함수 완성을 테스트로 채점. 한 단계 생성에 가깝다</td></tr><tr><td>needle in a haystack</td><td>긴 문서 한가운데 심어 둔 문장을 찾게 하는 작위적 긴 문맥 평가</td></tr><tr><td>32k / 100k</td><td>SWE-bench 초기 기준선의 문맥(3만 2천 토큰 GPT-4)과, 2023년 여름에 &quot;길다&quot;고 불리던 10만 토큰</td></tr><tr><td>암기·오염</td><td>공개 이슈·PR을 사전학습에서 봐서 정답 diff를 추론 없이 낼 위험</td></tr><tr><td>1.96%</td><td>출시 시점 최고 모델의 해결률. John이 말한 숫자. 0%가 아니라서 오를 사다리가 있다</td></tr><tr><td>오라클 / 골드 파일</td><td>골드 패치가 건드린 파일만 주는 단순화. 해결률이 오른다. 본 점수를 바꿔 치는 숫자가 아니다</td></tr><tr><td>SWE-Llama</td><td>SWE-bench 문제 분포로 학습한 모델. 오라클 설정에서 일부 API 모델을 이겼다</td></tr><tr><td>SWE-bench Verified / Pro</td><td>채점이 의도와 맞는지를 사람이 본 후속, 그리고 더 어려운 과제의 후속. 이 세션에서는 이름만</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 2023년 여름, Alex가 &quot;비교적 긴 문맥&quot;의 예로 든 길이에 가장 가까운 것은?<br>(a) 4천 토큰 (b) 10만 토큰 (c) 100만 토큰 (d) 무한 문맥</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [03:18]. SWE-bench 초기 기준선으로 그가 기억한 모델은 3만 2천 토큰 GPT-4예요.</p></div></details>
+<p><strong>2. (객관식)</strong> Carlos가 깃허브를 평가 데이터로 본 핵심 구조는?<br>(a) 스타 수가 곧 난도다 (b) 이슈와 풀리퀘스트가 문제와 라벨로 붙어 있다 (c) 리드미가 명세다 (d) 커밋 작성자가 심사위원이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 문제와 라벨이 필요하며, 그 쌍이 공개되어 있었다는 것이 그의 논지예요 [06:26].</p></div></details>
+<p><strong>3. (객관식)</strong> 데이터를 모은 직후 팀이 가장 걱정한 실패는?<br>(a) 모델이 0%를 받아 논문이 거절된다 (b) 모델이 인터넷에서 본 정답 diff를 그대로 낸다 (c) 테스트가 파이썬이 아니다 (d) 라이선스가 평가를 금지한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 0%도 가능성으로 말했지만, &quot;very worried&quot;의 대상은 암기였어요 [08:58]. 결과는 암기가 아니라 매우 낮은 점수였어요.</p></div></details>
+<p><strong>4. (객관식)</strong> 출시 때 최고 모델의 해결률로 John이 말한 숫자는?<br>(a) 0% (b) 1.96% (c) 40–50% (d) 90%</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 40–50%는 당시 MMLU에 대한 그의 비교예요 [12:11].</p></div></details>
+<p><strong>5. (객관식)</strong> 논문이 &quot;이 과제는 단순화하면 풀린다&quot;를 보인 방법은?<br>(a) 테스트를 지운다 (b) 골드 패치가 가리키는 파일만 준다 (c) 사람 점수로 바꾼다 (d) 저장소를 100줄로 줄인다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 오라클 파일 설정에서 해결률이 올랐고, SWE-Llama도 그 설정에서 API 모델 일부를 이겼어요 [14:55]. 오른 폭의 정확한 퍼센트는 자막에 없어요.</p></div></details>
+<p><strong>6. (서술)</strong> GitHub API가 이슈와 PR을 &quot;각각&quot; 준 것이, 암기 걱정과 어떻게 연결되나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>어느 이슈가 어느 PR의 정답인지를 API가 한 방에 주지 않았어요. 전체 이슈와 전체 PR을 받은 뒤에야 사람이 선을 이었어요. Alex는, 그 쌍이 바로 주어졌다면 사전학습이 외웠을 것이라고 생각해요 [10:06]. 경험적으로는 외워지지 않았고 모델은 매우 못했어요.</p></div></details>
+<p><strong>7. (서술)</strong> 0%와 1.96%를 Carlos의 말로 구분하세요. 오라클 점수가 오르는 것은 본 점수를 대체하나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>0%는 버그이거나, 무슨 일인지 더 파야 하는 신호에 가깝고, 2%는 붙잡을 구조가 있다는 뜻이에요 [12:56], [13:09]. 오라클은 맞는 파일만 줬을 때 해결률이 오르므로 &quot;어렵지만 비어 있지는 않다&quot;는 진단이에요. 본 점수를 바꿔 치는 숫자가 아니에요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 동료가 &quot;공개 깃허브로 만든 벤치마크는 모델이 답을 외워서 만점이 나온다&quot;고 해요. 이 세션으로 두 문장 답해 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;출시 당시 걱정은 바로 그 암기였는데, 실제로 최고 모델은 1.96%로 매우 못했어요. 다만 Alex는 공개 벤치마크를 그 데이터로 학습해 그럴듯한 100%를 만드는 일이 기술적으로 가능하다고 했고, 내부에서 언덕을 오르려면 그 데이터를 빼야 한다고 했어요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>코스 페이지 Week 9 월요일의 읽기는 한 편이에요. <strong>Jimenez et al. &quot;SWE-bench: Can Language Models Resolve Real-World GitHub Issues?&quot;</strong> ICLR 2024. <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.06770</a>
+<ul><li>왜 읽나: 강의가 &quot;논문을 읽어 보라, 오라클 분석과 SWE-Llama가 있다&quot;고 가리켜요 [14:18]. 채점은 사람이 점수를 주는 방식이 아니라, 패치를 적용한 뒤 테스트가 바뀌는 방식이에요.</li><li>어디부터: 초록만 먼저 보세요. 강의가 확인한 숫자는 <strong>1.96%</strong>뿐이에요. 저장소 개수, 총 문항 수, 오라클·SWE-Llama의 표 칸은 자막이 말하지 않으니, 영상 대본에 넣기 전에 초록을 다시 열어야 해요. 이 노트도 그 표 숫자는 옮기지 않았어요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객 과제의 평가를 만들 때 첫 질문은 &quot;문제 문장과 채점표가 이미 붙어 있는 기록이 있는가&quot;예요. 이슈와 PR, 티켓과 해결 커밋, 상담 기록과 검수 결과가 그 쌍이에요. 질문만 모으면 퀴즈예요.</li><li>파일럿 점수가 아주 낮을 때 바로 폐기하지 마세요. 0%는 환경이 깨졌는지부터 보고, 한 자릿수는 &quot;붙잡을 구조가 있는지&quot;를 오라클처럼 단순화해서 나눠 보세요. 어디를 찾을지와 찾은 뒤에서 고칠지는 다른 난도예요.</li><li>공개 데이터로 점수를 자랑하기 전에, 그 쌍이 학습에 들어갔는지를 물어야 해요. 내부 지표로 쓰려면 그 데이터를 빼는 쪽이 Alex의 조언이에요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z47 &quot;하루짜리 아이디어, 한 계절의 진흙&quot;에서는 정식화가 15분에서 하루였는데 공개까지 3–4개월이 걸린 이유를 봐요. NumPy의 옛 의존, fail-to-pass와 pass-to-pass, 이름 128자의 Conda, 그리고 2024년 3월 Devin이 사용을 띄우기까지의 조용한 달들이에요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z46"><span class="box" aria-hidden="true"></span><span><b>Z46 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z18-context-and-pi" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z18</span><span class="nv-t">창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</span></a><a href="/t/cs329z/z47-one-day-mud" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z47</span><span class="nv-t">하루짜리 아이디어, 한 계절의 진흙</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L16</span> Guest: SWE-bench</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z46-issue-pr-pair" target="_top"><span class="mono">Z46</span><span class="tt">문제와 정답이 이미 저장소에 붙어 있었다</span><span class="done-mark" data-done-mark="Z46" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z47-one-day-mud" target="_top"><span class="mono">Z47</span><span class="tt">하루짜리 아이디어, 한 계절의 진흙</span><span class="done-mark" data-done-mark="Z47" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z48-harness-and-authority" target="_top"><span class="mono">Z48</span><span class="tt">하네스는 가벼워지고, 점수의 권위는 사람 눈에</span><span class="done-mark" data-done-mark="Z48" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 영상: <a href="https://youtu.be/heiGKFgvJvk" target="_blank" rel="noopener noreferrer">https://youtu.be/heiGKFgvJvk</a> (00:05–15:42). 자막 <code>source/transcripts/16_heiGKFgvJvk.txt</code> (asr).</li><li>슬라이드: 없음.</li><li>강의 페이지의 게스트: <a href="https://www.carlosejimenez.com" target="_blank" rel="noopener noreferrer">https://www.carlosejimenez.com</a> , <a href="https://codecreator.github.io" target="_blank" rel="noopener noreferrer">https://codecreator.github.io</a></li><li>논문: <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.06770</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: Carlos의 Anthropic 소속은 코스 페이지 문장이고 본인 발화로 확인하지 못했어요. 1.96%는 강의가 말한 숫자이고, 이 노트에서 논문 표 칸을 다시 열어 대조하지는 않았어요. 오라클과 SWE-Llama의 정확한 퍼센트, 저장소 수, 총 인스턴스 수는 자막에 없어 쓰지 않았어요. Claude 2가 10만 토큰의 최초 모델인지는 Alex의 기억이라 이 세션 본문에서는 빼 두었어요(Z48에서 회상으로만).</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
