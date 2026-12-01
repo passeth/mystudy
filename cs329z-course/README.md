@@ -4,7 +4,7 @@
 
 - 코스 홈: `/t/cs329z` → `/t/cs329z/0000-course-home` 으로 바로 이동 (`content/topics.json`의 `"home"`)
 - 세션: `/t/cs329z/z01-agents-history`, `/t/cs329z/z02-agent-anatomy` … (노트 파일 이름을 소문자로)
-- 슬라이드 강의(자리만): `/slides/cs329z/`, `/slides/cs329z/z01/` … — 지금은 "준비 중" 페이지
+- 슬라이드 강의: `/slides/cs329z/` → `/slides/cs329z/z01/` … (Z01~Z03 묶음, 나머지는 "준비 중")
 
 이 폴더는 Study_FDE 봇이 쓴 CS329Z 세션 노트를 사이트로 옮길 때 쓰는 **스냅샷과 설정**이에요.
 노트의 원본은 봇 폴더(`/Users/passeth/.orca/bots/study-fde/study/cs329z/`)에 있고, 이 저장소에서는 고치지 않아요.
@@ -18,9 +18,11 @@ cs329z-course/
   cs329z.config.json        # 원본 경로, 원본 사이트 주소, 강사 이름(텍스트), 세션별 영상 주소(선택)
   assets/cs329z.css         # 블루·그린 테마 (세션·코스 홈 공통)
   assets/cs329z.js          # 진도(완료 체크, localStorage "mystudy.cs329z.done")
+  slides-overlay/           # 슬라이드 강의에 덧붙이는 mystudy 코드 (강의 이동·위치 표시, 진도 잇기 — 여기서 고치기)
 scripts/sync-cs329z.mjs     # 원본 → 스냅샷 → public/lessons/cs329z/*.html
+scripts/sync-cs329z-slides.mjs  # 슬라이드 묶음 → public/slides/cs329z/ (+ 사본 후처리)
 public/lessons/cs329z/      # 생성 결과 (커밋함. 직접 고치지 않기)
-public/slides/cs329z/       # 슬라이드 강의 자리 (생성 결과, 커밋함)
+public/slides/cs329z/       # 슬라이드 강의 사본 + _mystudy/ 덧붙임 (커밋함. 직접 고치지 않기)
 ```
 
 ## 새 세션 노트가 생겼을 때 / 노트가 고쳐졌을 때
@@ -69,11 +71,52 @@ git add cs329z-course public/lessons/cs329z public/slides/cs329z public/manifest
 - 주소가 없으면 "영상 준비 중" 자리가 보여요. 봇 폴더 `out/zNN.mp4`가 있는데 주소가 없으면 sync가 알려 줘요.
 - `source_video`(스탠퍼드 원본 강의 영상)는 임베드하지 않고 링크로만 달아요.
 
-## 슬라이드 강의 (`/slides/cs329z/`) — 지금은 자리만
+## 슬라이드 강의 (`/slides/cs329z/`)
 
-- 지금: sync가 `public/slides/cs329z/index.html`과 노트가 있는 세션마다 `public/slides/cs329z/zNN/index.html` "준비 중" 페이지를 만들어요
-  (`<!-- mystudy:cs329z-slides-placeholder -->` 표시). 세션 페이지의 "슬라이드 강의" 칩은 "준비 중"으로 비활성.
-- 묶음이 들어오면: FDE의 `npm run fde:slides`(`scripts/sync-fde-slides.mjs`)처럼 묶음(`_shared/`, `zNN/index.html + assets/`)을
-  `public/slides/cs329z/`로 복사하는 `cs329z:slides` 스크립트를 같은 방식으로 추가하면 돼요. 진짜 묶음의 `index.html`은 자리 표시가 없으니
-  sync가 덮어쓰지 않고, `npm run cs329z:render`를 다시 돌리면 세션 페이지에 "슬라이드 강의" 링크가 자동으로 켜져요.
-- `vercel.json`의 SPA 리라이트는 이미 `slides/`를 제외해요. 끝 슬래시(`/slides/cs329z/z01/`)로 들어가요.
+같은 강의를 장면 단위로 넘기며 보는 페이지예요(음성·자막·모션). 묶음은 Study_FDE 쪽에서 만들고(`<cs329z>/slides/zNN/`,
+세션마다 `index.html + assets/ + audio/`로 따로 완결, theme bluegreen, 점 진행자), 이 저장소는 사본만 둬요.
+
+- 진입: `/slides/cs329z/` (첫 슬라이드 강의로 이동), 세션별 `/slides/cs329z/z01/` — **끝 슬래시 필수**(상대 경로 `./assets`).
+- 사이트 쪽 진입점은 `cs329z:render`가 붙여요: 코스 홈 히어로 "슬라이드로 처음부터", 목차 각 줄의 "슬라이드",
+  세션 페이지 영상 칸 "슬라이드 강의로 보기"(영상이 아직 없을 때)와 "슬라이드로 보기" 칩. 묶음이 있는 세션에만 붙어요.
+- 묶음이 없는 세션은 `/slides/cs329z/zNN/`에 "준비 중" 자리 페이지가 생겨요(`<!-- mystudy:cs329z-slides-placeholder -->`).
+  진짜 묶음은 자리 표시가 없으니 덮어쓰지 않아요.
+
+### 슬라이드를 (다시) 받을 때
+
+```bash
+npm run cs329z:slides     # <cs329z>/slides/zNN → public/slides/cs329z/zNN 복사 + 사본 후처리 + 덧붙임
+npm run cs329z:render     # 코스 홈·세션 페이지의 슬라이드 버튼 갱신
+npm run build
+git add public/slides/cs329z public/lessons/cs329z && git commit
+```
+
+- 다른 위치: `npm run cs329z:slides -- --src <zNN 폴더들이 있는 폴더>` 또는 `CS329Z_SLIDES_SRC=<경로>`. 기본값은 config `source` + `/slides`.
+- 묶음이 만드는 중이면(`index.html`, `assets/cues.js`·`slide_player.js`·`study_panels.js`·`study_data.js`, `audio/` 중 하나라도 없음) 아무것도 복사하지 않고 멈춰요.
+- 사본만 다시 후처리(덧붙임·커리큘럼·노트 다시 넣기): `npm run cs329z:slides -- --check`. 새 세션 노트를 sync한 뒤에도 돌리면 아래 패널·목록의 노트 링크가 갱신돼요.
+- 후처리(원본 폴더는 건드리지 않고 사본에만):
+  1. `assets/curriculum.js`(묶음에 잘못 들어 있는 FDE 커리큘럼)를 지우고, README 표 + 사이트 노트로 만든
+     `_mystudy/curriculum.js`(17강 = 오른쪽 목록 묶음, 51세션, 묶음 없는 편은 "준비 중")를 대신 넣어요.
+  2. `index.html`: 끝 슬래시 보정, 오른쪽 패널 "전체 커리큘럼 · 17개 강의" 칸 보이기, 덧붙임 `<link>`/`<script>`(`<!-- mystudy:cs329z -->`, 내용 해시 `?v=`).
+  3. `assets/study_panels.js`: 진도 키를 `cs329z_completed_v1`로(FDE 진도와 섞이지 않게), 출처 탭의 FDE 안내 문구를 CS329Z 안내로.
+  4. `assets/study_data.js`(아래 패널): 노트 경로(`/t/cs329z/zNN-…`), 오늘의 목표·핵심 정리 제목·출처를 사이트 세션 노트에서 채워요(`digest/` 줄 제외).
+
+### 강의 이동·위치 표시 (mystudy 덧붙임, `slides-overlay/`)
+
+FDE의 `claude-fde-course/slides-overlay/lecture_nav.*`를 옮긴 사본이에요(묶음의 `slide_player.js`·`study_panels.js`가 FDE와 같은 파일이라 그대로 붙어요).
+고칠 땐 `cs329z-course/slides-overlay/`를 고치고 `npm run cs329z:slides -- --check`.
+
+- 위치 막대: `L01 · 1주차 · 강의 1/17 · What Are Agentic Systems` / `Z01 · 세션 1/51 · 제목 · 장면 n/N`, 이전/다음 강의, 51편 진행 막대(강의별 묶음).
+- 마지막 장면 뒤 다음 강의 안내(자동 넘김이면 10초 카운트다운). 바로 다음 편 슬라이드가 아직 없으면 "다음 강의 · 슬라이드 준비 중"
+  (노트가 있으면 "노트 보기", 없으면 "코스 홈").
+- 오른쪽 목록: 지금 위치 카드, 17개 강의 묶음 · 51세션, 강의별 완료 수, 묶음 없는 편은 "준비 중".
+- 단축키: `Shift+→`/`N` 다음 강의, `Shift+←`/`P` 이전 강의.
+- `progress_sync.js`: 사이트 세션 페이지의 "마쳤어요"(`mystudy.cs329z.done`)와 슬라이드 완료(`cs329z_completed_v1`)를 이어요.
+  슬라이드를 열 때 사이트 쪽 완료를 합치고, 슬라이드를 끝까지 들으면 사이트 쪽에도 적어요.
+- 색: 막대·컨트롤을 블루·그린으로(`lecture_nav.css` 맨 아래). 묶음 자체의 패널 강조색(주황 일부)은 묶음 그대로예요.
+
+### 용량
+
+Z01~Z03 묶음은 약 26MB(세션당 8~9MB, 대부분 장면 음성 mp3)예요. 51편이면 약 450MB가 돼서 GitHub 권장 1GB의 절반 가까이 되고,
+git은 다시 만든 mp3를 이력에 계속 쌓아요. 강의가 늘어나기 전에 `audio/`를 객체 저장소(Cloudflare R2, Vercel Blob)로 옮기는 걸 검토하세요.
+- `vercel.json`의 SPA 리라이트는 `slides/`를 제외해요. 없는 슬라이드 파일은 앱 화면이 아니라 404가 돼요.

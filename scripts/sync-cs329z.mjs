@@ -117,6 +117,16 @@ const hasSlides = (id) => {
   const f = join(slidesDir, id.toLowerCase(), "index.html");
   return existsSync(f) && !readFileSync(f, "utf8").includes(PLACEHOLDER_MARK);
 };
+/** 슬라이드 묶음의 장면 수·길이 (assets/cues.js) */
+function slideInfo(id) {
+  try {
+    const t = readFileSync(join(slidesDir, id.toLowerCase(), "assets", "cues.js"), "utf8");
+    const dur = Number((t.match(/"dur":\s*([\d.]+)/) || [])[1] || 0);
+    const scenes = (t.match(/"vo":/g) || []).length;
+    const parts = [scenes ? `${scenes}장면` : "", dur ? `${Math.floor(dur / 60)}분 ${String(Math.round(dur % 60)).padStart(2, "0")}초` : ""].filter(Boolean);
+    return parts.join(" · ");
+  } catch { return ""; }
+}
 const link = (href, html, cls = "") => `<a href="${href}" target="_top"${cls ? ` class="${cls}"` : ""}>${html}</a>`;
 const out = (href, html, cls = "") =>
   `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ""}>${html}</a>`;
@@ -312,7 +322,8 @@ function videoRoom(n) {
   <div class="soon-inner">
     <span class="soon-ring" aria-hidden="true"><i></i></span>
     <p class="soon-title">영상 준비 중</p>
-    <p class="soon-sub">${esc(n.id)} 설명 영상(${esc(n.meta.minutes || "15~20")}분)을 만드는 중이에요. 그동안 아래 노트와 원본 강의 영상으로 공부할 수 있어요.</p>
+    <p class="soon-sub">${esc(n.id)} 설명 영상(${esc(n.meta.minutes || "15~20")}분)을 만드는 중이에요. 그동안 ${hasSlides(n.id) ? "슬라이드 강의와 " : ""}아래 노트, 원본 강의 영상으로 공부할 수 있어요.</p>
+    ${hasSlides(n.id) ? link(slideHref(n.id), `▶ 슬라이드 강의로 보기`, "soon-cta") : ""}
   </div>
 </div>`;
 }
@@ -333,7 +344,7 @@ function renderSession(n, idx, notes, cur) {
     pdf ? out(pdf, `<b>원본 슬라이드</b><span>PDF${n.meta.source_slides ? ` · ${esc(String(n.meta.source_slides).split(/\s*\(/)[0])}장` : ""}</span>`, "src-chip") : "",
     n.sourceVideo ? out(n.sourceVideo.url, `<b>원본 강의 영상</b><span>${esc(n.sourceVideoNote || "YouTube")}</span>`, "src-chip") : "",
     hasSlides(n.id)
-      ? link(slideHref(n.id), `<b>슬라이드 강의</b><span>장면 단위로 보기</span>`, "src-chip")
+      ? link(slideHref(n.id), `<b>슬라이드로 보기</b><span>${esc(slideInfo(n.id) || "장면 단위로 보기")}</span>`, "src-chip is-slides")
       : `<span class="src-chip off" aria-disabled="true"><b>슬라이드 강의</b><span>준비 중</span></span>`,
     out(SITE_URL, `<b>원본 코스 사이트</b><span>cs329z.stanford.edu</span>`, "src-chip"),
   ].filter(Boolean).join("");
@@ -419,7 +430,8 @@ function renderHome(cur, notes, overviewMd) {
       if (n) {
         const tag = n.video ? `<span class="tag-v">영상</span>` : `<span class="tag-n">노트</span>`;
         const mins = n.meta.minutes ? `<span class="mins mono">${esc(n.meta.minutes)}분</span>` : "";
-        return `<li>${link(sessionHref(n.slug), `${label}${mins}${tag}<span class="done-mark" data-done-mark="${s.id}" aria-hidden="true"></span>`)}</li>`;
+        const sl = hasSlides(s.id) ? link(slideHref(s.id), "슬라이드", "sl").replace("<a ", `<a aria-label="${s.id} 슬라이드로 보기" `) : "";
+        return `<li${sl ? ' class="has-sl"' : ""}>${link(sessionHref(n.slug), `${label}${mins}${tag}<span class="done-mark" data-done-mark="${s.id}" aria-hidden="true"></span>`)}${sl}</li>`;
       }
       return `<li class="soon-row"><span class="row">${label}<span class="tag-soon">준비 중</span></span></li>`;
     }).join("")}</ol>
@@ -450,6 +462,7 @@ function renderHome(cur, notes, overviewMd) {
     </div>
     <div class="cta">
       ${first ? link(sessionHref(first.slug), `${esc(first.id)}부터 시작하기 →`, "btn btn-main") : ""}
+      ${first && hasSlides(first.id) ? link(slideHref(first.id), "▶ 슬라이드로 처음부터", "btn btn-ghost") : ""}
       <a class="btn btn-ghost" href="#toc">51세션 목차 ↓</a>
     </div>
   </div>
@@ -463,7 +476,7 @@ function renderHome(cur, notes, overviewMd) {
     </section>
     <section class="sec sec-toc" id="toc" aria-labelledby="toc-h">
       <h2 id="toc-h"><span class="sec-icon" aria-hidden="true">▦</span>주차별 목차 <small class="mono">${notes.length} / ${all.length} 준비됨</small></h2>
-      <p class="toc-legend"><span class="tag-n">노트</span> 노트가 있어요 <span class="tag-v">영상</span> 영상까지 있어요 <span class="tag-soon">준비 중</span> 아직 만드는 중 <span class="done-mark is-done" aria-hidden="true"></span> 내가 마친 세션</p>
+      <p class="toc-legend"><span class="tag-n">노트</span> 노트가 있어요 <span class="tag-v">영상</span> 영상까지 있어요 <span class="sl">슬라이드</span> 슬라이드 강의 <span class="tag-soon">준비 중</span> 아직 만드는 중 <span class="done-mark is-done" aria-hidden="true"></span> 내가 마친 세션</p>
       <div class="toc">${toc}</div>
       ${after.length ? `<div class="toc-after md">${renderBlocks(after)}</div>` : ""}
     </section>
@@ -499,7 +512,13 @@ h1{font-size:1.5rem;margin:.2em 0}a{color:#7BE0C3}.k{font:600 12px/1 ui-monospac
     writeFileSync(f, html);
     return true;
   };
-  write("", shell("CS329Z 슬라이드 강의 준비 중", `<h1>슬라이드 강의 준비 중</h1><p>장면 단위로 넘겨 보는 슬라이드 강의를 만들고 있어요. 그동안 <a href="${homeHref}">코스 홈</a>에서 노트로 공부할 수 있어요.</p>`));
+  const firstSl = notes.find((x) => hasSlides(x.id));
+  if (firstSl) {
+    // 슬라이드가 있으면 /slides/cs329z/ 는 첫 슬라이드 강의로 보내요 (FDE의 /slides/claude-fde/ → S01 과 같음)
+    const to = slideHref(firstSl.id);
+    write("", shell("CS329Z 슬라이드 강의", `<h1>${esc(firstSl.id)} 슬라이드 강의로 이동해요</h1><p><a href="${to}">바로 가기 →</a></p>`)
+      .replace("<title>", `<meta http-equiv="refresh" content="0; url=${to}"><script>location.replace(${JSON.stringify(to)}+location.search+location.hash)</script><title>`));
+  } else write("", shell("CS329Z 슬라이드 강의 준비 중", `<h1>슬라이드 강의 준비 중</h1><p>장면 단위로 넘겨 보는 슬라이드 강의를 만들고 있어요. 그동안 <a href="${homeHref}">코스 홈</a>에서 노트로 공부할 수 있어요.</p>`));
   let n = 0;
   for (const x of notes) {
     if (write(x.id.toLowerCase(), shell(`${x.id} 슬라이드 강의 준비 중`, `<h1>${esc(x.id)} 슬라이드 강의 준비 중</h1><p>${esc(x.title)}</p><p><a href="${sessionHref(x.slug)}">${esc(x.id)} 노트로 가기 →</a></p>`))) n++;

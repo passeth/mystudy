@@ -118,6 +118,10 @@ a:hover { color: var(--teal); }
 .src-chip span { font-size: 12.5px; color: var(--ink-mute); line-height: 1.4; }
 a.src-chip:hover { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13, 148, 136, .12); color: var(--ink); }
 a.src-chip b::after { content: " ↗"; color: var(--teal); }
+a.src-chip.is-slides { background: var(--mint-soft); border-color: var(--teal); }
+a.src-chip.is-slides b::after { content: " ▶"; }
+.soon-cta { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 20px; border-radius: 999px; background: var(--mint); color: var(--forest); font-weight: 700; text-decoration: none; font-size: 15px; }
+.soon-cta:hover { background: #fff; color: var(--ocean); }
 .src-chip.off { background: var(--sky-2); border-style: dashed; color: var(--ink-mute); }
 
 /* ---------- jump nav */
@@ -220,6 +224,11 @@ a.nv:hover { border-color: var(--teal); color: var(--ink); box-shadow: 0 0 0 3px
 .sess-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .sess-list li > a, .sess-list li > .row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid transparent; min-height: 44px; }
 .sess-list li > a:hover { border-color: var(--teal); color: var(--ink); }
+.sess-list li.has-sl { display: flex; gap: 4px; }
+.sess-list li.has-sl > a:first-child { flex: 1; min-width: 0; }
+.sl { flex: none; display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--ocean); color: var(--mint); text-decoration: none; line-height: 1.6; }
+.sess-list li > a.sl { min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--ocean); color: var(--mint); }
+.sess-list li > a.sl:hover { background: var(--teal); color: #fff; border-color: transparent; }
 .sess-list li.now > a { border-color: var(--teal); box-shadow: inset 4px 0 0 var(--teal); }
 .sess-list .mono { flex: none; font-size: 12.5px; font-weight: 600; color: var(--teal-ink); width: 2.6em; }
 .sess-list .tt { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; }
