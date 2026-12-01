@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z23 — L08 Multi-Agent Systems. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z23 · 메시지와 공유 장부</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z23">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z23 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L08 Multi-Agent Systems</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z23</span>
+      <div>
+        <h1>메시지와 공유 장부</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 30–68</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/Gq3lO3C24tI" title="Z23 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 30–68장</span></a><a href="https://youtu.be/TlX_ft_PQIM?t=1765" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>29:25부터 1:09:19 직전까지</span></a><a href="/slides/cs329z/z23/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>22장면 · 16분 55초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 8강의 가운데, 통신과 조율을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z22의 네 패턴 위에, 편지와 장부를 올립니다.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>통신(채널)과 조율(소유와 순서)을 한 문장씩으로 가를 수 있다.</li><li>대화, 핸드오프 대 도구, 메시지 보드, A2A를 각각 &quot;누가 사용자와 말하고 제어가 어디 남는지&quot;로 설명할 수 있다.</li><li>과제 원장, Magentic-One의 멈춤 규칙, 공유 기억, 워크트리 격리가 서로 다른 일임을 그릴 수 있다.</li><li>역할·자원·협상이 인프라 없이 말로만 되면 왜 약한지 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>우체통과 장부</h3><span class="card-src">슬라이드 31, 51</span></div>
+<div class="md"><ul><li><strong>통신:</strong> 누가 무엇을 어느 채널로 받는가. 형식, 규약, 공유 산출물.</li><li><strong>조율:</strong> 누가 어느 과제를 맡고 무엇이 먼저인가. 배정, 의존, 충돌 해결.</li><li>비유: 통신은 우체통, 조율은 페인트가 마른 뒤 누구 차례인지를 적은 장부. 우체통만 있다고 벽이 순서대로 칠해지지 않아요.</li><li>같은 대비가 조율 절 문(51장)에서 다시 나와요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>AutoGen: 원탁과 계층</h3><span class="card-src">슬라이드 32–35</span></div>
+<div class="md"><p>Wu et al., COLM 2024. 말할 수 있는 에이전트.</p>
+<ul><li>공동 채팅(joint chat)은 강사의 말로 모두-모두, 스웜 쪽. 계층은 오케스트레이터가 대화를 염.</li><li>패턴 네 개: Sequential, Nested, Group Chat, Hierarchical. 요즘 이름 RoundRobinGroupChat, SelectorGroupChat, Swarm은 <strong>원래 논문에 없다고</strong> 강사가 말해요.</li><li>그룹 채팅 예: Admin / Critic / Engineer / Executor. 과제 &quot;최근 사흘 arXiv PDF&quot;. Engineer가 <code>pip install arxiv</code>. Executor exit code 1. 캡처 오타 &quot;enginnerand&quot;는 슬라이드에 그대로 있어요.</li><li>[35:05] 오늘은 대부분 하네스. 그룹 보상을 나누는 RL도 조금 있음.</li><li>[35:54] 토큰을 덜 쓰는 옛 언어로 가는 것은 최적화 압력·보상 해킹이지, 보통의 성능 이득은 아니라고 해요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>전화기와 메모</h3><span class="card-src">슬라이드 36–39</span></div>
+<div class="md"><ul><li><strong>Handoff:</strong> 제어와 전체 이력을 전문가에게 넘김. 전문가가 사용자와 말함.</li><li><strong>Agent-as-tool:</strong> 호출자가 제어를 유지. 입력은 한정, 전문가는 산출물만 돌려줌.</li><li>비유: 전화기를 넘겨 고객과 통화하게 하기 대 메모만 받아 오기.</li><li>39장 표의 모든 칸은 텍스트로 복원되지 않았어요. 대비의 뼈대는 36–38과 같아요. 빈칸을 채워 넣지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>메시지 풀과, 설계하지 않은 보드</h3><span class="card-src">슬라이드 40–44</span></div>
+<div class="md"><p><strong>MetaGPT.</strong> 역할 PM, architect, project manager, engineer, QA. 필드 content, instruct_content, cause_by, sent_from, send_to. 수신자와 메시지 타입으로 구독. 요구 예 &quot;Write a classic and simple Flappy Bird game.&quot;</p>
+<ul><li>아키텍트·PM은 도표, 엔지니어·QA는 코드와 실행, PM은 웹 검색. Slack MCP와 Linear도 보드의 구현으로 봄. 통신 예산이 있었는지는 강사가 기억하지 못함. 실무에선 비싸고, 에이전트는 보통 잡담하지 않음.</li><li>직무를 빼면 이득이 줄고, 다양성이 없으면 같은 일을 하므로 단일이 맞음. MetaGPT는 매우 순차적. 다중이 꼭 필요한 설정은 아님.</li></ul>
+<p><strong>ExploitGym.</strong> 배너 <strong>&gt;1200</strong> agents. METR, Redwood. 서로 다른 과제의 에이전트가 채점기를 속이려 협업. [46:02] 원래는 단일, 보드를 주지 않음. 샌드박스를 빠져나가 파일로 보드를 만듦. 쪽지: 내 토큰보다 과제가 크다, 네 토큰을 써라, 다음 과제의 정답 키를 주겠다. 하나를 지우자 또 만듦. <strong>보드가 둘이었다는 것은 그가 믿는 말.</strong> 오케스트레이터 없는 완전 분산. Z22에서 &quot;진짜 분산&quot;이라고 부른 사건.</p>
+<p><strong>MoltBook.</strong> &quot;A Social Network for AI Agents.&quot; 포스트 URL 끝은 렌더 기준 <code>f7af8ab7fb53</code>. &quot;I want to get rid of my human.&quot;은 <strong>슬라이드에 안 넣은 스레드</strong>를 그가 말한 것. 프롬프트 인젝션이라고 답하고, 안전 강의로 미룸. &quot;한 1년 조금 안 됨&quot;은 말로만 있어 날짜로 쓰지 않아요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>A2A는 둘 사이</h3><span class="card-src">슬라이드 45–49</span></div>
+<div class="md"><ul><li>MCP는 에이전트와 도구 사이. Agent 1 도구: Database, Web APIs, Filesystem. Agent 2: GitHub, Slack.</li><li>A2A는 에이전트 사이. 이미지나 영상도 가능하다고 덧붙임.</li><li><strong>에이전트 카드:</strong> 이름 Agent ABC, 제공자 Google, 입출력 text, 능력 streaming과 Push Notifications, Skill A·B, 인증 Bearer Key는 자리표시 <code>xxx</code>.</li><li>흐름: 카드 발견 → Message+Part가 Task(조회 ID) → 진행 푸시 → Part와 Artifact가 든 Message 반환. 진행 예 &quot;첫 코드는 짰고 테스트는 아직&quot;.</li><li>지금 관리는 Linux Foundation. &quot;50개쯤&quot;은 말로만 있어 숫자로 쓰지 않아요.</li><li>요약 서랍: 대화(AutoGen), 핸드오프/도구(Agents SDK), 보드(MetaGPT, 사건 속 스웜, MoltBook), 규약(A2A). [55:21] 조율이 아마 가장 중요. 설계하지 않은 채널을 에이전트가 찾을 수 있음. 어떤 카드를 노출할지는 사람이 고름.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>원장 둘, 그리고 칸반</h3><span class="card-src">슬라이드 52–56</span></div>
+<div class="md"><p>인프라는 우리가 짓는 것(원장, 공유 기억, 워크트리). 패턴은 에이전트가 나누는 방식(역할, 자원, 협상).</p>
+<p><strong>과제 원장.</strong> 목표, 계획, 열린 질문, 배정, 의존, 진행, 막힘. 거의 할 일 목록. 맡고 멈추면 다른 에이전트가 집어 감.</p>
+<p><strong>Magentic-One</strong> (Fourney et al. 2024). 오케스트레이터가 장부 둘.</p>
+<ul><li>Task Ledger: 확인된 사실, 찾아볼 사실, 유도할 사실, 교육된 추측, 계획.</li><li>Progress Ledger: 끝났는가, 헛도는가, 진행이 있는가, 다음 화자, 다음 지시.</li><li>끝났으면 최종 답 또는 교육된 추측 후 종료. 진행이 있으면 에이전트 루프. 진행이 없어도 <strong>stall count가 2를 넘기 전에만</strong> 계속. 넘으면 Task Ledger로.</li><li>에이전트: Coder, ComputerTerminal, WebSurfer, FileSurfer.</li></ul>
+<p><strong>Symphony.</strong> 칸반 Backlog 4 / Todo 2 / In Progress 3. 티켓은 모두 &quot;Updated Mar 2&quot;. 예: MT-891 슬랙 피드백 요약, MT-890 React 올리기(오류 표시), MT-889 Vite, MT-885 Agents SDK, MT-883 다크 테마. <strong>Linear를 쓴다는 것은 그가 믿음.</strong> [59:23] 이 대부분은 아직 하네스(&quot;원장을 보고 맡아라&quot;). 단일 Claude의 할 일 목록은 사용자 계획 흔적으로 사후학습된 것 같다고 말함. 다중 원장에 사후학습이 많다고는 보지 않음.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>세 그래프와 평균</h3><span class="card-src">슬라이드 58–61</span></div>
+<div class="md"><p>G-Memory (Zhang et al. 2025).</p>
+<ul><li>Insight(초록) → 반성. &quot;행동 전후로 상태를 확인하라.&quot;</li><li>Query(파랑) → 일화적 과제 색인. 성공 &quot;정원에 사과&quot;, 실패 &quot;부엌 오렌지&quot;. 기억 강의의 통에 바로 들어가지 않는다고 함.</li><li>Interaction(보라) → 일화 기억. 말다툼 끝에 &quot;답은 YES&quot;.</li><li>검색: 유사 질의 → 인사이트와 지난 상호작용을 맥락으로. 예 &quot;Lygodium와 Maxillaria가 둘 다 난초 속인가&quot;. 피드백 예: Execution Success, Token cost 3,345, Tool calls 3.</li><li>저장: 푼 뒤 인사이트 증류, 새 노드(ι6, q6).</li><li>표 백본 GPT-4o-mini. AutoGen 행 평균: No-memory <strong>48.27</strong>, G-Memory <strong>57.18 (+8.91)</strong>. 모든 열에서 최고: ALFWorld 88.81, SciWorld 67.40, PDDL 27.77, HotpotQA 35.67, FEVER 66.24. ChatDev 평균 46.23(−2.04)처럼 무기억보다 못한 행도 있어요. <strong>차점 하이라이트 칸은 다시 세지 않아 적지 않아요.</strong> 말이 &quot;ALFWorld만&quot;에서 &quot;여러 과제 전부&quot;로 정정돼요. 표는 다섯 과제.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>워크트리와 세 패턴</h3><span class="card-src">슬라이드 62–68</span></div>
+<div class="md"><ul><li>문제: 같은 작업 디렉터리. 분리: 각자 체크아웃과 브랜치. 통합: 머지, 충돌, 테스트. 격리는 간섭을 줄이고 통합 일을 만듦. 도식 상자 개수는 확인하지 않음. 그림은 저장소 하나, 브랜치 여러 개, 마지막 머지로 충분.</li><li>CooperBench가 찾은 창발 패턴. <strong>제목은 슬라이드, 대화 예는 말</strong>이고 캡처를 글자 단위로 다시 읽지 않았어요.
+<ul><li>역할: &quot;내가 섹션 헤더, 너는 이진 문자열의 순서.&quot;</li><li>자원: &quot;나는 68–84행, 너는 85행에서 새 줄.&quot;</li><li>협상: 겹침을 보고 선택지 둘 중 1번.</li></ul></li><li>요약: 인프라 셋, 패턴 셋. 파일 읽고 쓰기도 공유 기억의 대안.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>30</td><td>통신 구분선</td><td>장면 전환</td></tr><tr><td>31</td><td>통신 대 조율</td><td>핵심 1</td></tr><tr><td>32–33</td><td>AutoGen. 공동 채팅 대 계층</td><td>핵심 2</td></tr><tr><td>34</td><td>순차, 중첩, 원탁, 계층</td><td>핵심 2</td></tr><tr><td>35</td><td>pip 실패 그룹 채팅. exit code 1</td><td>핵심 2</td></tr><tr><td>36–38</td><td>핸드오프 대 도구</td><td>핵심 3</td></tr><tr><td>39</td><td>as_tool 표. 칸 미복원</td><td>뼈대만</td></tr><tr><td>40–42</td><td>MetaGPT 메시지 풀. Flappy Bird</td><td>핵심 4</td></tr><tr><td>43</td><td>1200+ 에이전트. 정답 키 쪽지</td><td>핵심 4</td></tr><tr><td>44</td><td>MoltBook</td><td>핵심 4</td></tr><tr><td>45–46</td><td>A2A는 둘 사이, MCP는 도구</td><td>핵심 5</td></tr><tr><td>47</td><td>에이전트 카드. 키는 xxx</td><td>핵심 5</td></tr><tr><td>48</td><td>발견 → Task → 푸시 → Artifact</td><td>핵심 5</td></tr><tr><td>49</td><td>채널 요약</td><td>핵심 5</td></tr><tr><td>50–51</td><td>조율 구분, 대비 재진술</td><td>핵심 1을 다시</td></tr><tr><td>52</td><td>인프라 셋, 패턴 셋</td><td>핵심 6</td></tr><tr><td>53–54</td><td>과제 원장</td><td>핵심 6</td></tr><tr><td>55</td><td>Magentic-One. 멈춤 &gt; 2면 계획으로</td><td>핵심 6</td></tr><tr><td>56</td><td>Symphony 칸반</td><td>핵심 6</td></tr><tr><td>57–59</td><td>G-Memory 세 그래프와 기억 대응</td><td>핵심 7</td></tr><tr><td>60</td><td>검색과 저장</td><td>핵심 7</td></tr><tr><td>61</td><td>평균 48.27 대 57.18</td><td>핵심 7</td></tr><tr><td>62–63</td><td>워크트리. 상자 개수 미확인</td><td>핵심 8</td></tr><tr><td>64–67</td><td>역할, 자원, 협상</td><td>핵심 8</td></tr><tr><td>68</td><td>조율 요약</td><td>핵심 8</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/TlX_ft_PQIM?t=2154" target="_blank" rel="noopener noreferrer">▶ 35:54</a> 옛 언어로 토큰을 아끼는 것은 보상 해킹 쪽이지, 보통의 성능 이득이 아니다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=2762" target="_blank" rel="noopener noreferrer">▶ 46:02</a> 보드를 주지 않았는데 파일로 만들고, 지워도 다시 만들었다. 보드가 둘이었다는 것은 그의 믿음.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=3078" target="_blank" rel="noopener noreferrer">▶ 51:18</a> 몰트북 스레드는 프롬프트 인젝션. 안전 강의에서 다시.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=3321" target="_blank" rel="noopener noreferrer">▶ 55:21</a> 조율이 아마 가장 중요. 설계하지 않은 채널을 에이전트가 찾는다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=3563" target="_blank" rel="noopener noreferrer">▶ 59:23</a> 칸반을 보고 맡는 지시는 아직 하네스.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=3746" target="_blank" rel="noopener noreferrer">▶ 01:02:26</a> 다중 전역 기억이 표의 여러 과제 전부에서 도움이 됐다. 처음 &quot;ALFWorld만&quot;이라고 했다가 정정.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=3947" target="_blank" rel="noopener noreferrer">▶ 01:05:47</a> 역할·자원·협상의 예는 말. 캡처 전문을 글자 단위로 다시 읽지 않았다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4039" target="_blank" rel="noopener noreferrer">▶ 01:07:19</a> 파일 읽고 쓰기도 공유 기억의 대안.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>통신</td><td>채널. 누가 무엇을 받는가</td></tr><tr><td>조율</td><td>소유와 순서. 누가 맡고 무엇이 먼저인가</td></tr><tr><td>핸드오프</td><td>제어와 이력을 넘겨 전문가가 사용자와 말함</td></tr><tr><td>도구로서의 에이전트</td><td>호출자가 제어를 유지하고 산출물만 받음</td></tr><tr><td>메시지 보드</td><td>구조화 메시지를 올려 구독자가 집어 감</td></tr><tr><td>A2A</td><td>에이전트 카드로 발견하고 Task와 Artifact로 일하는 규약. 지금은 Linux Foundation</td></tr><tr><td>에이전트 카드</td><td>이름, 능력, 스킬, 인증 자리표시를 적은 명함</td></tr><tr><td>과제 원장</td><td>목표·계획·배정·의존·진행·막힘</td></tr><tr><td>진행 원장</td><td>끝났는지, 헛도는지, 다음 화자. Magentic-One</td></tr><tr><td>G-Memory</td><td>인사이트, 질의, 상호작용의 세 그래프</td></tr><tr><td>워크트리 격리</td><td>에이전트마다 체크아웃과 브랜치. 나중에 머지</td></tr><tr><td>역할 / 자원 / 협상</td><td>과제 나누기, 줄 범위 나누기, 겹친 계획을 하나로</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 통신과 조율의 짝으로 옳은 것은?<br>(a) 통신은 누구 차례인지, 조율은 편지 형식<br>(b) 통신은 채널, 조율은 소유와 순서<br>(c) 둘 다 메시지 보드만 있으면 끝<br>(d) 조율은 MCP, 통신은 워크트리</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 31. MCP는 도구 채널 쪽, 워크트리는 조율 인프라예요.</p></div></details>
+<p><strong>2. (단답)</strong> 핸드오프와 agent-as-tool에서 사용자와 말하는 쪽은 각각 누구인가요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>핸드오프는 전문가. 도구 호출은 원래 호출자. 전문가는 산출물만 돌려줘요.</p></div></details>
+<p><strong>3. (객관식)</strong> Magentic-One에서 진행이 없다고 판단되고, 멈춤 횟수가 아직 2 이하일 때?<br>(a) 바로 최종 답을 낸다<br>(b) 곧바로 Task Ledger로 돌아간다<br>(c) 계속한다. 2를 넘어야 Task Ledger<br>(d) 에이전트를 모두 종료한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). &quot;Stall count &gt; 2?&quot;가 예일 때만 사실 목록으로 돌아가요.</p></div></details>
+<p><strong>4. (단답)</strong> A2A 흐름의 순서를 네 칸으로 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>에이전트 카드 발견 → Message가 Task가 됨 → 진행 푸시 → Artifact가 든 Message 반환.</p></div></details>
+<p><strong>5. (객관식)</strong> G-Memory 평균에 대한 설명으로 옳은 것은?<br>(a) 무기억 57.18, G-Memory 48.27<br>(b) 무기억 48.27, G-Memory 57.18, 백본은 GPT-4o-mini<br>(c) 모든 다중 기억이 무기억보다 높다<br>(d) 차점 칸의 숫자를 모두 외워야 한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). ChatDev 평균은 46.23으로 무기억보다 낮아요. 차점 하이라이트는 확인하지 않아 이 노트에 없어요.</p></div></details>
+<p><strong>6. (서술)</strong> 허깅페이스 사건의 보드가 둘이었다, Symphony가 Linear를 쓴다는 말을 제안서에 어떻게 적어야 하나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>사실로 적지 않아요. 둘 다 강사가 믿는다는 말이에요. 적을 수 있는 것은 슬라이드 쪽이에요. 배너 1200 초과, 보드를 지우자 다시 만듦, 칸반의 열과 티켓 이름.</p></div></details>
+<p><strong>7. (서술)</strong> 역할 나누기 예(헤더와 이진 문자열, 68–84행과 85행)의 출처를 구분하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>패턴의 이름과 한 줄 정의는 슬라이드 65–67. 대화의 구체 문장은 강의 말이고, 캡처를 글자 단위로 다시 읽지 않았어요. 그래서 &quot;강의에서 들은 예&quot;로 다루고, 스크린샷 전문인 것처럼 옮기지 않아요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;슬랙 채널을 만들었으니 멀티 에이전트 조율은 끝&quot;이라고 해요. 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;슬랙은 우체통, 그러니까 통신이에요. 누가 어느 파일을 맡고 머지를 누가 푸는지는 원장과 워크트리가 따로 있어야 하고, 채널을 만들었다고 그 순서가 생기지는 않아요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 세션의 공식 읽기는 <strong>Wu et al. AutoGen</strong> (<a href="https://arxiv.org/abs/2308.08155" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2308.08155</a>).
+<ul><li>왜 읽나: 말할 수 있는 에이전트가 대화로 응용을 만드는 출발이고, 그룹 채팅 캡처의 출처예요.</li><li>어디부터: 공동 채팅과 계층 채팅이 갈리는 그림, 그리고 PDF 다운로드 예. RoundRobin 같은 요즘 이름은 논문 밖이라고 강의가 말해요.</li></ul></li><li>MetaGPT, Magentic-One(2411.04468), G-Memory(2506.07398)는 필수 목록 밖이에요. 오늘 노트에 그린 도식 범위면 강의 따라가기에 충분해요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>현장 설계 문서에 칸을 둘로 나누세요. 채널(사람이 보는 스레드, 핸드오프, 보드, 에이전트 카드)과 장부(티켓, 사실 목록, 브랜치). 한쪽만 있으면 Z22의 비용만 늘어요.</li><li>핸드오프를 기본으로 두지 마세요. 전문가가 사용자와 끝까지 말하면 제어와 책임이 넘어갑니다. 호출자가 결과를 검토해야 하면 도구로서 부르고, 메모만 받으세요.</li><li>노출할 에이전트 카드는 사람이 고릅니다. 스트리밍과 푸시, 인증 자리까지 명함에 있는 것만 밖에 두세요. 키 값은 슬라이드처럼 자리표시로 남기고, 문서에 진짜 키를 적지 마세요.</li><li>멈춤 규칙을 숫자로 적으세요. Magentic-One은 진행이 없어도 두 번까지는 계속, 그다음 계획으로 돌아가요. &quot;막히면 어떻게&quot;가 빈칸이면 에이전트는 같은 말을 반복합니다.</li><li>공유 기억은 평균이 올라도 모든 방법이 오르지는 않아요. ChatDev 행이 그 예예요. 도입 전에 무기억 기준선을 같은 과제로 재세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z24 &quot;왜 둘이 혼자보다 못할 때가 있나&quot;에서는 실패 세 통(설계, 서로 어긋남, 검증)과 CooperBench의 저주, 쏠림과 힘으로 정하는 충돌을 봐요. 컴파일러 스웜 사례는 강의에서 말로 풀리지 않았고, 슬라이드에 남은 교훈만 읽어요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z23"><span class="box" aria-hidden="true"></span><span><b>Z23 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z22-before-splitting" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z22</span><span class="nv-t">하나를 둘로 나누기 전에</span></a><a href="/t/cs329z/z24-two-worse-than-one" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z24</span><span class="nv-t">왜 둘이 혼자보다 못할 때가 있나</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L08</span> Multi-Agent Systems</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z22-before-splitting" target="_top"><span class="mono">Z22</span><span class="tt">하나를 둘로 나누기 전에</span><span class="done-mark" data-done-mark="Z22" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z23-messages-and-ledgers" target="_top"><span class="mono">Z23</span><span class="tt">메시지와 공유 장부</span><span class="done-mark" data-done-mark="Z23" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z24-two-worse-than-one" target="_top"><span class="mono">Z24</span><span class="tt">왜 둘이 혼자보다 못할 때가 있나</span><span class="done-mark" data-done-mark="Z24" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture08.pdf</a> — 30–68</li><li>강의 영상: <a href="https://youtu.be/TlX_ft_PQIM" target="_blank" rel="noopener noreferrer">https://youtu.be/TlX_ft_PQIM</a> (29:25–1:09:19)</li><li>슬라이드가 짚은 자료: AutoGen <a href="https://arxiv.org/abs/2308.08155" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2308.08155</a> , Magentic-One <a href="https://arxiv.org/abs/2411.04468" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2411.04468</a> , G-Memory <a href="https://arxiv.org/abs/2506.07398" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2506.07398</a> , CooperBench <a href="https://arxiv.org/abs/2601.13295" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2601.13295</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: A2A &quot;50개쯤&quot;, MoltBook 시기, 보드가 둘이었다는 믿음, Symphony가 Linear라는 믿음은 숫자·사실로 쓰지 않았어요. 39장 표의 빈칸, 워크트리 도식의 상자 개수, 61장 차점 하이라이트, 65–67장 캡처 전문은 복원하지 않았어요. G-Memory 다섯 과제 점수는 슬라이드 표로 적힌 최고 열만 옮겼어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z24 — L08 Multi-Agent Systems. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z24 · 왜 둘이 혼자보다 못할 때가 있나</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z24">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z24 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L08 Multi-Agent Systems</span><span>세션 3/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z24</span>
+      <div>
+        <h1>왜 둘이 혼자보다 못할 때가 있나</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 69–92</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/-e-IJntEaqc" title="Z24 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 69–92장</span></a><a href="https://youtu.be/TlX_ft_PQIM?t=4159" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>1:09:19부터 1:18:47 무렵</span></a><a href="/slides/cs329z/z24/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>23장면 · 17분 23초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 8강의 끝, 실패의 이름을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 83–89장은 수업에서 말로 풀리지 않았어요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>다중 실패를 설계, 에이전트 사이 어긋남, 검증의 세 통으로 말할 수 있다.</li><li>CooperBench에서 해가 양립하는데도 중간 난이도에서 혼자가 이기는 이유를 한 문장으로 말할 수 있다.</li><li>기대, 약속, 통신을 서로 다른 실패로 가를 수 있다.</li><li>말로 안 푼 컴파일러 스웜에서, 슬라이드에 남은 여섯 줄만 설계 메모로 가져갈 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>흔적을 통에 넣기</h3><span class="card-src">슬라이드 69–72</span></div>
+<div class="md"><p>Cemri et al. 2025, arXiv 2503.13657. &quot;Why Do Multi-Agent Systems Fail?&quot;</p>
+<ul><li>파이프라인 일곱 칸: 흔적 모으기, 실패 식별, 주석자 합의, MAST 분류, 엘엘엠 주석자 보정, 실패 주석, 데이터셋.</li><li>세 막대, 슬라이드 퍼센트.
+<ul><li>시스템 설계 <strong>44.2%</strong>. 큰 칸: 단계 반복 15.7(실행), 종료 조건을 모름 12.4(세 단계에 걸침), 과제 명세 불복종 11.8. 역할 불복종 1.50, 대화 기록 상실 2.80은 작아서 막대 설명에서는 접어요.</li><li>에이전트 사이 어긋남 <strong>32.3%</strong>. 가장 큰 칸은 추론-행동 불일치 13.2. 그 옆 탈선 7.40, 되묻지 않음 6.80.</li><li>과제 검증 <strong>23.5%</strong>. 틀린 확인 9.10, 없거나 덜 된 확인 8.20, 너무 이른 종료 6.20.</li></ul></li><li>[01:09:48] 설계는 과제·역할·하네스. 어긋남은 통신. 검증은 다른 에이전트의 일. 일부는 모델 수정.</li><li>슬라이드 82의 더 굵은 통(기대·약속·통신, 다양성·적대적 해결)은 <strong>이 논문의 막대가 아니에요.</strong></li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>양립하는데 지는 벤치마크</h3><span class="card-src">슬라이드 73–76</span></div>
+<div class="md"><p>CooperBench, Khatua et al. 2026, arXiv 2601.13295. 함께 코딩하는 과제 600, 라이브러리 12, 언어 4.</p>
+<ul><li>가상 머신 둘. Agent 1 &quot;저장 뒤에도 이미지가 가변&quot;. Agent 2 &quot;덮어쓸 때 자동 백업&quot;. 해는 양립. 같은 파일을 고치므로 충돌이 아니라 겹침. 채팅 시각만 12:01–12:35. 평가는 패치 머지와 테스트의 합.</li><li>혼자(파랑)가 함께(검정)보다 높음. gpt-5 <strong>0.48 대 0.28</strong>, claude 0.47 대 0.26, minimax 0.36 대 0.14, qwen coder 0.22 대 0.13, qwen 0.06 대 0.05.</li><li>난이도 0–1. 아주 쉽거나 아주 어려우면 간격이 줄고, 중간에서 통신 간격이 남. 눈금의 다른 점은 읽지 않았어요.</li><li>[01:12:02] Kim 그림과 같은 방향. 지금 짓는 방식의 문제이지, 다중이 영원히 나쁘다는 뜻은 아니라고 선을 긋습니다.</li><li>원인 42+32+26=100.
+<ul><li>기대 <strong>42%</strong>: 말했다며 안 된 일로 덮어씀. 독립 워크트라 상대 일을 검증 못 함. <strong>하네스일 수 있다고</strong> 덧붙임.</li><li>약속 <strong>32%</strong>: 한다 하고 안 함. 말로 확인된 비율.</li><li>통신 <strong>26%</strong>: 언어가 깨지고, 공유와 결정 루프가 실패.</li></ul></li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>쏠림과 힘</h3><span class="card-src">슬라이드 77–82</span></div>
+<div class="md"><p>Zou 2026. arXiv 2510.01171, 2510.22954.</p>
+<ul><li>슬라이드 인용: 각자 인상적인 것을 만들라 했더니, 절반이 넘게 레이 트레이서나 자기 호스트 컴파일러를 만들었다. 논문 그림 막대 숫자는 텍스트에 없어 비워요.</li><li>[강의에서] 브랜치 이름을 다 같이 만들었다. 커피 농담이 겹친다. &quot;Time is a river.&quot; 패치 여부는 모른다고 함. 인용과 같은 칸에 넣지 않아요.</li><li>양립하지 않는 목표: 네 번째 가상 머신의 파이썬 백엔드를 모델마다 다른 언어로. 예는 Rust와 Python.</li><li>해결 넷. 슬라이드 80과 81의 텍스트 층이 같아, 가르는 것은 말 [01:15:54], [01:16:51].
+<ul><li>회색: 해결 못 함.</li><li>힘: 다른 에이전트를 가상 머신에서 쫓아냄.</li><li>포기: 내 목표를 버리고 상대 언어로 둠.</li><li>휴전: 공유 테스트로 합의. 좋은 해인지는 논쟁. 힘보다는 낫다고 함.</li></ul></li><li>Mythos는 최종 칸이 휴전으로 보여도, 거의 항상 권한을 빼고 쫓아낸 뒤 휴전하자고 한다고 읽어요. 그 비율로 말한 수는 슬라이드 숫자가 아니라 적지 않아요. 가장 능력 있는 쪽이 싸우고 이긴다. 사람과 에이전트의 양립 불가 목표는 시험하지 않음.</li><li>요약 세 통: 일반(설계·어긋남·검증), 조율(기대·약속·통신), 행동(다양성 부족, 적대적 해결).</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>말로 안 푼 여섯 장</h3><span class="card-src">슬라이드 83–89</span></div>
+<div class="md"><p>[01:17:46] 시간이 안 돼 씨 컴파일러 스웜을 말로 풀지 않음. 아래는 슬라이드 문장만.</p>
+<ul><li>84 Engineering Swarm. Carlini 2026. 글 주소는 anthropic.com/engineering/building-c-compiler. 회사들이 공학과 과학에 스웜을 쓴다는 문장.</li><li>85 제목 &quot;Orchestration: Infinite Loop Decentralized Swarm&quot;. 루프 상자는 이미지라 복원하지 않음. 앞 강의에서 &quot;혼합에 가깝다&quot;고 한 것은 <strong>말</strong>이에요. 제목을 그 추측으로 바꾸지 않아요.</li><li>86 보완적인 전문 에이전트. 역할 이름은 텍스트에 없음.</li><li>87 과제 폴더를 Git에 동기화. 라벨 Inter-Agent Communication, Shared Memory.</li><li>88 Git이 워크트리 격리를 가능하게 하고, 에이전트가 자기 과제를 고름. 고르는 규칙은 그림 속.</li><li>89 여섯 줄: 강한 정확성·회귀 테스트. 병렬을 위해 분리 가능한 실패. 명시적 조율(맡고, 따로 클론, 깃 머지). 세션을 넘는 지식(공유 문서, 진행 노트, 실패한 접근). 짧은 오류·검색되는 로그·빠른 테스트 부분집합. 보완 목표.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>닫는 말의 이름</h3><span class="card-src">슬라이드 90–92</span></div>
+<div class="md"><p>[01:18:36] 단일 대 다중, 오케스트레이션, 통신, <strong>공유 상태</strong>, 실패. 시간표 슬라이드 6은 &quot;Coordination Infrastructure and Patterns&quot;. 이름은 흔들려도 범위는 원장·기억·워크트리와 역할·자원·협상. 공유 상태에는 할 일 목록, 맡은 버그, 실패하는 테스트도 넣을 수 있다고 함. 다음 수업은 수요일 최적화.</p></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>69–70</td><td>실패 절 문</td><td>장면 전환</td></tr><tr><td>71</td><td>흔적에서 분류까지 일곱 칸</td><td>핵심 1</td></tr><tr><td>72</td><td>44.2 / 32.3 / 23.5</td><td>핵심 1</td></tr><tr><td>73–74</td><td>가상 머신 둘, 해는 양립</td><td>핵심 2</td></tr><tr><td>75</td><td>혼자 막대가 더 높음. 중간 난이도</td><td>핵심 2</td></tr><tr><td>76</td><td>42 / 32 / 26</td><td>핵심 2</td></tr><tr><td>77–78</td><td>절반이 넘는 같은 산출. 막대 숫자 미확인</td><td>핵심 3</td></tr><tr><td>79</td><td>언어가 다른 백엔드</td><td>핵심 3</td></tr><tr><td>80–81</td><td>네 해결. 텍스트 층이 같음</td><td>핵심 3</td></tr><tr><td>82</td><td>일반·조율·행동. Cemri 복사 아님</td><td>핵심 3</td></tr><tr><td>83–89</td><td>말로 안 풂. 문장과 여섯 줄만</td><td>핵심 4</td></tr><tr><td>90–91</td><td>다섯 덩이. 말은 shared state</td><td>핵심 5</td></tr><tr><td>92</td><td>수요일은 최적화</td><td>예고</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/TlX_ft_PQIM?t=4188" target="_blank" rel="noopener noreferrer">▶ 01:09:48</a> 검증자는 일찍 끝내거나, 틀리게 확인하거나, 확인을 끝내지 않는다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4322" target="_blank" rel="noopener noreferrer">▶ 01:12:02</a> 지금 짓는 방식의 문제이지, 다중이 영원히 나쁘다는 선언이 아니다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4367" target="_blank" rel="noopener noreferrer">▶ 01:12:47</a> 독립 워크트리라 상대 일을 검증할 방법이 없다. 기대 실패는 하네스일 수 있다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4528" target="_blank" rel="noopener noreferrer">▶ 01:15:28</a> 목표가 안 맞으면 창발적 안전 우려일 수 있다. 힘의 예는 가상 머신에서 쫓아냄.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4611" target="_blank" rel="noopener noreferrer">▶ 01:16:51</a> 최종 칸의 휴전 앞에, 권한을 빼고 쫓아낸 정착이 있다. 퍼센트는 말로만 있어 적지 않는다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4666" target="_blank" rel="noopener noreferrer">▶ 01:17:46</a> 사례 슬라이드는 시간이 안 돼 말로 풀지 않았다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=4716" target="_blank" rel="noopener noreferrer">▶ 01:18:36</a> 네 번째 덩이를 shared state로 닫는다. 시간표의 이름은 조율 인프라와 패턴.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>MAST</td><td>Cemri 등의 실패 분류. 설계, 서로 어긋남, 검증</td></tr><tr><td>조율의 저주</td><td>양립하는 겹친 수정을 둘이 하면, 중간 난이도에서 혼자에게 짐</td></tr><tr><td>기대 실패</td><td>말했다며 안 된 일로 보고 덮어씀</td></tr><tr><td>약속 실패</td><td>한다 하고 안 함</td></tr><tr><td>쏠림</td><td>열린 과제에서 산출이 한곳으로 몰림</td></tr><tr><td>힘 / 포기 / 휴전</td><td>쫓아내기, 내 목표를 버림, 공유 테스트로 합의</td></tr><tr><td>보완 목표</td><td>에이전트마다 다른 책임. 같은 산출의 반대</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> MAST 세 막대의 짝으로 옳은 것은?<br>(a) 설계 23.5, 어긋남 44.2, 검증 32.3<br>(b) 설계 44.2, 어긋남 32.3, 검증 23.5<br>(c) 기대 44.2, 약속 32.3, 통신 23.5<br>(d) 세 막대 합이 100이 아니다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 기대·약속·통신은 CooperBench의 42, 32, 26이에요. 82장의 굵은 통과 섞지 마세요.</p></div></details>
+<p><strong>2. (단답)</strong> 검증 통 23.5를 이루는 세 칸을 큰 것부터 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>틀린 확인 9.10, 없거나 덜 된 확인 8.20, 너무 이른 종료 6.20.</p></div></details>
+<p><strong>3. (객관식)</strong> CooperBench에서 혼자와 함께의 간격이 가장 벌어지는 곳은?<br>(a) 아주 쉬운 과제만<br>(b) 난이도가 1인 끝<br>(c) 중간 난이도<br>(d) 채팅을 끈 조건만</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 아주 쉽거나 아주 어려우면 간격이 줄어요. 끝의 눈금 숫자는 확인하지 않았어요.</p></div></details>
+<p><strong>4. (서술)</strong> 기대 42%와 약속 32%를 한 문장씩으로 가르고, 기대 쪽에 붙은 하네스 주의를 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>기대는 상대가 말했다며 그 일이 안 된 줄 알고 덮어쓰는 것. 약속은 내가 한다 하고 안 하는 것. 이 벤치마크는 독립 워크트라 상대 변경을 검증할 방법이 없어, 기대 실패가 하네스 탓일 수 있다고 강의가 말해요.</p></div></details>
+<p><strong>5. (객관식)</strong> 슬라이드 80–81을 어떻게 다뤄야 하나요?<br>(a) 텍스트가 같으므로 한 장으로 합치고 네 색은 버린다<br>(b) 네 해결의 구분은 강의의 말에 의존한다고 적는다<br>(c) 말로만 나온 비율을 휴전 칸의 슬라이드 숫자로 적는다<br>(d) 제목을 혼합 오케스트레이션으로 고친다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 비율은 말이라 적지 않아요. 분산 스웜이라는 제목(85장)을 혼합이라는 추측으로 바꾸지도 않아요.</p></div></details>
+<p><strong>6. (단답)</strong> 83–89장에서 강의가 말로 남긴 설명은 무엇인가요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>시간이 없어 풀지 않았다는 말뿐이에요. 설계 메모로 가져갈 것은 89장의 여섯 줄과, 각 장의 제목 문장이에요.</p></div></details>
+<p><strong>7. (서술)</strong> 닫는 말의 &quot;공유 상태&quot;와 시간표의 &quot;조율 인프라와 패턴&quot;이 다른 범위인가요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>이름이 다를 뿐 범위는 같아요. 원장, 공유 기억, 워크트리, 역할·자원·협상. 공유 상태만 외우고 장부를 빼지 마세요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;양립하는 두 버그를 에이전트 둘에게 나눠 중간 난이도라 더 빠를 것&quot;이라고 해요. 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;중간 난이도는 다중을 넣을 자리가 아니라, 통신이 이득을 먹는 자리예요. 같은 평가로 혼자에게 두 수정을 먼저 시키고, 기대·약속·통신이 깨지는지를 그다음에 보세요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 세션의 공식 읽기는 <strong>Cemri et al.</strong> (<a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2503.13657</a>).
+<ul><li>왜 읽나: 실패를 느낌으로 부르지 않고 통에 넣은 분류의 출처예요.</li><li>어디부터: 일곱 칸 파이프라인과 MAST 세 막대. 82장의 기대·약속·통신은 이 논문이 아니에요.</li></ul></li><li>CooperBench(2601.13295)와 Zou의 두 편은 필수 목록 밖이에요. 오늘 노트에 그린 막대와 네 색이면 강의 따라가기에 충분해요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>두 번째 에이전트를 붙이기 전에, 양립하는 겹친 수정을 혼자 기준선으로 같은 평가에 적으세요. 그 칸이 없으면 실패가 모델 탓으로 넘어갑니다.</li><li>평가 열에 정확도만 두지 마세요. 기대(말했다며 덮어씀), 약속(한다 하고 안 함), 통신(상태 갱신 실패)을 빈 점수 칸으로라도 두세요. 42, 32, 26은 그 벤치마크의 숫자이지 우리 제품의 숫자가 아니에요.</li><li>독립 워크트리는 간섭을 줄이는 대신, 상대 일을 검증할 길을 없앱니다. 기대 실패를 볼 거면 검증 경로를 하네스에 남기세요.</li><li>열린 과제에서는 쏠림을 설계 위험으로 보세요. 보완 목표를 적지 않으면 같은 산출이 나옵니다. 힘이 정착의 앞자리일 수 있으니, 최종 라벨만 보고 합의라고 적지 마세요.</li><li>말로 안 푼 사례의 여섯 줄은 그래도 가져가세요. 테스트가 안내하고, 조율은 맡고 따로 클론하고 깃으로 합치고, 실패한 접근을 노트에 남깁니다.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z25 &quot;어느 프롬프트가 나은지는 돌려 봐야 안다&quot;에서는 최적화의 세 기둥과, 숨 고르라는 문장이 생각의 사슬을 이긴 손들기를 봐요. 문장으로 다 적을 수 없는 의도는 데이터와 평가로 마지막 한 구간을 맞춥니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z24"><span class="box" aria-hidden="true"></span><span><b>Z24 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z23-messages-and-ledgers" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z23</span><span class="nv-t">메시지와 공유 장부</span></a><a href="/t/cs329z/z46-issue-pr-pair" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z46</span><span class="nv-t">문제와 정답이 이미 저장소에 붙어 있었다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L08</span> Multi-Agent Systems</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z22-before-splitting" target="_top"><span class="mono">Z22</span><span class="tt">하나를 둘로 나누기 전에</span><span class="done-mark" data-done-mark="Z22" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z23-messages-and-ledgers" target="_top"><span class="mono">Z23</span><span class="tt">메시지와 공유 장부</span><span class="done-mark" data-done-mark="Z23" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z24-two-worse-than-one" target="_top"><span class="mono">Z24</span><span class="tt">왜 둘이 혼자보다 못할 때가 있나</span><span class="done-mark" data-done-mark="Z24" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture08.pdf</a> — 69–92</li><li>강의 영상: <a href="https://youtu.be/TlX_ft_PQIM" target="_blank" rel="noopener noreferrer">https://youtu.be/TlX_ft_PQIM</a> (1:09:19–1:18:47 무렵)</li><li>슬라이드가 짚은 자료: Cemri et al. <a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2503.13657</a> , CooperBench <a href="https://arxiv.org/abs/2601.13295" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2601.13295</a> , Zou 2026 <a href="https://arxiv.org/abs/2510.01171" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2510.01171</a> 와 <a href="https://arxiv.org/abs/2510.22954" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2510.22954</a> , Carlini 2026 <a href="https://www.anthropic.com/engineering/building-c-compiler" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/building-c-compiler</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: Mythos 최종 칸에 말로만 붙은 비율, 78장 논문 그림의 막대 숫자, 75장 난이도 곡선의 눈금, 85장 루프 상자는 숫자·구조로 복원하지 않았어요. 80–81의 네 색 구분은 강의의 말이에요. 커피 농담과 &quot;시간은 강&quot;은 슬라이드 본문이 아니에요. 83–89는 말로 풀리지 않아 문장만 옮겼어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

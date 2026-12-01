@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T16:24:33.127Z",
+  "generatedAt": "2026-12-01T17:12:47.903Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1144,6 +1144,42 @@
           "file": "lessons/cs329z/z18-context-and-pi.html"
         },
         {
+          "id": "z19-four-memory-types",
+          "title": "Z19 · 기억 네 칸: 작업·일화·의미·절차",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z19 — L07 Agent Memory. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z19-four-memory-types.html"
+        },
+        {
+          "id": "z20-four-memory-patterns",
+          "title": "Z20 · 기억을 짓는 네 가지 패턴 (스킬 라이브러리·MemGPT·반성·유지)",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z20 — L07 Agent Memory. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z20-four-memory-patterns.html"
+        },
+        {
+          "id": "z21-memory-eval-open-problems",
+          "title": "Z21 · 기억을 재는 법과 열린 문제",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z21 — L07 Agent Memory. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z21-memory-eval-open-problems.html"
+        },
+        {
+          "id": "z22-before-splitting",
+          "title": "Z22 · 하나를 둘로 나누기 전에",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z22 — L08 Multi-Agent Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z22-before-splitting.html"
+        },
+        {
+          "id": "z23-messages-and-ledgers",
+          "title": "Z23 · 메시지와 공유 장부",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z23 — L08 Multi-Agent Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z23-messages-and-ledgers.html"
+        },
+        {
+          "id": "z24-two-worse-than-one",
+          "title": "Z24 · 왜 둘이 혼자보다 못할 때가 있나",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z24 — L08 Multi-Agent Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z24-two-worse-than-one.html"
+        },
+        {
           "id": "z46-issue-pr-pair",
           "title": "Z46 · 문제와 정답이 이미 저장소에 붙어 있었다",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z46 — L16 Guest: SWE-bench. 비공식 학습 노트.",
@@ -1160,6 +1196,24 @@
           "title": "Z48 · 하네스는 가벼워지고, 점수의 권위는 사람 눈에",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z48 — L16 Guest: SWE-bench. 비공식 학습 노트.",
           "file": "lessons/cs329z/z48-harness-and-authority.html"
+        },
+        {
+          "id": "z49-output-is-executed",
+          "title": "Z49 · 출력이 실행되는 순간 — 위협 모델",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z49 — L17 Agent Safety & Guardrails. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z49-output-is-executed.html"
+        },
+        {
+          "id": "z50-grader-holes-injection",
+          "title": "Z50 · 채점기의 구멍, 그리고 남의 문장(프롬프트 인젝션)",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z50 — L17 Agent Safety & Guardrails. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z50-grader-holes-injection.html"
+        },
+        {
+          "id": "z51-collusion-defenses",
+          "title": "Z51 · 담합·오용, 그리고 설계로 막기",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z51 — L17 Agent Safety & Guardrails. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z51-collusion-defenses.html"
         }
       ]
     }

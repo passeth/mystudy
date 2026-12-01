@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z20 — L07 Agent Memory. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z20 · 기억을 짓는 네 가지 패턴 (스킬 라이브러리·MemGPT·반성·유지)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z20">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z20 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>4주차</span><span>L07 Agent Memory</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z20</span>
+      <div>
+        <h1>기억을 짓는 네 가지 패턴 (스킬 라이브러리·MemGPT·반성·유지)</h1>
+        <p class="hero-meta">19분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 29–66</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/JR9YNnnLB5A" title="Z20 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 29–66장</span></a><a href="https://youtu.be/qh5tP6PBZ6U?t=1867" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>31:07부터 약 1:07:05까지</span></a><a href="/slides/cs329z/z20/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>26장면 · 17분 25초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z 7강 가운데를 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z19의 네 칸을, 오늘은 어떻게 짓는지 봐요. 절차를 경험에서 배우고, 층을 나누고, 반성한 뒤 저장하고, 뒤에서 고칩니다. 이 넷은 강사가 &quot;내 분류&quot;라고 말한 읽기예요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>네 패턴의 이름과, 각각이 무엇을 저장하고 언제 쓰고 언제 읽고 무엇을 대가하는지 표로 말할 수 있다.</li><li>Voyager에서 스킬 라이브러리가 있을 때만 다이아 도구가 만들어지고, 철 도구는 없어도 성공한다는 표를 읽을 수 있다.</li><li>MemGPT는 모델이 자기 창을 관리하고, MemoryOS는 뒷단이 열을 보고 승격한다는 차이를 말할 수 있다.</li><li>수면 시간 계산이 같은 테스트 예산에서 더 정확하다는 증거가 아니라는 강사의 답을 옮길 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>네 이름은 강사의 분류다</h3><span class="card-src">슬라이드 29–30</span></div>
+<div class="md"><ul><li>Learning Procedures from Experience. 성공한 과거 궤적을 다시 부른다.</li><li>Tiered Memory Hierarchy. 장기와 단기를 나눈다.</li><li>Reflective Memory Consolidation. 저장 전에 반성한다.</li><li>Memory Maintenance. 오래된 기억을 지우고 고친다.<br>슬라이드 29는 이름을 나열할 뿐 출처 논문을 적지 않아요. 강사는 이것을 자기 분류라고 말해요. 교과서의 정식 네 챕터로 외우지 마세요.</li><li>비유: 같은 서랍을 정리하는 네 가지 습관이에요. 레시피를 모으고, 서랍을 깊이에 따라 나누고, 일기를 교훈으로 접고, 밤에 명함을 고쳐 적어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>Voyager: 설명은 열쇠, 코드는 값</h3><span class="card-src">슬라이드 31–34</span></div>
+<div class="md"><p>Voyager, Wang et al., 2023, arXiv 2305.16291. 마인크래프트에서 기술을 코드로 남겨 다음에 꺼내요. 모듈은 셋.</p>
+<ul><li>자동 커리큘럼. 나무 캐기에서 작업대, 좀비, 다이아로 이어지는 고리. 환경이 탐색 진행을 갱신하면 새 과제가 코드 쪽으로 가요.</li><li>반복 프롬프트. GPT-4가 코드를 만들면 환경 피드백과 실행 오류가 올라와요. 자기 검증이 실패면 프로그램을 고치고, 성공이면 스킬을 넣어요.</li><li>스킬 라이브러리. 나무, 작업대, 돌 검, 화로, 방패, 스테이크, 좀비. 검색된 스킬이 코드로 돌아와요.<br>넣고 빼기. GPT-4가 만든 프로그램에 GPT-3.5가 설명을 쓰고, 그 설명의 임베딩이 열쇠, 프로그램 본문이 값이에요. 설명에는 &quot;돌 검이 없으면 만들고, 방패를 만들고, 배고프면 요리하고, 좀비를 찾는다&quot;가 보여요. 같은 이름은 중복으로 넣지 않는다는 말은 구현 설명이에요.<br>꺼낼 때. 과제 &quot;철 곡괭이&quot;. &quot;마인크래프트에서 철 곡괭이를 어떻게 만드나&quot;를 GPT-3.5가 환경 피드백이 섞인 설명으로 바꾸고, 임베딩 질의로 Top-5를 받아요. 인쇄된 다섯은 철괴 제련, 막대, 작업대, 화로, 나무 곡괭이예요.<br>표는 프롬프트 반복 횟수와 성공 횟수(3번 중)예요. 낮을수록 빨리 만든 것.</li></ul>
+<div class="table-scroll"><table><thead><tr><th></th><th>나무</th><th>돌</th><th>철</th><th>다이아</th></tr></thead><tbody><tr><td>ReAct</td><td>N/A (0/3)</td><td>N/A</td><td>N/A</td><td>N/A</td></tr><tr><td>Reflexion</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td></tr><tr><td>AutoGPT</td><td>92±72 (3/3)</td><td>94±72 (3/3)</td><td>135±103 (3/3)</td><td>N/A (0/3)</td></tr><tr><td>Voyager, 라이브러리 없음</td><td>7±2 (3/3)</td><td>9±4 (3/3)</td><td>29±11 (3/3)</td><td>N/A (0/3)</td></tr><tr><td>Voyager</td><td>6±2 (3/3)</td><td>11±2 (3/3)</td><td>21±7 (3/3)</td><td>102 (1/3)</td></tr></tbody></table></div>
+<p>빨간 문장. 스킬 라이브러리가 있어야 102번 반복에 다이아 도구를 만들고, 없으면 한 번도 못 만들었어요. 철은 라이브러리 없이도 3번 모두 성공이에요. &quot;철에서 멈췄다&quot;는 다이아를 못 만들었다는 뜻이지, 철을 못 만들었다는 뜻이 아니에요. 돌은 라이브러리가 있을 때 11±2로, 없을 때의 9±4보다 반복이 조금 많아요. 모든 행이 도서관 쪽이 더 빠른 것은 아니에요. 다이아만 도서관이 성패를 갈라요.<br>이정표 곡선은 황금 검과 용암 양동이의 기술 트리예요. 가로는 코드 생성의 프롬프트 반복 0–50. 주황 Voyager가 점선 목표에 가장 먼저 닿는 쪽으로 강의가 읽어요. 칸의 좌표는 지어 내지 않아요. 라이브러리는 곡선을 왼쪽, 더 적은 시도 쪽으로 밀어요.</p>
+<ul><li>비유: 성공한 요리 영상을 레시피 카드로 남겨, 다음에 &quot;철 곡괭이&quot;라고 물으면 가까운 카드 다섯 장을 도마에 올리는 주방이에요. 카드가 없으면 다이아 요리는 한 번도 안 나와요. 철 요리는 카드 없이도 나와요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>AWM: 워크플로는 시스템 프롬프트로</h3><span class="card-src">슬라이드 35–41</span></div>
+<div class="md"><p>Agent Workflow Memory, Wang et al., 2024, arXiv 2409.07429. Voyager와 비슷하지만 웹처럼 더 일반적인 환경. 성공 궤적을 공통 하위 절차로 접어, 다음 과제의 절차로 써요. 유도 그림의 단계 문구 픽셀은 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.<br>이렇게 만든 워크플로는 과제를 풀 때 시스템 프롬프트의 컨텍스트로 들어가요. 학생 질문에 대한 답으로, 이 논문에서 기억은 도구 호출이 아니라 세션 사이에 시스템 프롬프트를 고쳐 넣는 방식이에요. 예시가 아주 길어지면 나중에 검색이 필요하다는 말도 있어요. 그 길이의 숫자는 슬라이드에 없어서 적지 않아요.<br>WebArena cross-template, Table 2. 총 성공률 SR. SteP는 사람이 만든 워크플로.</p>
+<div class="table-scroll"><table><thead><tr><th></th><th>Total</th><th>Shopping 51</th><th>CMS 45</th><th>Reddit 24</th><th>GitLab 45</th><th>Maps 32</th></tr></thead><tbody><tr><td>SteP</td><td>32.1</td><td>26.5</td><td>29.3</td><td>52.2</td><td>27.3</td><td>36.4</td></tr><tr><td>AutoEval</td><td>23.2</td><td>12.2</td><td>17.1</td><td>21.7</td><td>31.8</td><td>36.4</td></tr><tr><td>BrowserGym</td><td>20.5</td><td>10.4</td><td>17.8</td><td>23.1</td><td>27.3</td><td>28.6</td></tr><tr><td>AWM</td><td>33.2</td><td>24.5</td><td>29.3</td><td>52.2</td><td>31.8</td><td>39.4</td></tr></tbody></table></div>
+<p>총점은 AWM 33.2가 SteP 32.1보다 높아요. Shopping만 보면 SteP 26.5가 AWM 24.5보다 높아요. GitLab은 AWM과 AutoEval이 31.8로 같아요. Reddit은 SteP와 AWM이 52.2로 같아요. &quot;모든 사이트에서 이긴다&quot;는 거짓이에요. 지도 곡선은 빠른 학습 구간 뒤, 캡션의 about 40 queries 근처에서 안정 구간으로 완만해져요. 점의 좌표는 생략해요.<br>스킬 파일은 범용 사용자 에이전트에서 절차 기억의 흔한 해이고, 갱신도 돼요. UI 문장 픽셀은 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요. 한계. 이런 절차 저장소는 동적 환경에 강하지 않아요. Cao et al., 2026. 슬라이드에 논문 번호가 없고 &quot;???&quot;가 있어요. 번호를 지어 내지 마세요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>MemGPT: 모델에게 자기 창의 도구를</h3><span class="card-src">슬라이드 42–47</span></div>
+<div class="md"><p>MemGPT, Packer et al., arXiv 2310.08560. 빨간 문장. 엘엘엠에게 자기 기억을 관리하는 도구를 줘라. 유한한 창의 예로 8k 토큰이 괄호에 있어요.</p>
+<ul><li>시스템 지시. 검정, 읽기 전용.</li><li>작업 컨텍스트. 주황, 함수로 읽고 씀.</li><li>FIFO 큐. 파랑, 큐 매니저가 읽고 씀.</li><li>출력 버퍼는 완성 토큰 쪽.</li><li>아카이브. 초록, 함수로 읽고 씀. 벡터.</li><li>리콜. 파랑, 읽기는 함수, 쓰기는 큐 매니저. 문자열과 날짜로 찾음. 메시지는 FIFO.<br>쓰기와 바꾸기 도구는 작업 컨텍스트와 아카이브에 있어요. 리콜에는 없다고 슬라이드 45가 말해요. 검색은 리콜과 아카이브만. 작업 기억은 이미 창 안이라 검색하지 않아요. 함수 인자 전문과 페이지 크기 숫자는 추출에 없어요.<br>Deep memory retrieval 표. 슬라이드 크레딧은 CS224N. 인쇄값.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>모델</th><th>정확도</th><th>ROUGE-L</th></tr></thead><tbody><tr><td>GPT-3.5 Turbo</td><td>38.7%</td><td>0.394</td></tr><tr><td>+ MemGPT</td><td>66.9%</td><td>0.629</td></tr><tr><td>GPT-4</td><td>32.1%</td><td>0.296</td></tr><tr><td>+ MemGPT</td><td>92.5%</td><td>0.814</td></tr><tr><td>GPT-4 Turbo</td><td>35.3%</td><td>0.359</td></tr><tr><td>+ MemGPT</td><td>93.4%</td><td>0.827</td></tr></tbody></table></div>
+<p>기본 GPT-4의 32.1%는 GPT-3.5의 38.7%보다 낮고, MemGPT를 더하면 92.5와 93.4로 뒤집혀요. 문서가 늘어도 MemGPT 선은 수평에 가깝고, 검색 문서를 창에 다 넣는 기준선은 떨어진다는 캡션이에요. 곡선의 끝 숫자는 근사라 적지 않아요.</p>
+<ul><li>비유: 책상은 좁고 서고는 넓을 때, 운영체제가 램과 디스크를 나누듯 모델이 직접 &quot;이건 서고로&quot;라고 말하게 하는 설계예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>MemoryOS: 누가 승격하는가</h3><span class="card-src">슬라이드 48–49</span></div>
+<div class="md"><p>MemoryOS, Kang et al., 2025, arXiv 2506.06326. 단기 STM, 중기 MTM, 장기 페르소나 LPM.</p>
+<ul><li>단기. 메시지 스택, FIFO, 페이지, 중기로 삽입.</li><li>중기. 대화 사슬, 세그먼트, Heat. Heat가 임계 τ보다 크면 장기로 올리고, 아니면 세그먼트를 지워요. τ의 숫자는 인쇄돼 있지 않아요.</li><li>장기. 동적 사용자 지식·특성, 에이전트 페르소나, 정적인 프로필.<br>응답으로 가는 것은 FIFO, 상위 페이지, 관련된 장기 기억.<br>학생 질문. 층이 셋 대 둘이라서 다른가. 강사 [53:43]는 층 개수도 차이지만, 더 중요한 것은 누가 관리하는가예요. MemoryOS는 접근 횟수를 세는 뒷단이 중기에서 장기로 올려요. MemGPT는 모델이 &quot;이것은 아카이브로&quot;라고 말하고, 리콜은 FIFO예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>반성 문장이 궤적 원문보다</h3><span class="card-src">슬라이드 50–56</span></div>
+<div class="md"><p>Reflexion, Shinn et al., 2023, arXiv 2303.11366. Z17에서 본 고리를 짧게 다시 봐요. 행동, 궤적, 평가, 반성, 다음 시도의 기억. 강사 [54:56]는 옛 궤적을 전부 넣는 것보다, 왜 유용했는지의 반성을 넣는 편이 나았다고 해요. 곡선의 눈금은 근사라 다시 확정하지 않았어요. 방향만. 반성 문장이 도움이 된다.<br>Generative Agents, Park et al., 2023, arXiv 2304.03442. 스물다섯 에이전트가 샌드박스에서 하루를 계획하고, 소식을 나누고, 관계를 만들고, 집단 활동을 조율해요. 사용자는 관찰하거나 에이전트로 개입할 수 있어요. 중심 이야기는 Isabella의 밸런타인 파티.<br>메모리. 모든 지각이 memory stream에 쌓여요. 검색된 기억으로 행동하고, 같은 기억으로 더 긴 계획과 상위 반성을 만들어 그것도 스트림에 넣어요. Perceive에서 들어오고, Retrieve된 기억에서 Act로 나가며, Plan과 Reflect가 점선으로 스트림에 돌아와요.<br>검색 예는 강의가 읽는 이야기예요. &quot;지금 가장 기대되는 것이 무엇인가&quot;에, 반성 &quot;Isabella는 밸런타인 파티를 준비하며 들떠 있다&quot;가 최근성·중요도·관련성으로 가장 높게 뽑혀요. 답은 Hobbs Cafe에서 준비 중인 파티가 기대된다는 문장이에요. 픽셀 전문을 한 글자씩 다시 맞추지는 않았어요. 요점은 반성도 스트림에 들어간다는 것.<br>TrueSkill 제거 실험. 전체 구조의 막대가 가장 길고, 반성을 빼고, 계획까지 빼고, 관찰까지 뺄수록 짧아져요. 사람이 직접 플레이한 막대는 짧은 쪽에 있어요. 캡션은 전체 구조가 더 믿을 만한 행동을 만들고, 제거를 더할수록 내려간다고 해요. 눈금 숫자는 근사라 적지 않아요.</p>
+<ul><li>비유: 일기 전문을 다음 회의에 전부 읽는 대신, &quot;왜 그 주문이 실패했는지&quot; 세 줄을 맨 위에 붙이는 일이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>유지: 자는 동안, 그리고 뒤에서</h3><span class="card-src">슬라이드 57–64</span></div>
+<div class="md"><p>Sleep-time compute, Lin et al., 2025, arXiv 2504.13171. 사용자가 없는 동안 컨텍스트를 미리 추론하고 정리해요. 강사는 이것을 잠이라고 부르는 것이 공정한지는 논쟁이라고 말해요. 강의가 말로 푼 수수께끼의 개수와 분수는 슬라이드 픽셀과 다시 맞추지 않아 적지 않아요. 취지만. 질문이 오기 전에 풀어 두면, 다음 날 그 답을 바로 말해요. 무엇을 미리 풀지 모르는 것이 어렵고, 비용이 커요. 이 예는 계산에 가깝고, 기억으로 잇는 예가 다음 장이에요.<br>Letta 블로그의 예는 말로 읽혀요. 이름과 색 선호가 여러 문장으로 흩어져 있으면, 자는 동안 한 줄의 순서로 접어요. 색 목록을 슬라이드 글자와 한 글자씩 맞추지는 않았어요.<br>AIME 그림은 에이전트 기억 설정이 아니에요. 범례는 수면 시간 계산과 pass@k. 캡션은 수면 쪽이 대체로 파레토에서 이긴다고 해요. 수면 토큰은 가로축에 없어요. 가로축은 질문당 테스트 시간 토큰만. 강사 [01:02:26]는, 그림의 몇 점은 더 높지만 테스트 시간에 수면만큼 토큰을 쓰면 수면이 더 정확할 이론적 이유는 없다고 해요. 의도는 더 빨리 답하는 것. 사용자 답의 예산을 작게 고정하면 같은 예산에서는 더 정확할 수 있다는 말도 있어요. 그 예산의 숫자는 슬라이드에 없어요. 곡선 좌표는 근사라 생략해요. 이 논문이 도구 없이 추론만 했는지는 강사가 확신이 낮다고 말했어요.<br>A-Mem, Xu et al., 2025, arXiv 2502.12110. 전통적 기억은 읽고 쓰는 패턴이 고정돼 있어요. A-Mem은 기억만 맡은 작은 에이전트가 메모를 잇고 진화시켜요. 핵심 문장. 기억 관리만을 위한 에이전트를 만들어라. 방법 그림은 강의가 짧게 지나가 픽셀을 확인하지 않았어요.<br>Mem0, Chhikara et al., 2025, arXiv 2504.19413. 메시지에서 새 기억을 뽑고, 비슷한 기억을 가져와 넷 중 하나를 해요. ADD, UPDATE, DELETE, NOOP. 백그라운드 워크플로가 충돌을 감지하고 자동으로 갱신해요. 강사는 뒤에서 개체와 관계가 만들어져 Zep과 맞는다고 말하지만, 슬라이드 63–64의 크레딧은 Mem0 논문뿐이에요. Mem0와 Zep을 같은 제품으로 적지 마세요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>네 줄로 닫는 표</h3><span class="card-src">슬라이드 66</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>패턴</th><th>저장</th><th>쓸 때</th><th>읽을 때</th><th>대가</th></tr></thead><tbody><tr><td>경험에서 절차</td><td>재사용 코드, 워크플로, 절차</td><td>유용한 궤적 뒤, 또는 오프라인 유도</td><td>관련 과제에 절차가 필요할 때</td><td>노력은 아끼지만 절차는 낡을 수 있다</td></tr><tr><td>층</td><td>짧은 활성 정보와 바깥의 세부</td><td>정보가 오고 창이 압박될 때</td><td>활성은 계속, 바깥은 필요할 때</td><td>작은 창은 믿을 만한 관리가 필요하다</td></tr><tr><td>반성 후 저장</td><td>교훈과 상위 추론</td><td>피드백이나 관찰이 쌓인 뒤</td><td>관련 추론과 계획 중</td><td>추상은 재사용을 돕지만 근거 없는 결론을 만들 수 있다</td></tr><tr><td>유지</td><td>고친 사실, 링크, 색인, 준비된 표현</td><td>새 증거, 삽입, 또는 백그라운드</td><td>유지된 저장소를 통해</td><td>정돈은 계산이 들고 정보를 잃을 수 있다</td></tr></tbody></table></div>
+<p>강사 [01:06:54]는 이 표를 저장해 두고 오프라인으로 보라고 해요.</p></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>29</td><td>네 패턴 이름. 출처 논문 없음</td><td>핵심 1</td></tr><tr><td>30</td><td>패턴 1 표지</td><td>장면 소개</td></tr><tr><td>31</td><td>Voyager 세 모듈</td><td>핵심 2</td></tr><tr><td>32</td><td>설명=열쇠, 코드=값. 철 곡괭이 Top-5</td><td>핵심 2</td></tr><tr><td>33</td><td>다이아 102 (1/3). 철은 도서관 없이도 성공</td><td>핵심 2</td></tr><tr><td>34</td><td>황금 검·용암 양동이. 주황이 왼쪽</td><td>핵심 2 (좌표 생략)</td></tr><tr><td>35–37</td><td>AWM. 워크플로가 시스템 프롬프트로</td><td>핵심 3</td></tr><tr><td>38</td><td>WebArena. 총점 33.2 대 32.1. Shopping은 반대</td><td>핵심 3</td></tr><tr><td>39–40</td><td>스킬 파일</td><td>핵심 3 (UI 픽셀 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>)</td></tr><tr><td>41</td><td>동적 환경에 약하다. Cao 2026 번호 없음</td><td>핵심 3</td></tr><tr><td>42</td><td>패턴 2 표지</td><td>장면 소개</td></tr><tr><td>43–46</td><td>MemGPT. 8k 예. 쓰기와 검색의 자리</td><td>핵심 4</td></tr><tr><td>47</td><td>DMR 표. 32.1→92.5, 35.3→93.4</td><td>핵심 4 (곡선 끝값 생략)</td></tr><tr><td>48–49</td><td>MemoryOS. Heat&gt;τ. 관리자는 뒷단</td><td>핵심 5</td></tr><tr><td>50–52</td><td>Reflexion 복습. 반성 문장</td><td>핵심 6 (눈금 생략)</td></tr><tr><td>53–55</td><td>마을 25명. memory stream. Hobbs Cafe</td><td>핵심 6</td></tr><tr><td>56</td><td>TrueSkill. 전체 막대가 가장 김</td><td>핵심 6 (눈금 생략)</td></tr><tr><td>57</td><td>패턴 4 표지</td><td>장면 소개</td></tr><tr><td>58–60</td><td>수면. 가로축은 테스트 토큰만</td><td>핵심 7 (수수께끼 숫자·곡선 생략)</td></tr><tr><td>61–62</td><td>A-Mem. 기억만 맡은 에이전트</td><td>핵심 7</td></tr><tr><td>63–64</td><td>Mem0. ADD UPDATE DELETE NOOP</td><td>핵심 7</td></tr><tr><td>65–66</td><td>네 패턴 대가 표</td><td>핵심 8</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/qh5tP6PBZ6U?t=1867" target="_blank" rel="noopener noreferrer">▶ 31:07</a> 근처. 네 패턴은 자기 분류다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=1909" target="_blank" rel="noopener noreferrer">▶ 31:49</a> Voyager는 기술을 코드로 남겨 다음에 꺼낸다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=2184" target="_blank" rel="noopener noreferrer">▶ 36:24</a> 라이브러리는 곡선을 왼쪽, 더 적은 시도로 민다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=2217" target="_blank" rel="noopener noreferrer">▶ 36:57</a> AWM은 웹처럼 더 일반적인 환경. 기억 주입은 이 논문에서 도구 호출이 아니라 시스템 프롬프트 갱신이다. 길이의 숫자는 말이다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3223" target="_blank" rel="noopener noreferrer">▶ 53:43</a> MemGPT와 MemoryOS의 더 중요한 차이는 층 개수가 아니라 누가 관리하는가.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3296" target="_blank" rel="noopener noreferrer">▶ 54:56</a> 궤적 전부보다 반성 문장이 나았다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3346" target="_blank" rel="noopener noreferrer">▶ 55:46</a> 중심 이야기는 Isabella의 밸런타인 파티. [57:23] 반성도 스트림에 들어간다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3513" target="_blank" rel="noopener noreferrer">▶ 58:33</a> 잠이라는 이름이 공정한지는 논쟁. [01:02:26] 테스트 시간에 같은 토큰을 쓰면 수면이 더 정확할 이유는 없다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3824" target="_blank" rel="noopener noreferrer">▶ 01:03:44</a> 수면 논문에 도구가 없었다고 기억하지만 확신은 낮다.</li><li><a href="https://youtu.be/qh5tP6PBZ6U?t=3983" target="_blank" rel="noopener noreferrer">▶ 01:06:23</a> Mem0 뒤에서 개체와 관계가 돈다고 말한다. 슬라이드 크레딧은 Mem0뿐이다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>스킬 라이브러리</td><td>설명 임베딩을 열쇠, 코드를 값으로 두는 절차 저장소</td></tr><tr><td>AWM</td><td>웹 궤적에서 워크플로를 유도해 시스템 프롬프트에 넣는 방법</td></tr><tr><td>스킬 파일</td><td>절차를 적어 둔 파일. 동적 환경에는 약할 수 있음</td></tr><tr><td>MemGPT</td><td>모델에게 자기 창을 관리하는 도구를 주는 계층</td></tr><tr><td>작업 컨텍스트</td><td>MemGPT에서 함수로 고치는 짧은 작업 메모. 검색 불필요</td></tr><tr><td>FIFO</td><td>먼저 들어온 메시지부터 밀어 내는 줄</td></tr><tr><td>아카이브</td><td>벡터로 찾는 장기 문서</td></tr><tr><td>리콜</td><td>문자열·날짜로 찾는 과거 메시지. 쓰기 도구는 없음</td></tr><tr><td>Heat, τ</td><td>MemoryOS가 중기를 장기로 올릴 때 보는 열과 임계. 임계 숫자는 없음</td></tr><tr><td>memory stream</td><td>지각·계획·반성이 쌓이는 Generative Agents의 로그</td></tr><tr><td>TrueSkill</td><td>시뮬레이션이 얼마나 그럴듯한지의 순위 점수. 눈금은 생략</td></tr><tr><td>수면 시간 계산</td><td>사용자가 없는 동안 미리 추론·정리. 가로축은 테스트 토큰만</td></tr><tr><td>A-Mem</td><td>기억 관리만 하는 에이전트를 따로 두는 구조</td></tr><tr><td>Mem0</td><td>ADD, UPDATE, DELETE, NOOP로 기억을 백그라운드 갱신</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> Voyager가 다이아 도구를 만든 결과로 인쇄된 것은?<br>(a) 라이브러리 없이 29±11 (3/3) (b) 라이브러리 있을 때 102 (1/3), 없으면 0/3 (c) ReAct도 102 (d) 모든 도구가 N/A</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). (a)는 라이브러리 없을 때의 철이에요. 철은 없어도 성공하고, 다이아만 도서관이 성패를 갈라요.</p></div></details>
+<p><strong>2. (객관식)</strong> AWM과 SteP의 WebArena 비교로 옳은 것은?<br>(a) 모든 사이트에서 AWM이 높다 (b) 총점 AWM 33.2, SteP 32.1. Shopping은 SteP 26.5가 AWM 24.5보다 높다 (c) GitLab에서 AWM만 31.8 (d) 총점이 같다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). GitLab은 AWM과 AutoEval이 31.8로 같아요. 총점의 우세를 모든 열의 우세로 읽지 마세요.</p></div></details>
+<p><strong>3. (객관식)</strong> MemGPT에서 검색이 필요 없는 저장소는?<br>(a) 리콜 (b) 아카이브 (c) 작업 기억 (d) FIFO 밖의 벡터</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 이미 컨텍스트 안이에요. 리콜과 아카이브는 검색하고, 리콜에는 쓰기·바꾸기 비슷한 도구가 없어요.</p></div></details>
+<p><strong>4. (객관식)</strong> DMR에서 GPT-4와 GPT-4 Turbo에 MemGPT를 더한 정확도는?<br>(a) 32.1과 35.3 (b) 92.5와 93.4 (c) 38.7과 66.9 (d) 곡선 끝의 0.12</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). (a)는 더하기 전, (c)는 GPT-3.5 행. 곡선 끝값은 근사라 보기에 없어요.</p></div></details>
+<p><strong>5. (객관식)</strong> MemoryOS가 MemGPT와 다르다고 강사가 더 중요하게 본 것은?<br>(a) 마인크래프트 환경 (b) 누가 기억을 관리하는가 (c) TrueSkill 점수 (d) 다이아 반복 횟수</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 층이 셋인 것도 차이지만, MemoryOS는 뒷단이 열을 보고 올리고 MemGPT는 모델이 아카이브 쓰기를 말해요. τ의 숫자는 외우지 마세요.</p></div></details>
+<p><strong>6. (서술)</strong> &quot;라이브러리 없이는 철 도구까지만&quot;이라는 말을, 표의 철 행과 다이아 행으로 풀어서 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>철은 라이브러리 없이도 29±11 (3/3)이라 성공이에요. 다이아만 N/A (0/3)이고, 있을 때는 102 (1/3)예요. &quot;철을 못 만들었다&quot;가 아니에요. 돌은 오히려 도서관 쪽이 11±2로 약간 더 느려요.</p></div></details>
+<p><strong>7. (서술)</strong> 수면 시간 계산 그림을 보고 &quot;같은 비용으로 더 정확하다&quot;고 쓰려는 동료에게 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>가로축은 테스트 시간 토큰만 세고 수면 토큰은 빠져 있어요. 테스트 시간에 그만큼 토큰을 쓰면 수면이 더 정확할 이론적 이유는 없다고 강사가 답해요. 의도는 더 빨리 답하는 것이고, 사용자 답 예산을 작게 고정했을 때의 같은 예산 이득은 그 전제가 있을 때만이에요. 곡선 좌표와 수수께끼의 개수는 제안서에 넣지 마세요.</p></div></details>
+<p><strong>8. (서술)</strong> Mem0의 네 행동과, Zep과의 관계를 한 문단으로 적되 같은 제품이라고 쓰지 마세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>ADD, UPDATE, DELETE, NOOP. 백그라운드가 충돌을 감지하고 기억을 고칩니다. 강사는 개체·관계가 Zep과 맞는다고 말했지만 슬라이드 크레딧은 Mem0 논문뿐이에요. 동일 제품인지는 확인되지 않았어요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li><strong>Wang et al., Voyager.</strong> <a href="https://arxiv.org/abs/2305.16291" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2305.16291</a> — 다이아 102와 철 행을 표에서 다시 보세요.</li><li><strong>Wang et al., AWM.</strong> <a href="https://arxiv.org/abs/2409.07429" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2409.07429</a> — Shopping 열이 총점과 다르다는 것을 표로 확인하세요.</li><li><strong>Packer et al., MemGPT.</strong> <a href="https://arxiv.org/abs/2310.08560" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.08560</a> — 8k 예와 DMR 인쇄값. 곡선 끝값은 논문 그림에서 따로 읽으세요. 이 노트는 생략했어요.</li><li><strong>Park et al., Generative Agents.</strong> <a href="https://arxiv.org/abs/2304.03442" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2304.03442</a> — memory stream과 Isabella. TrueSkill 눈금은 논문 표로 확인하기 전에는 외우지 마세요.</li><li>MemoryOS arXiv 2506.06326, 수면 arXiv 2504.13171, A-Mem arXiv 2502.12110, Mem0 arXiv 2504.19413, Reflexion arXiv 2303.11366.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li><strong>도서관은 다이아용으로 재라.</strong> 쉬운 절차(철)는 도서관 없이도 될 수 있어요. 파일럿에서 스킬 라이브러리의 성공 기준을 이미 되는 과제에 두면, 표의 다이아 행을 놓쳐요.</li><li><strong>총점 한 칸으로 사이트를 덮지 않기.</strong> AWM이 사람 워크플로보다 낫다는 말은 총 SR에 맞아요. Shopping 슬라이드를 고객 장표에서 빼지 마세요.</li><li><strong>관리자를 설계 칸에 적기.</strong> MemGPT처럼 모델이 쓸지, MemoryOS처럼 뒷단이 열을 볼지. 층 개수만 비교하면 강사가 더 중요하다고 한 차이를 놓쳐요.</li><li><strong>반성은 로그의 맨 위.</strong> 궤적 원문만 다음 세션에 붙이지 말고, 왜 실패했는지를 짧은 문장으로 남기세요. 그 문장도 스트림에 들어가야 다음에 검색돼요.</li><li><strong>수면은 속도의 설계.</strong> 같은 테스트 예산에서 정확도가 오른다는 문장을 제안서에 쓰지 마세요. 미리 풀어 응답을 짧게 하려는 의도이고, 비용은 가로축 밖에 있어요.</li><li><strong>Mem0를 Zep이라고 부르지 않기.</strong> 갱신 네 가지는 Mem0 슬라이드의 문장이에요. 그래프 제품과의 동일시는 확인 전이에요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z21은 기억을 재는 법과 열린 문제예요. 현실적이고, 길고, 어렵고, 검증되는 평가. 옳은 기억을 가져와도 답을 못 하는 표, 그리고 그룹 여행 성공률이 표 전체에서 영인 벤치마크가 나와요. 월요일 예고는 다중 에이전트, Z22예요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z20"><span class="box" aria-hidden="true"></span><span><b>Z20 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z19-four-memory-types" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z19</span><span class="nv-t">기억 네 칸: 작업·일화·의미·절차</span></a><a href="/t/cs329z/z21-memory-eval-open-problems" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z21</span><span class="nv-t">기억을 재는 법과 열린 문제</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L07</span> Agent Memory</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z19-four-memory-types" target="_top"><span class="mono">Z19</span><span class="tt">기억 네 칸: 작업·일화·의미·절차</span><span class="done-mark" data-done-mark="Z19" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z20-four-memory-patterns" target="_top"><span class="mono">Z20</span><span class="tt">기억을 짓는 네 가지 패턴 (스킬 라이브러리·MemGPT·반성·유지)</span><span class="done-mark" data-done-mark="Z20" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z21-memory-eval-open-problems" target="_top"><span class="mono">Z21</span><span class="tt">기억을 재는 법과 열린 문제</span><span class="done-mark" data-done-mark="Z21" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture07.pdf</a> — 29–66</li><li>강의 영상: <a href="https://youtu.be/qh5tP6PBZ6U" target="_blank" rel="noopener noreferrer">https://youtu.be/qh5tP6PBZ6U</a> (31:07–약 1:07:05)</li><li>논문: Voyager 2305.16291, AWM 2409.07429, MemGPT 2310.08560, MemoryOS 2506.06326, Reflexion 2303.11366, Generative Agents 2304.03442, sleep-time 2504.13171, A-Mem 2502.12110, Mem0 2504.19413</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 네 패턴은 강사 분류예요. Voyager 곡선 좌표, Reflexion 곡선 눈금, TrueSkill 눈금, MemGPT 곡선 끝값, AIME 좌표, 수면 수수께끼의 개수, Chad 색 목록의 글자 대조, AWM·스킬 UI·A-Mem 방법 그림의 픽셀은 적지 않았거나 확인 전이에요. Cao et al. 2026의 논문 번호는 슬라이드에 없어요. AWM의 &quot;도구가 아니다&quot;는 학생 질문에 대한 답이에요. Mem0와 Zep의 동일 제품 여부는 확인 전이에요. 수면 논문의 도구 유무는 강사가 확신이 낮다고 했어요. τ의 숫자는 인쇄돼 있지 않아요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

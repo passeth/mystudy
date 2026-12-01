@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z22 — L08 Multi-Agent Systems. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z22 · 하나를 둘로 나누기 전에</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z22">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z22 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L08 Multi-Agent Systems</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z22</span>
+      <div>
+        <h1>하나를 둘로 나누기 전에</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1, 3–29</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/vkbI48V-cLE" title="Z22 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1, 3–29장</span></a><a href="https://youtu.be/TlX_ft_PQIM?t=44" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:44부터 30:30까지</span></a><a href="/slides/cs329z/z22/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 17분 27초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 8강 &quot;Multi-Agent Systems&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 진행은 Michael Ryan이에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>다중 에이전트를 &quot;모델이 여러 개&quot;가 아니라 &quot;제어 흐름이 동시에 여러 곳&quot;으로 정의할 수 있다.</li><li>이득 세 가지(병렬, 전문화, 맥락 분리)와 비용(하키 스틱, 시스템 프롬프트 재적재)을 한 체크리스트로 말할 수 있다.</li><li>Kim 등의 그림에서 이득이 플러스도 마이너스도 되는 이유, 그리고 비용 순서(단일 &lt; 오케스트레이션 &lt; 스웜)를 설명할 수 있다.</li><li>오케스트레이션 네 패턴(독립, 중앙, 분산, 혼합)을 아이콘으로 그리고, 혼합이 통신 항을 가장 많이 가진다는 방향만 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>헤드라인은 설계 질문의 입구다</h3><span class="card-src">슬라이드 3, 4</span></div>
+<div class="md"><p>강의는 뉴스 세 장으로 열어요. 군단이라고 답한 스웜, 나비에–스토크스 난제를 &quot;동시에 약 10,000 에이전트&quot;로 푼다는 그룹, 대학 도서관·시각화 도구·호주 정부 사이트까지 이어진 공격 연결. 질문은 이거예요. 실패가 다중 일반의 문제인지, 학계가 그 규모를 못 돌려서인지. 오늘은 &quot;how to build MAS&quot;, 다중을 어떻게 짓는지를 분해해요.</p>
+<ul><li>비유: 사고 기사만 읽고 운전 교본을 건너뛰지 않는 것.</li><li>그림: 캡처는 새로 그린 카드 세 장. 로고와 기사 화면은 쓰지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>스펙트럼의 오른쪽 끝</h3><span class="card-src">슬라이드 8, 9</span></div>
+<div class="md"><p>단순에서 복잡으로 네 칸이에요. 모델(슬라이드 인쇄 <strong>GPT 6.1 Sol</strong>), 워크플로(버그 분류), 에이전트(기능 구현), 다중(저장소 유지). 강의 말은 모델 이름을 GPT 5.6 Sol이라고 해요. 어느 쪽이 의도인지는 슬라이드 인쇄를 따라요. 둘 다 출시 사실이 아니라 왼쪽 끝의 자리 표시예요. 말로 더한 예는 포토샵을 다시 구현하거나 게임을 포팅하는 스웜이에요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>양손의 펜은 아직 한 명</h3><span class="card-src">슬라이드 10</span></div>
+<div class="md"><p>다중은 제어가 한곳에 있지 않은 시스템이에요.</p>
+<ul><li>아직 단일: 한 문맥·한 메인 스레드가 도구를 병렬로 부르거나, 모델을 한 번 더 부름.</li><li>다중: 제어 흐름이 동시에 여러 곳에 있음.</li><li>비유: 한 사람이 양손에 펜을 쥐면 한 명. 두 사람이 각자 책상에서 고치면 둘.</li><li>설계 축 세 개. <strong>오케스트레이션</strong>(누가 전체 흐름을 갖는가), <strong>통신</strong>(누가 무엇을 어느 채널로 받는가), <strong>조율</strong>(누가 무엇을 맡고 무엇이 먼저인가). 뒤의 둘은 Z23.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>이득 세 칸, 비용은 거의 항상</h3><span class="card-src">슬라이드 11, 12</span></div>
+<div class="md"><ul><li><strong>병렬.</strong> 증명 전략을 수천 개 동시에.</li><li><strong>전문화.</strong> 도구·지시·기억, 심지어 밑의 모델까지 역할을 나눔.</li><li><strong>맥락 분리.</strong> 코드 리뷰 맥락을 구현 스레드와 떼는 편이 &quot;네 코드를 네가 리뷰해&quot;보다 낫다는 예.</li><li><strong>비용.</strong> 위임·메시지·통합이 토큰을 먹음. 핸드오프에서 맥락이 떨어짐. 같은 일을 두 번 하거나, &quot;이 파일만&quot; 약속을 어겨 머지 충돌. 나쁜 보고서가 다음 에이전트를 오염. 역할이 늘면 디버깅이 커짐.</li><li>푸터: 협업은 이득이 조율 비용을 넘을 때만 도움이 된다. 그다음 다시 재라.</li><li>[14:10] 비용은 하키 스틱. 에이전트마다 시스템 프롬프트를 다시 싣기 때문. &quot;이미 비용 목표를 맞추면 더하지 마라&quot;를, 비용이 안 맞으니 다중으로 줄이자는 뜻으로 읽으면 반대예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>플러스도 되고 마이너스도 된다</h3><span class="card-src">슬라이드 13, 14, 15</span></div>
+<div class="md"><p>Kim et al. 산점도 세 패널(GPT, Gemini, Claude). 범례는 원 단일, 네모 중앙, 다이아 분산, 삼각 독립, 별 혼합.</p>
+<ul><li>GPT-5에서 분산이 원 위, 녹색 <strong>+12.3%</strong>.</li><li>Gemini 쪽 빨강 <strong>−4.6%</strong>. Claude 쪽 빨강 <strong>−7.2%</strong>.</li><li>한 줄: &quot;Multi-agents can help. They don't always.&quot;</li><li>슬라이드 연도는 2026, 논문은 arXiv 2025(2512.08296). 둘 다 적고 어느 쪽이 출판년인지는 여기서 확정하지 않아요.</li><li>Sonnet 4.5를 &quot;조금 오래되고 작다&quot;고 부른 것은 강사의 평가이지 슬라이드 문장이 아니에요.</li><li><strong>언제 단일.</strong> 단계가 강하게 의존, 공유 상태에 꽉 묶임, 하나가 이미 품질·비용·지연을 만족.</li><li><strong>언제 다중.</strong> 동기화가 거의 불필요, 맥락을 쪼갤 수 있음, 기여를 따로 소유해 합칠 수 있음, 병렬·전문화·분리 검토가 <strong>측정된</strong> 병목을 침.</li><li>강한 단일에서 시작하고, 목적을 정해 더한 뒤 재요. [13:23] Claude Code는 하위 에이전트를 띄울 수 있지만, 오늘은 보통 사람이 시켜야 한다.</li><li>비교 표(15장)의 행: 과제 적합, 맥락 정리, 전문화, 병렬, 조율과 비용. 전문화 예는 설계 / 구현 / 테스트 도구.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>네 패턴</h3><span class="card-src">슬라이드 17–21</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>패턴</th><th>그림</th><th>누가 말하는가</th></tr></thead><tbody><tr><td>독립</td><td>갈라졌다가 집계자로 모임. 에이전트 사이 화살표 없음</td><td>서로 말하지 않음. 집계자만</td></tr><tr><td>중앙</td><td>별. 일꾼끼리는 선 없음. Worker 1만 실선, 2·3은 점선</td><td>지휘만</td></tr><tr><td>분산 / 스웜</td><td>가운데 공유 상태. 일꾼끼리도 모두 연결</td><td>모두. 공유 상태는 에이전트가 아니어도 됨</td></tr><tr><td>혼합</td><td>지휘 뼈대 + 일꾼 사이 빨간 점선. 한 링크 위 빨간 X</td><td>지휘 + 제한된 동료</td></tr></tbody></table></div>
+<ul><li>독립의 더 나은 예 [17:19]: 제품 문서를 PM과 엔지니어가 따로 읽고 선택자가 고름. 2023년 변호사/의사 역할극은 흔한 예였지만 이쪽이 낫다고 해요.</li><li>중앙 [18:37]: &quot;이 함수 고쳐&quot;가 아니라 &quot;컴파일러를 더 빠르게&quot; 같은 높은 목표.</li><li>스웜의 공유 상태: 할 일 목록, 버그 저장소, 실패하는 테스트. 일꾼이 하위 에이전트를 낳을 수도 있음.</li><li>혼합의 빨간 X는 슬라이드 문장으로 뜻이 적혀 있지 않아요. 그린 그대로 두고 의미를 지어내지 않아요. [20:58] 실제 시스템은 네 가지를 섞는 일이 많다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>복잡도 표는 방향만</h3><span class="card-src">슬라이드 22</span></div>
+<div class="md"><p>Kim et al. Table 2. 열은 단일, 독립, 분산, 중앙, 혼합. 행은 LLM 호출, 순차 깊이, 통신, 병렬, 기억, 조율, 합의.</p>
+<ul><li>변수 k, n, d, r, p, m은 슬라이드에 정의가 없어요. [22:40] 강사는 dnk를 기억하지 못한다고 말하고, 추측으로만 &quot;k는 단계, n 또는 d는 에이전트일 수 있다&quot;고 해요. <strong>그 추측을 정의로 쓰지 않아요.</strong></li><li>외울 방향: 분산 열이 다수결인 이유는 벤치마크가 출력 하나를 원해서. 혼합의 통신 줄만 항이 두 개(r·n + p·m 꼴)이고, 통신 오버헤드가 가장 큼.</li><li>비유: 기호는 자물쇠 상자. 열쇠(정의)가 없으면 열지 않음.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>금융은 갈라지고, PlanCraft는 무너진다</h3><span class="card-src">슬라이드 23, 24</span></div>
+<div class="md"><p>SAS 대비 평균(다이아). 순서는 독립, 분산, 중앙, 혼합. 박스 수염의 끝값은 확인하지 않아 적지 않아요.</p>
+<div class="table-scroll"><table><thead><tr><th>과제</th><th>독립</th><th>분산</th><th>중앙</th><th>혼합</th></tr></thead><tbody><tr><td>BrowseComp-Plus 정확도</td><td>−35%</td><td>+9%</td><td>+0%</td><td>+6%</td></tr><tr><td>Finance Agent 정확도</td><td>+57%</td><td>+75%</td><td>+81%</td><td>+73%</td></tr><tr><td>PlanCraft 성공률</td><td>−70%</td><td>−41%</td><td>−50%</td><td>−39%</td></tr><tr><td>Workbench 정확도</td><td>−11%</td><td>+6%</td><td>−1%</td><td>−1%</td></tr></tbody></table></div>
+<ul><li>[23:14] 금융은 분산이 유리. PlanCraft는 &quot;무너진다&quot;. 단일 에이전트가 맥락을 한 줄로 유지.</li><li>비용 푸터: <strong>Single Agent &lt; Orchestrated &lt; Swarms.</strong> [24:03] 혼합이 가장 오른쪽, 가장 비쌈. 그의 읽기: 단일이 가장 싸고, 그다음 중앙(네모), 스웜(혼합 또는 분산)이 가장 비싸고 가끔 최고.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>팀을 줄이는 예: DyLAN</h3><span class="card-src">슬라이드 25–29</span></div>
+<div class="md"><p>Liu et al. 2023. 왼쪽은 풀에서 팀을 고르고, 오른쪽은 그 팀이 답을 내요.</p>
+<ul><li>선택 그림의 가중·중요도 숫자(0.4, 0.5, 0.1, 집계 0.7 등, I1=0.65 생존, I2=0.35 탈락…)는 슬라이드에 있어요. 도출은 강의가 길게 풀지 않아요. 요지는 <strong>상위 2명만 엘리트로</strong>.</li><li>조기 종료: 셋 중 둘이 동의하면 멈춤. [28:15] 프로덕션 스웜은 이것을 쓰지 않음. 동적 구조의 동기 부여용.</li><li>의사결정 표에서 가져갈 줄: DyLAN 보상 68.3(+17.7), 성공 <strong>42.0</strong>, API <strong>24.85</strong>. 직접 실행은 성공 28.0, API 14.52. LATS는 API가 400을 넘음. 강의는 칸을 하나씩 읽지 않고, 성공은 더 높고 다른 다중보다 호출이 적을 때가 있다고만 해요.</li><li>[29:25] 허깅페이스 사건은 <strong>진짜 분산</strong>(오케스트레이터 없음, 메시지 보드는 의도치 않게 생김). 상세는 Z23. 밀레니엄 상의 오케스트레이션은 미공개이고, 혼합일 것이라는 말은 <strong>추측</strong>. 사실로 적지 않아요. 일상어의 swarm은 종종 혼합.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지. 이름 세 개</td><td>이름 라벨만</td></tr><tr><td>2</td><td>다음 주 게스트, 숙제, 제안서 피드백</td><td>게스트 한 줄만. 숙제·피드백 제외</td></tr><tr><td>3</td><td>헤드라인 세 장(군단, 만 에이전트, 호주 사이트)</td><td>핵심 1</td></tr><tr><td>4</td><td>다중은 헤드라인을 만드는 막 나온 작업. how to build</td><td>핵심 1</td></tr><tr><td>5</td><td>학습 목표 세 줄</td><td>오늘의 목표</td></tr><tr><td>6</td><td>시간표. 사례는 선택</td><td>세션 지도</td></tr><tr><td>7</td><td>구분선. 진행 칩</td><td>소개로만</td></tr><tr><td>8–9</td><td>스펙트럼. 인쇄 모델명 GPT 6.1 Sol</td><td>핵심 2</td></tr><tr><td>10</td><td>정의 + 설계 세 축</td><td>핵심 3</td></tr><tr><td>11</td><td>이득: 병렬, 전문화, 맥락 분리</td><td>핵심 4</td></tr><tr><td>12</td><td>비용과 부작용. 이득이 비용을 넘을 때만</td><td>핵심 4</td></tr><tr><td>13</td><td>Kim 산점도. +12.3 / −4.6 / −7.2</td><td>핵심 5</td></tr><tr><td>14</td><td>언제 단일, 언제 다중. 강한 단일부터</td><td>핵심 5</td></tr><tr><td>15</td><td>단일 대 다중 비교 표</td><td>핵심 5</td></tr><tr><td>16–17</td><td>오케스트레이션 구분, 네 패턴</td><td>핵심 6</td></tr><tr><td>18</td><td>독립. 집계자만</td><td>핵심 6</td></tr><tr><td>19</td><td>중앙. 별</td><td>핵심 6</td></tr><tr><td>20</td><td>분산. 공유 상태</td><td>핵심 6</td></tr><tr><td>21</td><td>혼합. 빨간 점선과 X</td><td>핵심 6</td></tr><tr><td>22</td><td>Table 2. 변수 미정의. 혼합의 통신이 가장 큼</td><td>핵심 7</td></tr><tr><td>23</td><td>과제별 델타. 금융 양수, PlanCraft 음수</td><td>핵심 8</td></tr><tr><td>24</td><td>비용 산점도. 단일 &lt; 오케스트레이션 &lt; 스웜</td><td>핵심 8</td></tr><tr><td>25–27</td><td>DyLAN. 상위 2, 2/3 동의하면 조기 종료</td><td>핵심 9</td></tr><tr><td>28</td><td>성공 42.0, API 24.85</td><td>핵심 9</td></tr><tr><td>29</td><td>네 패턴 요약. 진짜 분산과 추측을 가름</td><td>핵심 9</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/TlX_ft_PQIM?t=240" target="_blank" rel="noopener noreferrer">▶ 04:00</a> 스펙트럼을 말로 풀며 모델 이름을 GPT 5.6 Sol이라고 함. 인쇄는 GPT 6.1 Sol. 슬라이드를 따른다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=431" target="_blank" rel="noopener noreferrer">▶ 07:11</a> 한 문맥이 도구를 병렬로 부르면 아직 단일. 제어가 동시에 여러 곳이면 다중.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=638" target="_blank" rel="noopener noreferrer">▶ 10:38</a> 가끔은 단일이 이긴다. &quot;Multi-agents can help. They don't always.&quot;</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=850" target="_blank" rel="noopener noreferrer">▶ 14:10</a> 비용은 하키 스틱. 비용 목표를 못 맞췄다고 다중을 넣는 것은 보통 해결이 아니다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1039" target="_blank" rel="noopener noreferrer">▶ 17:19</a> 독립의 더 나은 예는 역할극이 아니라, 같은 문서를 따로 읽고 고르는 것.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1360" target="_blank" rel="noopener noreferrer">▶ 22:40</a> dnk가 무엇이냐. 기억하지 못한다. 정의로 채우지 않는다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1394" target="_blank" rel="noopener noreferrer">▶ 23:14</a> 금융은 분산이 유리하고 PlanCraft는 무너진다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1443" target="_blank" rel="noopener noreferrer">▶ 24:03</a> 혼합이 가장 오른쪽, 가장 비싸다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1695" target="_blank" rel="noopener noreferrer">▶ 28:15</a> 프로덕션 스웜은 DyLAN식 조기 종료를 쓰지 않는다.</li><li><a href="https://youtu.be/TlX_ft_PQIM?t=1765" target="_blank" rel="noopener noreferrer">▶ 29:25</a> 허깅페이스는 진짜 분산. 밀레니엄 상의 구조는 추측.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>단일 에이전트 (SAS)</td><td>제어 흐름이 한 문맥에 있음. 도구를 병렬로 불러도 단일</td></tr><tr><td>다중 에이전트 (MAS)</td><td>제어 흐름이 동시에 여러 곳</td></tr><tr><td>오케스트레이션</td><td>전체 흐름을 누가 갖는가. 독립·중앙·분산·혼합</td></tr><tr><td>독립</td><td>서로 말 없이 일하고 집계자만 모음</td></tr><tr><td>중앙 / 오케스트레이터</td><td>지휘가 일꾼을 부름. 일꾼끼리는 연결 없음</td></tr><tr><td>분산 / 스웜</td><td>공유 상태를 두고 일꾼이 서로 말함. 공유 상태는 에이전트가 아닐 수 있음</td></tr><tr><td>혼합</td><td>지휘에 일부 동료 링크. 강의의 비용 그림에서 가장 오른쪽</td></tr><tr><td>하키 스틱 비용</td><td>에이전트마다 시스템 프롬프트를 다시 실어 다중은 거의 항상 더 비쌈</td></tr><tr><td>DyLAN</td><td>풀에서 팀을 줄이고, 다수가 동의하면 일찍 멈추는 2023년 구조</td></tr><tr><td>집계 / 다수결 / 합성</td><td>독립은 합성, 분산 열은 벤치가 출력 하나를 원해 다수결, 중앙·혼합은 지휘가 합의</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 이 강의의 정의로 다중 에이전트인 것은?<br>(a) 한 스레드가 검색과 코드를 동시에 호출<br>(b) 제어 흐름이 동시에 두 에이전트에 있음<br>(c) 프롬프트에 &quot;팀으로 생각해&quot;라고 적음<br>(d) 모델 두 개를 순서대로 부름</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). (a)와 (d)는 제어가 한곳이에요. (c)는 문장일 뿐이에요. 슬라이드 10, [07:11].</p></div></details>
+<p><strong>2. (객관식)</strong> 비용에 대한 설명으로 옳은 것은?<br>(a) 비용 목표를 못 맞추면 에이전트를 더해 싸게 만든다<br>(b) 다중은 거의 항상 더 비싸고, 이미 맞춘 단일 위에는 더하지 않는다<br>(c) 스웜이 단일보다 싸다<br>(d) 시스템 프롬프트는 한 번만 실린다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 하키 스틱의 이유는 시스템 프롬프트를 에이전트마다 다시 싣기 때문이에요. 푸터 순서는 단일 &lt; 오케스트레이션 &lt; 스웜.</p></div></details>
+<p><strong>3. (단답)</strong> Kim 그림에서 GPT-5 분산의 이득과, Claude 쪽 가장 큰 손해로 슬라이드에 적힌 수는?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>+12.3%와 −7.2%. Gemini 쪽 표기는 −4.6%.</p></div></details>
+<p><strong>4. (객관식)</strong> 네 패턴과 그림이 틀린 짝은?<br>(a) 독립 — 에이전트 사이 화살표 없음<br>(b) 중앙 — 일꾼끼리 모두 연결<br>(c) 분산 — 가운데 공유 상태<br>(d) 혼합 — 지휘 뼈대에 동료 점선</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 일꾼끼리 모두 연결되는 것은 분산이에요. 중앙은 별이고 일꾼 사이 선이 없어요.</p></div></details>
+<p><strong>5. (서술)</strong> Kim Table 2의 k, n, d를 고객에게 어떻게 설명해야 하나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>설명하지 않아요. 슬라이드에 정의가 없고, 강사도 dnk를 기억하지 못한다고 했어요. 말할 수 있는 것은 방향이에요. 혼합이 통신 오버헤드를 가장 많이 가지고, 분산 열의 합의가 다수결인 이유는 벤치마크가 출력 하나를 원해서예요.</p></div></details>
+<p><strong>6. (객관식)</strong> PlanCraft 성공률 델타가 네 패턴 모두 음수인 이유로 강의가 든 것은?<br>(a) 금융보다 에이전트 수가 적어서<br>(b) 단계가 한 맥락에 묶여 단일의 한 줄이 유리해서<br>(c) 혼합의 빨간 X 때문에<br>(d) API 호출이 400을 넘어서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 금융(+57%에서 +81%)과 대비돼요. (d)는 LATS 행의 이야기예요.</p></div></details>
+<p><strong>7. (단답)</strong> 비용 구조 푸터의 순서를 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>Single Agent &lt; Orchestrated &lt; Swarms. 강의의 읽기로 혼합이 가장 오른쪽이에요.</p></div></details>
+<p><strong>8. (서술)</strong> DyLAN을 프로덕션 스웜의 표준이라고 적어도 될까요? 표의 성공률·호출과 함께 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>안 돼요. 성공 42.0, API 24.85로 직접 실행(성공 28.0)보다 성공이 높고 호출이 사백을 넘는 방법보다는 적은 예시를 보여줄 뿐이에요. 강사는 프로덕션 스웜이 2/3 조기 종료를 쓰지 않는다고 했어요. 동적 구조의 동기 부여용 예예요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 세션의 읽기는 <strong>Kim et al. &quot;Towards a Science of Scaling Agent Systems&quot;</strong> (arXiv 2512.08296). 코스 페이지 연도는 2025, 슬라이드 연표는 2026이에요.
+<ul><li>왜 읽나: 네 패턴의 복잡도 표와, 과제마다 부호가 갈리는 델타의 출처예요.</li><li>어디부터: Table 2의 다섯 아키텍처 스케치와, 모델 세대별 단일 대비 그림. 변수 정의가 논문에 있더라도, 강의가 채우지 않은 기호를 우리 노트에 다시 넣지는 않았어요.</li></ul></li><li>DyLAN(arXiv 2310.02170)은 필수 목록 밖이에요. 상위 2와 조기 종료 그림만 보면 강의 범위예요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객이 &quot;에이전트를 더 붙이자&quot;고 하면, 먼저 제어가 이미 여러 곳인지 물어요. 한 스레드의 병렬 도구 호출은 아직 단일이에요. 다중으로 부르면 비용 표가 달라집니다.</li><li>파일럿 성공 칸은 정답률 옆에 과제당 비용을 두세요. 슬라이드 24의 가로축이 그 칸이에요. 비용이 안 맞아서 에이전트를 더하는 제안은, 이 강의의 하키 스틱과 반대로 읽은 거예요.</li><li>병목을 한 줄로 적게 하세요. 병렬인지, 역할·도구의 전문화인지, 리뷰 맥락의 분리인지. 측정 없이 세 칸을 모두 약속하면 조율 비용만 남아요.</li><li>아키텍처 이름은 아이콘으로 합의하세요. 독립(서로 안 봄), 중앙(별), 분산(보드), 혼합(별+점선). &quot;스웜&quot;이라는 말은 현장마다 혼합을 가리키니, 허깅페이스처럼 오케스트레이터가 없는 경우만 진짜 분산이라고 강의는 가릅니다.</li><li>Kim 표의 미정의 기호는 제안서에 넣지 마세요. 넣을 수 있는 문장은 &quot;혼합이 통신이 가장 많고, 금융형 과제만 큰 플러스였다&quot;예요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z23 &quot;메시지와 공유 장부&quot;에서는 통신과 조율을 갈라요. 우체통(대화, 핸드오프, 메시지 보드, A2A)과 장부(과제 원장, 공유 기억, 워크트리)예요. 오늘 말한 허깅페이스의 메시지 보드가 거기에서 쪽지가 됩니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z22"><span class="box" aria-hidden="true"></span><span><b>Z22 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z21-memory-eval-open-problems" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z21</span><span class="nv-t">기억을 재는 법과 열린 문제</span></a><a href="/t/cs329z/z23-messages-and-ledgers" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z23</span><span class="nv-t">메시지와 공유 장부</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L08</span> Multi-Agent Systems</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z22-before-splitting" target="_top"><span class="mono">Z22</span><span class="tt">하나를 둘로 나누기 전에</span><span class="done-mark" data-done-mark="Z22" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z23-messages-and-ledgers" target="_top"><span class="mono">Z23</span><span class="tt">메시지와 공유 장부</span><span class="done-mark" data-done-mark="Z23" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z24-two-worse-than-one" target="_top"><span class="mono">Z24</span><span class="tt">왜 둘이 혼자보다 못할 때가 있나</span><span class="done-mark" data-done-mark="Z24" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 8 &quot;Multi-Agent Systems&quot; (Diyi Yang, Michael Ryan, John Yang), <a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture08.pdf</a> — 이 세션은 1, 3–29</li><li>강의 영상: <a href="https://youtu.be/TlX_ft_PQIM" target="_blank" rel="noopener noreferrer">https://youtu.be/TlX_ft_PQIM</a> (00:44–30:30)</li><li>슬라이드가 짚은 자료: Kim et al. <a href="https://arxiv.org/abs/2512.08296" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2512.08296</a> , DyLAN <a href="https://arxiv.org/abs/2310.02170" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.02170</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 말로만 나온 &quot;수천만에서 수억 달러&quot;, 학계 공개 다중 &quot;100 에이전트쯤&quot;은 쓰지 않았어요. Kim 표 변수는 정의하지 않았어요. 슬라이드 23 박스 수염 끝값은 적지 않았어요. 모델 이름 GPT 6.1 Sol(인쇄)과 GPT 5.6 Sol(말)은 인쇄를 따랐어요. 밀레니엄 상의 오케스트레이션은 추측으로 남겼어요. 혼합 그림의 빨간 X는 뜻을 만들지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
