@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z13 — L05 Frameworks &amp; Orchestration. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z13 · 데이터·시스템·평가, 세 기둥이 모일 때</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z13">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z13 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>3주차</span><span>L05 Frameworks &amp; Orchestration</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z13</span>
+      <div>
+        <h1>데이터·시스템·평가, 세 기둥이 모일 때</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1–23, 25–28</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/hCsJ_eQzpLc" title="Z13 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1–23, 25–28장</span></a><a href="https://youtu.be/q0Q-Hy8TTps?t=5" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:05부터 약 20:15까지, 시그니처 클래스 직전까지의 질문 포함</span></a><a href="/slides/cs329z/z13/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 17분 36초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 5강 &quot;Frameworks &amp; Orchestration&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 말하는 사람은 Michael Ryan이에요. Z12가 도구 설명을 표준으로 바꿨다면, 이 세션은 그 시스템을 프레임워크로 가리고, 공학이 되려면 뭐가 더 있어야 하는지를 봐요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>프레임워크가 가리는 것과, 이 수업의 나머지가 그 밑을 보려는 이유를 PyTorch 한 줄로 말할 수 있다.</li><li>시스템만 있으면 에이전트는 만들 수 있지만, 공학은 데이터·시스템·평가가 모일 때라는 말을 구분할 수 있다.</li><li>제어가 프로그램에 있으면 워크플로, 모델에 있으면 에이전트라는 스펙트럼을 그릴 수 있다.</li><li>DSPy 시그니처가 입출력을 잠그면 형식이 모이고, 그 잠금이 결정적이라는 것을 예로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>오늘은 손으로 미분하지 않는다</h3><span class="card-src">슬라이드 1, 3, 4, 5</span></div>
+<div class="md"><p>5강은 Frameworks and Orchestration. 표지 이름은 Diyi Yang, Michael Ryan, John Yang. 강의는 실습이고 프로그래밍을 한다고 해요. 공지(제안서 마감, 크레딧, 과제)는 한 줄로만 두고 넘어가요. 과제 1이 하네스라는 말은 이 세션이 아니라 강의 후반이에요.<br>투표 [00:17]: PyTorch를 써 본 사람. 거의 전원. 오늘은 PyTorch를 쓰지 않아요. 프레임워크가 무엇을 가리는지 보여 주려고 빌려요.<br>같은 경사예요.</p>
+<ul><li>왼쪽 NumPy. 예측, 제곱 손실, 예측에 대한 기울기, 가중치와 편향의 기울기를 모아 학습률만큼 빼요. 손으로 편미분하는 구조예요. 코드의 글자 일부는 OCR이 흐려요. 뜻만 가져가요.</li><li>오른쪽 PyTorch. forward를 쓰고 <code>loss.backward()</code>를 부르면 돼요. <code>optimizer.step()</code>.<br>강의 [00:53]: 밑의 수학은 그대로 돌아가요. 이해하는 편이 좋지만 매번 손으로 하고 싶지는 않아요.<br>세 문장 [01:10]. 프레임워크는 시스템 세부를 가려요. 이 수업의 다른 강의는 그 세부를 구현하고 이해해야 해요. 오늘의 목표는 추상화의 이름을 배우는 거예요.</li><li>비유: 자동차의 후드를 닫고 운전하는 시간이에요. 다만 이 수업은 나중에 후드를 열라고 해요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>다섯 칸과 저장소</h3><span class="card-src">슬라이드 6–8</span></div>
+<div class="md"><p>학습 목표는 프레임워크를 식별하고, 추상화를 시스템 설계로 되돌리고, 오케스트레이션·신뢰성 도구가 쓸모 있는지를 가늠하는 거예요. 오늘 코드는 맛을 보는 자리예요.<br>시간 막대 다섯 칸. 공학이란 무엇인가 10분, 워크플로와 프로그램 25분, 오픈소스 하네스 15분, 오케스트레이션과 텔레메트리 15분, 모범 사례와 난제 15분. 이 세션은 첫 칸과, 둘째 칸의 DSPy 시그니처까지예요.<br>따라 하고 싶으면 저장소 <code>github.com/cs329z/lecture5-frameworks</code>. <code>./setup.sh</code>. 노트북은 OpenRouter 크레딧 약 1달러 이하. 안 따라 해도 돼요. 슬라이드는 웹사이트에 있다고 해요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>기둥이 셋 모일 때 공학</h3><span class="card-src">슬라이드 9–12</span></div>
+<div class="md"><p>1강에서 말한 세 기둥이에요. 10장에서 12장으로 라벨만 쌓여요.</p>
+<ul><li>시스템 또는 모델. 언어 모델, compound AI, 워크플로, 에이전트.</li><li>데이터. 학습 데이터, 롤아웃, 시연, 사람 피드백. 시스템에 넣어 좋게 만들거나, 롤아웃처럼 시스템이 만들기도 해요.</li><li>평가와 지표. pass rate, 정보 추출이면 exact match, LLM judge, 비용과 지연.<br>11장은 아래에 &quot;AI System&quot;. 12장은 &quot;AI System Engineering&quot;. 시스템만 모아도 에이전트는 만들 수 있어요. 오늘은 데이터도 평가도 없이 만드는 법도 보여 줘요. 공학으로 다루려면 셋이 다 필요해요 [03:44].</li><li>비유: 엔진만 있으면 차는 굴러요. 계기판과 정비 기록이 있어야 공학이라고 불러요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>오늘 칸만 초록</h3><span class="card-src">슬라이드 13</span></div>
+<div class="md"><p>코스 지도의 색. 초록은 System or Model, 파랑은 Data, 산호는 Evaluation, 분홍은 Emerging Topics. 오늘 강의는 초록 칸, Frameworks &amp; Orchestration이에요. Frontiers 오른쪽 칸은 비어 있어요.<br>강의 [04:08]: 지금은 시스템을 만드는 이야기만 하지만, 데이터와 평가를 같이 생각해야 해요. 수업 시간·장소·조교는 이 슬라이드와 자막에 없어요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>제어가 어디에 있나</h3><span class="card-src">슬라이드 14–16</span></div>
+<div class="md"><p>agency의 스펙트럼. 왼쪽에서 오른쪽으로 제어가 모델 쪽으로 이동해요. 14–16은 같은 풍경이 요소만 쌓이므로 한 번만 봐요.</p>
+<ul><li>모델. 더 큰 시스템의 작은 부품. 예: OpenAI API, Anthropic API, LiteLLM.</li><li>워크플로 또는 compound. 오케스트레이션이 프로그램에 있음. 예: DSPy, LangGraph. 모델을 세 번 부르고, 이 경우엔 이 모델로 보낸다고 코드에 써요. 모델은 그 안의 조각이에요.</li><li>에이전트. 논리와 제어가 모델의 역할. 예: SWE-agent, OpenHands. 과제는 사람이 주지만, 어떤 도구를 쓸지, 어떤 함수를 부를지는 모델이 정해요.<br>위 띠는 15장에서 붙어요. 신뢰성은 Temporal, 관측은 Langfuse와 MLflow. 로고 글자는 새로 그려요.<br>Part 1이 워크플로, Part 2가 하네스, Part 3이 위 띠예요. 오늘은 Part 1의 DSPy부터.</li><li>비유: 요리 순서를 레시피에 적으면 워크플로, 셰프가 그때그때 도구를 고르면 에이전트예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>스타 수는 그 화면의 글자</h3><span class="card-src">슬라이드 17</span></div>
+<div class="md"><p>&quot;그냥 깃허브 프로젝트를 모아 보여주는 것 아니냐&quot;는 예전의 질문에, 아니라고 해요. 숫자는 스크린샷의 글자이지 오늘의 실시간 스타가 아니에요. 검색 건수를 채용 인원으로 읽지 않아요.</p>
+<ul><li>dspy 38.5k. 카드 문구 &quot;across 1,135 listings&quot;, &quot;(1136 active listings)&quot;. Turing $260K–$320K는 그 카드의 글자.</li><li>langgraph 42.8k. Indeed 카드 &quot;Now Hiring: 2000&quot;, &quot;Browse 2610&quot;. 본문에 LangGraph, AutoGen, CrewAI, ADK.</li><li>temporal 23.5k. 이 줄에는 채용 카드가 없어요.<br>강의 [07:26]: 업계에서 요구 또는 권장 기술로 나온다는 뜻으로 보여 줘요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>관측은 계기판, 신뢰성은 다시 일으키기</h3><span class="card-src">슬라이드 18</span></div>
+<div class="md"><p>정리. 공학에는 데이터, 시스템, 평가. 스펙트럼은 모델 → 워크플로 → 에이전트. 각 층에 프레임워크. 일부는 신뢰성과 관측 전용.<br>질문 [08:13]: 관측과 신뢰성의 차이. 실무에서는 섞이고, 분류는 일부러 만든 거예요.</p>
+<ul><li>관측. 트레이스와 오류를 사람에게 보여 주어 고치게 함.</li><li>신뢰성. 죽으면 다시 뜨게 하고, 자동으로 처리한 뒤 나중에 보게 함.</li><li>비유: 계기판은 관측, 고장 나면 스스로 재시동하는 로봇은 신뢰성이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>오늘 코드는 What만</h3><span class="card-src">슬라이드 19–23</span></div>
+<div class="md"><p>풍경에서 YOU ARE HERE는 LangGraph·DSPy 칸, 워크플로 쪽이에요.<br>DSPy. 강사는 몇 년 전 이 라이브러리의 옵티마이저를 만들었고 편향이 있다고 공개해요. 그래도 좋은 라이브러리라고 생각한다고 해요.<br>세 줄. 코드로 바로 보여 주니 외울 필요는 없다고 해요.</p>
+<ul><li>Signatures (What). 언어 모델의 입력과 출력을 엄격히 정의. 모델이 보는 것.</li><li>Modules (How). 시그니처와 프로그램 로직을 함수로 조립. 추론을 어떻게 돌릴지.</li><li>Optimizers. 지표를 최대화하도록 프롬프트 또는 가중치를 개선.<br>오늘은 What을 끝까지 보고, How와 옵티마이저는 Z14예요.<br>라이브는 Claude에게 만들게 한 작은 달력 앱. 일정 추가, 삭제, 이동. 한 주의 바깥 세계예요. 24장부터는 그 노트북의 백업 캡처예요. 화면에는 &quot;백업 캡처&quot;라고 작게 적어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>문자열 시그니처, 그리고 흔들리는 형식</h3><span class="card-src">슬라이드 25, 26</span></div>
+<div class="md"><p><code>signature = &quot;message &gt; response&quot;</code>. <code>chat = dspy.Predict(signature)</code>. 입력 &quot;Hello, how are you?&quot;. 출력 예는 안부를 되묻는 한 줄. Predict는 가장 단순한 모듈이에요. 시그니처로 프롬프트를 만들어 모델에 줘요. 강사는 기본 모델을 GPT-5.4 Nano 정도로 잡아 두었다고 말해요. 그 이름의 인쇄는 뒤 슬라이드예요.<br>감성. <code>message &gt; sentiment</code>. happy, angry, confused를 넣으면 출력이 <code>positive</code>, <code>Negative</code>, <code>negative</code>. 대소문자가 섞여요. confused도 negative로 나와요. 주석: 형식이 같지 않아 좋지 않다.<br>질문: 시그니처를 누가 강제하나. 오늘은 깊게 안 가는 부품이 adapters예요. 어댑터가 시그니처를 따르게 할 수 있는 프롬프트로 바꿔요. DSPy가 형식을 검증해요. sentiment의 뜻은 모델이 정해요. 슬롯을 잠그지 않았으니까요.</p>
+<ul><li>비유: &quot;기분&quot;이라고만 적은 칸이에요. 어떤 사람은 positive, 어떤 사람은 Negative라고 써요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>리터럴로 잠그면 0.98과 0.9</h3><span class="card-src">슬라이드 27</span></div>
+<div class="md"><p>타입이 있는 시그니처. message는 str, sentiment는 <code>Literal['positive','negative','neutral']</code>, confidence는 float.</p>
+<ul><li>happy → positive, 0.98. 강사가 읽어요.</li><li>angry → negative, 0.9. 강사가 읽어요.</li><li>confused → negative, 0.86. 슬라이드에만 있고 말로 읽지 않아요.<br>float를 구간으로 제한하는 것도 가능하다고 말만 하고, 코드 예는 없어요.<br>어댑터 폴백 [15:26]. 먼저 chat adapter. 실패하면 JSON adapter. 커스텀도 나중에 넣을 수 있어요. 끝까지 안 되면 에러. 프롬프트로 바꾸는 일 자체는 결정적이에요. 그 말은 클래스 시그니처 질문 [19:59]에서 나와요. 문자열 시그니처에도 같은 컴파일이 적용돼요.</li><li>예: 주문서에 긍정·부정·중립만 동그라미 치게 하면, 대문자가 섞여 들어올 자리가 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">11</span><h3>복잡한 시그니처는 클래스. 독스트링이 시스템 프롬프트</h3><span class="card-src">슬라이드 28</span></div>
+<div class="md"><p>문자열이 지저분해지면 클래스로 바꿔요. <code>class ExtractEvent(dspy.Signature)</code>. 독스트링 &quot;Extract event details from an email.&quot;</p>
+<ul><li>입력 <code>email: str</code></li><li>출력 <code>event_name</code>, <code>date</code>, <code>start</code>(desc &quot;24-hour clock&quot;), <code>duration_minutes</code>. 없으면 None.<br><code>extract = dspy.Predict(ExtractEvent)</code>.<br>메일: &quot;We have a meeting scheduled for this Friday, October 9th at 10 AM PST.&quot;<br>출력: event_name <code>meeting</code>, date <code>2026-10-09</code>, start <code>10:00</code>, duration <code>None</code>.<br>질문 [17:02]. 변수 이름만으로 무엇을 찾나. 메일에 날짜가 두 개면. 시그니처 밖은 못 해요. 슬롯이 하나면 하나만 집혀요. 알려 주는 단어는 <code>date</code>와 타입뿐이고, description을 붙이면 그 설명이 추가돼요.<br>시스템 프롬프트는 클래스의 독스트링이에요 [18:16]. &quot;날짜가 여러 개면 첫 것을 골라라&quot;를 넣을 수 있어요. 강사는 조금 핵에 가깝다고 해요. 과제에 꼭 필요한 것만 넣고, 자잘한 규칙은 옵티마이저에 맡기는 쪽을 권해요. 옵티마이저가 이 문자열을 고치는 장면은 Z14예요.<br>시그니처를 프롬프트로 바꾸는 일은 LLM이 아니라 결정적이에요 [19:59].</li><li>비유: 양식의 칸 이름이 설명서예요. 칸이 없으면 모델이 알아도 적을 곳이 없어요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지. Frameworks &amp; Orchestration</td><td>핵심 1</td></tr><tr><td>2</td><td>공지. 제안서, 크레딧, 과제</td><td>한 카드만</td></tr><tr><td>3</td><td>PyTorch 투표. 거의 전원. 오늘은 안 씀</td><td>핵심 1</td></tr><tr><td>4</td><td>손 미분과 loss.backward()</td><td>핵심 1</td></tr><tr><td>5</td><td>가린다 / 나머지는 밑을 본다 / 오늘은 추상화</td><td>핵심 1</td></tr><tr><td>6</td><td>학습 목표 세 줄</td><td>핵심 2</td></tr><tr><td>7</td><td>다섯 칸 시간 막대</td><td>핵심 2</td></tr><tr><td>8</td><td>저장소. 1달러 미만. 선택</td><td>핵심 2</td></tr><tr><td>9–12</td><td>세 기둥. System에서 Engineering으로</td><td>핵심 3</td></tr><tr><td>13</td><td>코스 지도. 오늘 칸은 초록</td><td>핵심 4</td></tr><tr><td>14</td><td>스펙트럼. 모델 / 워크플로 / 에이전트</td><td>핵심 5</td></tr><tr><td>15</td><td>위 띠. Temporal, Langfuse, MLflow</td><td>핵심 5</td></tr><tr><td>16</td><td>Part 1·2·3. 반복 풍경은 한 번</td><td>핵심 5</td></tr><tr><td>17</td><td>스타와 채용 카드. 스크린샷 글자</td><td>핵심 6</td></tr><tr><td>18</td><td>관측은 사람에게, 신뢰성은 자동 복구</td><td>핵심 7</td></tr><tr><td>19–20</td><td>워크플로 칸. YOU ARE HERE</td><td>핵심 8</td></tr><tr><td>21</td><td>DSPy. 만든 사람의 공개</td><td>핵심 8</td></tr><tr><td>22</td><td>What / How / Optimize</td><td>핵심 8</td></tr><tr><td>23</td><td>라이브. 작은 달력</td><td>핵심 8</td></tr><tr><td>24</td><td>백업 표지</td><td>장면 전환</td></tr><tr><td>25</td><td>message &gt; response. Hello</td><td>핵심 9</td></tr><tr><td>26</td><td>positive / Negative / negative</td><td>핵심 9</td></tr><tr><td>27</td><td>Literal. 0.98, 0.9. 0.86은 말로 안 읽음</td><td>핵심 10</td></tr><tr><td>28</td><td>ExtractEvent. 금요일 10시. duration None</td><td>핵심 11</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/q0Q-Hy8TTps?t=32" target="_blank" rel="noopener noreferrer">▶ 00:32</a> 왼쪽은 손으로 쓰는 미분이고, 오른쪽은 forward와 backward 한 줄이다. 수학은 그대로다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=78" target="_blank" rel="noopener noreferrer">▶ 01:18</a> 이 수업의 다른 강의는 그 세부를 구현하고 이해해야 한다. 오늘은 추상화다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=213" target="_blank" rel="noopener noreferrer">▶ 03:33</a> 시스템만 모아도 에이전트는 만든다. 오늘은 데이터도 평가도 없이 만드는 법도 보여 준다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=224" target="_blank" rel="noopener noreferrer">▶ 03:44</a> 공학으로 다루려면 데이터, 시스템, 평가가 다 필요하다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=273" target="_blank" rel="noopener noreferrer">▶ 04:33</a> 스펙트럼에서 바뀌는 것은 제어가 어디에 있느냐다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=293" target="_blank" rel="noopener noreferrer">▶ 04:53</a> 워크플로는 프로그램이 한 줄씩 가고, 모델은 그 안의 조각이다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=307" target="_blank" rel="noopener noreferrer">▶ 05:07</a> 에이전트는 도구와 함수를 모델이 고른다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=513" target="_blank" rel="noopener noreferrer">▶ 08:33</a> 관측은 사람에게 보여 고치게 하고, 신뢰성은 죽으면 다시 뜨게 한다. 실무에서는 섞인다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=555" target="_blank" rel="noopener noreferrer">▶ 09:15</a> DSPy 옵티마이저를 만든 적이 있어 편향이 있다. 그래도 좋은 라이브러리라고 생각한다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=662" target="_blank" rel="noopener noreferrer">▶ 11:02</a> 시그니처는 문자열로도 된다. message가 들어가 response가 나온다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=749" target="_blank" rel="noopener noreferrer">▶ 12:29</a> 형식을 잠그지 않으면 positive와 Negative가 섞인다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=786" target="_blank" rel="noopener noreferrer">▶ 13:06</a> 어댑터가 시그니처를 프롬프트로 바꾸고, 형식을 검증한다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=926" target="_blank" rel="noopener noreferrer">▶ 15:26</a> 먼저 채팅 어댑터, 안 되면 JSON, 끝까지 안 되면 에러.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=1052" target="_blank" rel="noopener noreferrer">▶ 17:32</a> 슬롯이 없으면 시그니처 밖의 사실은 못 돌려준다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=1096" target="_blank" rel="noopener noreferrer">▶ 18:16</a> 시스템 프롬프트 역할은 독스트링이다.</li><li><a href="https://youtu.be/q0Q-Hy8TTps?t=1199" target="_blank" rel="noopener noreferrer">▶ 19:59</a> 시그니처를 프롬프트로 바꾸는 일은 결정적이다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>프레임워크</td><td>시스템 세부를 가리는 층. 오늘은 그 이름의 수업</td></tr><tr><td>loss.backward()</td><td>손으로 적던 기울기 계산을 한 줄로 맡기는 PyTorch 호출</td></tr><tr><td>세 기둥</td><td>데이터, 시스템(모델), 평가. 셋이 모이면 공학</td></tr><tr><td>워크플로</td><td>제어가 프로그램에 있는 compound 시스템</td></tr><tr><td>에이전트 (이 스펙트럼)</td><td>제어가 모델에 있는 쪽. 도구 선택을 모델이 함</td></tr><tr><td>관측</td><td>트레이스를 사람에게 보여 고치게 함</td></tr><tr><td>신뢰성</td><td>실패를 자동으로 회복하고 나중에 보게 함</td></tr><tr><td>시그니처</td><td>모델이 보는 입력·출력 계약. DSPy의 What</td></tr><tr><td>Predict</td><td>시그니처를 가장 단순히 처리하는 모듈</td></tr><tr><td>어댑터</td><td>시그니처를 프롬프트로 바꾸고 형식을 검사. 채팅 다음 JSON</td></tr><tr><td>Literal</td><td>출력을 정해 둔 문자열 집합으로 잠그는 타입</td></tr><tr><td>독스트링</td><td>클래스 설명 문자열. DSPy에서는 시스템 프롬프트 역할</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">9문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> <code>loss.backward()</code>가 가리는 것은?<br>(a) 데이터 수집 (b) 손으로 적던 기울기 계산. 수학은 그대로 돈다 (c) 평가 지표 (d) 네트워크 권한</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 왼쪽 NumPy가 그 미분이고, 오른쪽이 한 줄이에요. 오늘은 PyTorch로 모델을 학습하지 않아요.</p></div></details>
+<p><strong>2. (객관식)</strong> 강의가 공학이라고 부르는 순간은?<br>(a) 시스템만 모아 에이전트를 만들었을 때 (b) 데이터, 시스템, 평가가 모였을 때 (c) 스타가 1만 개일 때 (d) 관측 대시보드를 켰을 때</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 시스템만으로도 에이전트는 만들 수 있다고 강의가 말해요. 12장에서 제목이 Engineering으로 바뀌어요.</p></div></details>
+<p><strong>3. (객관식)</strong> 제어가 프로그램에 있고 모델은 조각인 칸은?<br>(a) 스펙트럼 왼쪽의 모델 API (b) 가운데 워크플로. DSPy, LangGraph (c) 오른쪽 SWE-agent (d) Temporal만</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 오른쪽은 제어가 모델에 있는 에이전트예요. Temporal은 위 띠의 신뢰성이에요.</p></div></details>
+<p><strong>4. (객관식)</strong> 감성 시그니처가 <code>positive</code>와 <code>Negative</code>를 섞어 내는 이유는?<br>(a) 어댑터가 고장 (b) 출력 형식을 리터럴로 잠그지 않음 (c) 이메일이 두 통 (d) 가중치를 학습해서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). Literal로 잠그면 positive, negative, neutral만 나와요. 0.98과 0.9는 그때의 신뢰도예요.</p></div></details>
+<p><strong>5. (객관식)</strong> 금요일 10월 9일 10시 메일의 duration이 None인 이유는?<br>(a) 파싱 실패 (b) 메일에 길이가 없어, 없으면 None인 출력 칸이 비워짐 (c) 달력이 거절 (d) 독스트링이 없음</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 이름 meeting, 날짜 2026-10-09, 시작 10:00은 채워져요. 기본 1시간을 넣는 파이썬은 다음 세션의 모듈이에요.</p></div></details>
+<p><strong>6. (객관식)</strong> 38.5k, 42.8k, 23.5k를 어떻게 읽나?<br>(a) 오늘 조회한 실시간 스타 (b) 그 슬라이드 스크린샷의 글자. 채용 카드의 건수는 인원이 아님 (c) 강의 수강 인원 (d) 벤치마크 점수</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). Indeed의 2000, 2610도 검색 카드의 글자예요.</p></div></details>
+<p><strong>7. (서술)</strong> 관측과 신뢰성을 한 문장씩 가르세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>관측은 트레이스와 오류를 사람에게 보여 고치게 해요. 신뢰성 도구는 프로세스가 죽으면 다시 띄우고 자동으로 처리한 뒤 나중에 보게 해요. 실무에서는 섞이고, 강의는 분류를 일부러 만들었다고 해요.</p></div></details>
+<p><strong>8. (서술)</strong> 메일에 날짜가 두 개인데 시그니처의 date 칸이 하나면 무슨 일이 있나.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>시그니처 밖은 못 돌려줘요. 슬롯이 하나면 하나만 집혀요. &quot;여러 개면 첫 것을 골라라&quot;는 독스트링에 넣을 수 있어요. 독스트링이 시스템 프롬프트 역할이에요.</p></div></details>
+<p><strong>9. (서술, 상황형)</strong> &quot;에이전트를 만들었으니 공학이 끝났다&quot;는 말에, 세 기둥으로 두 문장 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;시스템을 던지면 에이전트는 만들 수 있어요. 강의는 그걸 보여 주기도 해요. 공학으로 부르려면 어떤 데이터로 고치고, 어떤 지표로 맞았다고 할지가 같이 있어야 해요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>5강의 읽기 중 이 세션에 해당하는 것: Khattab 외, &quot;DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines.&quot; ICLR 2024. <a href="https://arxiv.org/abs/2310.03714" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.03714</a>
+<ul><li>왜 읽나: 시그니처를 선언으로 두고 파이프라인으로 컴파일한다는 논문의 주장이, 강의의 &quot;결정적 변환&quot;과 어디서 맞는지 보게 돼요.</li><li>어디부터: 시그니처와 모듈의 정의. 이 강의의 GEPA, Gemma, 55%에서 100%는 2026년 노트북이지 2024년 논문의 표가 아니에요. 그 숫자는 Z14.</li></ul></li><li>LangGraph와 하네스 글은 Z15.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>프레임워크로 하루 만에 데모를 띄우는 것은 이 강의가 허락하는 일이에요. 후드를 영원히 닫는 것은 아니에요. 고객 시스템에서는 시그니처가 잠근 칸과, 어댑터가 채팅에서 JSON으로 넘어간 횟수를 로그로 남기세요. 형식이 흔들리면 점수 이전에 파싱이 깨져요.</li><li>&quot;에이전트를 만들었다&quot;와 &quot;공학이다&quot;를 같은 문장으로 쓰지 마세요. 데이터(어떤 메일 50통인지)와 평가(무엇을 exact match로 볼지)가 없는 데모는 12장 이전의 System이에요. 이름은 채점하지 않는다는 규칙은 다음 세션에서 지표로 고정돼요.</li><li>제어의 위치를 설계 문서 첫 줄에 적으세요. 메일에서 일정을 뽑는 순서가 코드에 있으면 워크플로예요. 모델이 도구를 고르게 두는 순간 에이전트 칸으로 넘어가고, 평가가 더 비싸져요.</li><li>스타 수와 채용 카드는 도입부의 동기예요. 기술 선정 회의의 근거 숫자로 옮기지 마세요. 스크린샷의 날짜가 없어요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z14 &quot;DSPy: 독스트링 한 줄이 시험 100%가 되기까지&quot;에서는 모듈과 <code>forward</code>, 그리고 작은 모델의 지시문만 바꿔 시험 20통을 다 맞히는 장면을 봐요. 가중치는 그대로예요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z13"><span class="box" aria-hidden="true"></span><span><b>Z13 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z12-interfaces-and-eval" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z12</span><span class="nv-t">REST에서 함수 호출, MCP까지 — 그리고 평가</span></a><a href="/t/cs329z/z14-dspy-docstring" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z14</span><span class="nv-t">DSPy: 독스트링 한 줄이 시험 100%가 되기까지</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L05</span> Frameworks &amp; Orchestration</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z13-three-pillars" target="_top"><span class="mono">Z13</span><span class="tt">데이터·시스템·평가, 세 기둥이 모일 때</span><span class="done-mark" data-done-mark="Z13" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z14-dspy-docstring" target="_top"><span class="mono">Z14</span><span class="tt">DSPy: 독스트링 한 줄이 시험 100%가 되기까지</span><span class="done-mark" data-done-mark="Z14" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z15-graph-harness-temporal" target="_top"><span class="mono">Z15</span><span class="tt">LangGraph, 하네스, Temporal과 관측</span><span class="done-mark" data-done-mark="Z15" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 5 &quot;Frameworks &amp; Orchestration&quot; (Michael Ryan), <a href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture05.pdf</a> — 이 세션은 PDF 순서 1–23, 25–28.</li><li>강의 영상: <a href="https://youtu.be/q0Q-Hy8TTps" target="_blank" rel="noopener noreferrer">https://youtu.be/q0Q-Hy8TTps</a> (00:05–약 20:15)</li><li>코드: <a href="https://github.com/cs329z/lecture5-frameworks" target="_blank" rel="noopener noreferrer">https://github.com/cs329z/lecture5-frameworks</a></li><li>논문: Khattab 외, ICLR 2024, <a href="https://arxiv.org/abs/2310.03714" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.03714</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 왼쪽 NumPy 코드의 변수 철자는 OCR이 흐려 구조를 뜻으로만 적었어요. 스타와 채용 문구는 스크린샷 글자예요. confused의 0.86은 인쇄값이고 강사는 읽지 않았어요. 기본 모델 이름의 인쇄는 뒤 슬라이드에 있고, 이 시점의 말은 &quot;GPT-5.4 Nano 정도&quot;예요. 코스 페이지의 시간·장소·조교는 이 강의에 없어 적지 않았어요. 저장소 노트북의 셀을 슬라이드와 한 줄씩 대조하지는 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

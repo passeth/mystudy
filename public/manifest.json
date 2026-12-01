@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T12:42:26.029Z",
+  "generatedAt": "2026-12-01T16:24:33.127Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1088,6 +1088,78 @@
           "title": "Z09 · 점수, 그리고 검색을 행동으로",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z09 — L03 RAG. 비공식 학습 노트.",
           "file": "lessons/cs329z/z09-retrievers-agentic-rag.html"
+        },
+        {
+          "id": "z10-why-tools",
+          "title": "Z10 · 문서를 더 넣어도 가운데를 못 읽는다 — 왜 도구인가",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z10 — L04 Tool Use & Function Calling. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z10-why-tools.html"
+        },
+        {
+          "id": "z11-learning-tool-calls",
+          "title": "Z11 · 도구 호출을 배우는 법과 수천 개 API (Toolformer·Gorilla·ToolLLM)",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z11 — L04 Tool Use & Function Calling. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z11-learning-tool-calls.html"
+        },
+        {
+          "id": "z12-interfaces-and-eval",
+          "title": "Z12 · REST에서 함수 호출, MCP까지 — 그리고 평가",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z12 — L04 Tool Use & Function Calling. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z12-interfaces-and-eval.html"
+        },
+        {
+          "id": "z13-three-pillars",
+          "title": "Z13 · 데이터·시스템·평가, 세 기둥이 모일 때",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z13 — L05 Frameworks & Orchestration. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z13-three-pillars.html"
+        },
+        {
+          "id": "z14-dspy-docstring",
+          "title": "Z14 · DSPy: 독스트링 한 줄이 시험 100%가 되기까지",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z14 — L05 Frameworks & Orchestration. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z14-dspy-docstring.html"
+        },
+        {
+          "id": "z15-graph-harness-temporal",
+          "title": "Z15 · LangGraph, 하네스, Temporal과 관측",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z15 — L05 Frameworks & Orchestration. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z15-graph-harness-temporal.html"
+        },
+        {
+          "id": "z16-five-workflow-patterns",
+          "title": "Z16 · 워크플로 패턴 다섯 가지",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z16 — L06 Agent Design Patterns. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z16-five-workflow-patterns.html"
+        },
+        {
+          "id": "z17-reason-act-patterns",
+          "title": "Z17 · 생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z17 — L06 Agent Design Patterns. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z17-reason-act-patterns.html"
+        },
+        {
+          "id": "z18-context-and-pi",
+          "title": "Z18 · 창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z18 — L06 Agent Design Patterns. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z18-context-and-pi.html"
+        },
+        {
+          "id": "z46-issue-pr-pair",
+          "title": "Z46 · 문제와 정답이 이미 저장소에 붙어 있었다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z46 — L16 Guest: SWE-bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z46-issue-pr-pair.html"
+        },
+        {
+          "id": "z47-one-day-mud",
+          "title": "Z47 · 하루짜리 아이디어, 한 계절의 진흙",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z47 — L16 Guest: SWE-bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z47-one-day-mud.html"
+        },
+        {
+          "id": "z48-harness-and-authority",
+          "title": "Z48 · 하네스는 가벼워지고, 점수의 권위는 사람 눈에",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z48 — L16 Guest: SWE-bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z48-harness-and-authority.html"
         }
       ]
     }

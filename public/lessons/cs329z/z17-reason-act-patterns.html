@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z17 — L06 Agent Design Patterns. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z17 · 생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z17">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z17 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>4주차</span><span>L06 Agent Design Patterns</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z17</span>
+      <div>
+        <h1>생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 31–54</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/gF97If-9QnY" title="Z17 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 31–54장</span></a><a href="https://youtu.be/JC_pLC5EX_w?t=2025" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>33:45부터 약 58:00까지</span></a><a href="/slides/cs329z/z17/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 16분 53초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 6강 &quot;Agent Design Patterns and Scaffolds&quot;의 가운데 부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z16에서 다음 단계를 코드가 정하는 일을 봤다면, 이번엔 그 자리가 LLM으로 넘어온 뒤의 설계예요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>ReAct를 &quot;행동 전에 이유를 적는 루프&quot;로 설명하고, 표준·생각만·행동만·ReAct가 같은 질문에서 어떻게 갈라지는지 말할 수 있다.</li><li>자기 수정이 점수를 떨어뜨린 표와, Reflexion이 버티는 이유(환경 피드백)를 구분할 수 있다.</li><li>행동을 JSON으로 여러 번 부르는 것과 코드 한 장으로 묶는 것의 차이를, CodeAct의 스마트폰 가격 예로 설명할 수 있다.</li><li>ReWOO와 LLMCompiler가 계획을 먼저 세워 실행을 다시 워크플로로 되돌리고, 독립 도구를 병렬로 돌린다는 점을 그림으로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>도구 더미 옆의 빈 칸</h3><span class="card-src">슬라이드 31, 32</span></div>
+<div class="md"><p>절 제목은 Agent Design Patterns: Reasoning/Acting. 강사 [33:45]: 에이전트는 다음 단계의 설계가 모델 쪽에 있어요. 도구를 많이 달았다고 끝이 아니에요. LLM이 환경과 어떻게 추론하고 상호작용하는지를 따로 설계해야 해요. 출처는 다시 Anthropic의 &quot;Building Effective Agents&quot;.</p>
+<ul><li>비유: 공구함만 가득하다고 목수가 되지 않아요. 못을 치기 전에 &quot;이 벽인가?&quot;를 적는 습관이 필요해요.</li><li>그림: 도구 고리 도식의 상자 배치는 픽셀을 다시 확인하지 않았어요. 빈 칸의 질문은 &quot;어떻게 추론하는가&quot;예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>행동 전에 이유를 적기: ReAct</h3><span class="card-src">슬라이드 33, 34</span></div>
+<div class="md"><p>ReAct (Yao 외, ICLR 2023, arXiv 2210.03629). 한 줄: reason before taking actions. 강사 [34:08]는 1강에서 Diyi가 말한 ReAct를 다시 집어 들어요. 자막의 &quot;Dee&quot;는 Diyi로 읽어요.<br>HotpotQA의 Apple Remote 질문: &quot;애플 리모트가 원래 다루려던 프로그램을, 그 리모트 말고 어떤 기기가 조작할 수 있나?&quot;</p>
+<ul><li><strong>표준:</strong> &quot;iPod&quot; — 오답.</li><li><strong>생각만(CoT):</strong> iPhone, iPad, iPod Touch까지 이어 쓰다 환각 — 오답.</li><li><strong>행동만(Act):</strong> Search[Apple Remote] → Search[Front Row] → Search[Front Row (software)] → Finish[yes] — 오답. 찾기는 했지만 마지막이 &quot;예&quot;로 끝나요.</li><li><strong>ReAct:</strong> Thought / Act / Obs 사슬이 Finish[keyboard function keys] — 정답.<br>강사 [35:52]: 핵심은 행동 전에 이유를 적는 것. 이 사슬이 이후 거의 모든 에이전트 루프의 바닥이에요 [37:34].</li><li>비유: 서랍을 열기 전에 &quot;리모트 설명서에 프로그램 이름이 있을 것&quot;이라고 메모하고, 연 뒤 메모를 고치는 사람이에요. 메모 없이 열면 꽃병만 보고 끝낼 수 있어요. 1강의 후추통 궤적과 같은 리듬이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>당시에는 프롬프트만으로 최고가 아니었다</h3><span class="card-src">슬라이드 35, 36</span></div>
+<div class="md"><p>슬라이드 35는 HotpotQA EM 막대예요. 왼쪽은 프롬프팅(8B, 62B, 540B), 오른쪽은 파인튜닝(8B, 62B. 540B 막대 없음). 막대 끝의 퍼센트는 그림에서 읽은 근사라 숫자를 옮기지 않아요. 방향은 숨기지 않아요. <strong>작은 모델의 프롬프팅에서는 ReAct가 표준보다 낮은 구간이 있어요.</strong> 파인튜닝 쪽에서는 ReAct가 위로 가요.</p>
+<ul><li>슬라이드 문장: 원논문의 최고 성능에는 파인튜닝이 필요했다. 지금은 에이전트로 행동하도록 파인튜닝하는 일이 사후학습의 흔한 실천이다.</li><li>강사 [36:07]: 당시에는 ReAct식 프롬프팅만으로 최고가 아니었다.<br>슬라이드 36은 인쇄된 표예요. PaLM-540B 프롬프팅. Act는 HotpotQA EM 25.7, Fever 정확도 58.9. ReAct는 27.4와 60.9. 차이가 크지는 않지만 방향은 같아요. 행동 전에 추론하는 것이 유용하고, 행동 앞에 생각을 넣는 일은 지금도 흔해요. 각주 a의 문장 자체는 잘 안 보여 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>Reflexion: 평가를 기억으로</h3><span class="card-src">슬라이드 37–39</span></div>
+<div class="md"><p>Reflexion (Shinn 외, NeurIPS 2023, arXiv 2303.11366). 한 줄: 자기 반성이 유용하다. 더 정확히, <strong>평가와 반성을 행위자 LLM의 기억(컨텍스트)으로 바꾼다.</strong><br>궤적 표(Figure 1)의 열은 의사결정, 프로그래밍, 추론. 행은 과제, 궤적, 평가, 반성, 다음 궤적.</p>
+<ul><li>의사결정: 팬을 치우는 과제. 환경이 stoveburner 같은 피드백을 줘요. 평가가 모델의 기분이 아니라 환경에서 와요.</li><li>프로그래밍: <code>match_parens</code> 유닛 테스트가 실패했다가, 다음엔 Yes/No를 반환해요.</li><li>추론: 두 사람의 공통 직업을 물어요. 이진 보상 0. 공통 직업은 novelist이지, novelist이면서 screenwriter는 아니에요.</li><li>비유: 시험지를 채점기가 엑스 해준 뒤에야 &quot;어디서 틀렸지&quot;를 일기장에 적고, 다음 시험에 그 일기만 가져가는 학생이에요. 궤적 전문을 통째로 붙이는 것과 달라요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>오르는 것은 반성 문장이다</h3><span class="card-src">슬라이드 40</span></div>
+<div class="md"><p>HotpotQA 성공률 곡선과, 일화 기억(EPM) 곡선이 나란히 있어요. 눈금의 정확한 높이(0.54 같은 읽기)는 근사라 외우지 않아요. 캡션의 문장은 인쇄돼 있어요.</p>
+<ul><li>&quot;Reflexion improves accuracy over trials.&quot; 시도가 쌓일수록, ReAct에 Reflexion을 더한 선만 눈에 띄게 올라가고 생각만·행동만은 평평해요.</li><li>&quot;It's the LLM reflection that helps, not just the past trajectories.&quot; 과거 궤적만 넣은 연한 선보다, LLM이 관찰을 적어 준 진한 선이 높아요.</li><li>강사 [40:36]: 반성 문장 자체가 기억에 들어가야 한다.</li><li>비유: 어제 경기 영상을 통째로 다시 보는 것과, 코치가 &quot;왼발을 늦게 뻗었다&quot;라고 한 줄을 적어 주는 것의 차이예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>스스로 채점하면 오히려 떨어진다</h3><span class="card-src">슬라이드 41</span></div>
+<div class="md"><p>Huang 외, &quot;Large Language Models Cannot Self-Correct Reasoning Yet.&quot; arXiv 2310.01798. Google DeepMind와 UIUC. Table 5, GPT-4-Turbo. 인쇄값이에요.</p>
+<ul><li>Standard, 1 call: GSM8K 91.5, CommonSenseQA 84.0.</li><li>&quot;틀렸을 수도 있으니 스스로 고쳐 봐&quot; 1라운드(호출 3번): 88.0 / 81.5. 2라운드(호출 5번): 90.0 / 83.0.</li><li>&quot;이전 답을 검토해 봐&quot;, &quot;맞는지 검증해 봐&quot;도 기준선 위로 안정되게 올라가지 않아요.</li><li>슬라이드 문장: 자기 응답을 스스로 평가하게 하면 성능이 떨어진다. Reflexion은 <strong>외부 환경 피드백</strong>으로 이 문제를 피한다. 이 발견은 추론 모델 이전이고, 오늘날 자기 반성은 대개 LLM 추론 안에 들어가 있으며 밖으로 강제하지 않는다.</li><li>강사 [41:18]: 기준선을 바르게 두면 자기 수정 프롬프트는 오히려 나빠졌다. [41:37] Reflexion이 버티는 이유는 환경 피드백이다.</li><li>비유: 답안을 가리고 스스로 &quot;아마 맞겠지&quot; 하는 학생은 고칠 곳을 못 찾아요. 채점기의 엑스가 있어야 일기가 유용해요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>검증기에도 도구를: CRITIC</h3><span class="card-src">슬라이드 42</span></div>
+<div class="md"><p>그림은 입력 → 블랙박스 LLM → 출력, 그리고 Correct와 CRITIC과 Verify의 고리예요. 바깥 도구는 위키(지식), 계산기(코드 인터프리터), 검색과 Perspective 같은 텍스트 API. 캡션: 검증기에 외부 도구를 더하는 것이 유용하다. 검증기를 에이전트로 만들라.</p>
+<ul><li>플롯은 AmbigNQ F1, 반복 0–3. 곡선 끝의 숫자(64.5에서 75로 같은 읽기)는 근사라 옮기지 않아요. 방향만: 도구 없는 비판은 조금 움직이고, 도구가 붙은 CRITIC이 더 오르며, 오라클 검증이 그 위예요. ReAct만은 평평해요.</li><li>푸터가 &quot;Table Credit&quot;이라며 arXiv 2310.01798을 적어요. 그 번호는 앞 장 Huang 논문이에요. 화면은 표가 아니라 그림이고, CRITIC의 별도 논문 번호는 이 슬라이드에서 확인되지 않아요. 다른 번호를 지어 넣지 않아요.</li><li>강사 [42:40] 근처: 검증기 자체에 도구를 주면 반성이 환경에 닿는다. 수요일 메모리 강의에서 패턴을 더 본다고 예고해요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>코드가 행동의 형식이 되면</h3><span class="card-src">슬라이드 43–46</span></div>
+<div class="md"><p>CodeAct (Wang 외, ICML 2024, arXiv 2402.01030). 한 줄: 코드가 행동의 알맞은 형식이다.</p>
+<ul><li>같은 지시: 스마트폰 모델 CodeAct1을 가장 싸게 살 나라. 미국, 일본, 독일, 인도.</li><li>JSON 행동: 도구를 나라마다 따로 부르는 왕복. ReAct 에이전트예요 [46:19]. 독일 가격을 찾는 식으로 여러 번 불러요.</li><li>코드 행동: 여러 조회와 비교를 프로그램 한 장으로 묶어요. 슬라이드에 적힌 결과는 <strong>Japan 904.0</strong>. 말에서 통화 단위가 흐려져도 슬라이드 숫자를 따라요.</li><li>성공률 막대(슬라이드 46): 모델은 gpt-4-1106-preview부터 Llama-2-70b까지. 색은 코드(청록), JSON(연어), 텍스트(보라). 캡션: 코드 행동이 성공률이 더 높고, 더 적은 턴에 끝낸다. <strong>막대 끝의 정확한 퍼센트는 확인하지 않았어요.</strong> 강한 모델에서 코드 막대가 가장 길다는 방향만 말해요. 오른쪽 평균 턴은 대략 같은 구간에 있고, 강한 모델에서 코드가 대체로 더 적어요.</li><li>비유: 가게 네 곳에 전화하는 심부름을 네 통의 문자로 하는 것과, 계산기 프로그램 한 장에 적는 것의 차이예요. 프로그램은 중간 숫자를 창 밖에 두고 마지막만 가져올 수 있어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>계획하면 실행이 다시 워크플로가 된다</h3><span class="card-src">슬라이드 47–49</span></div>
+<div class="md"><p>슬라이드 47의 한 줄: 계획은 에이전트 행동의 실행을 다시 워크플로로 되돌릴 수 있게 한다. Z16의 마지막 문장과 여기서 만나요.<br>ReWOO (Reasoning WithOut Observation, 2023, arXiv 2305.18323). 계획 단계에는 관찰이 없고, 실행 뒤에야 도구 결과가 와요. 상자 문구의 전량은 픽셀을 다시 확인하지 않았어요.</p>
+<ul><li>산점도 캡션은 인쇄돼 있어요. &quot;Planning, then executing enables higher accuracy with fewer tokens.&quot; 가로축은 토큰(낮을수록 좋음), 세로축은 정확도. 동그라미는 Public, 세모는 Curated. <strong>점의 좌표는 라벨이 없어 근사라 숫자를 쓰지 않아요.</strong> 방향: ReAct는 오른쪽(토큰이 많음), ReWOO는 그보다 왼쪽 위(토큰은 줄고 정확도는 오르는 쪽). 빨간 화살표가 그 방향이에요.</li><li>강사가 예시로 발음한 고유명사는 자막에 Henchata로 남아요. 슬라이드 48이 그 문장을 싣지 않아, 논문의 실제 질의와 같은지는 확인하지 않아요. 이름으로 외우지 않아요.</li><li>비유: 요리 전에 장보기 목록을 전부 적고 나서 시장에 가는 사람이에요. 통로마다 &quot;다음에 뭐 사지&quot;를 고민하지 않아요. 목록이 틀리면 다시 가야 한다는 대가가 있어요. 그게 재계획의 자리예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>독립인 검색은 동시에: LLMCompiler</h3><span class="card-src">슬라이드 50–52</span></div>
+<div class="md"><p>LLMCompiler (2024, arXiv 2312.04511). ReWOO와의 차이, 빨간 문장: <strong>병렬 실행과 동적 재계획.</strong><br>예: &quot;마이크로소프트 시가총액이 얼마나 더 늘어야 애플을 넘나?&quot;</p>
+<ul><li><code>$1 = search(Microsoft Market Cap)</code></li><li><code>$2 = search(Apple Market Cap)</code></li><li><code>$3 = math($1 / $2)</code></li><li><code>$4 = llm($3)</code><br><code>$1</code>과 <code>$2</code>는 서로 안 기다려요. Task Fetching Unit이 의존을 풀고, Executor가 search, math, llm 도구로 가져가요. 라벨은 &quot;DAG of Tasks&quot;.<br>지연 그림(슬라이드 51): &quot;스콧 데릭슨과 에드 우드는 국적이 같은가?&quot; ReAct는 한 사람씩 검색하고, LLMCompiler는 둘을 동시에 검색한 뒤 finish(yes). <strong>Latency Speedup 1.8x.</strong> 이 1.8배는 그림에 인쇄된 값이에요.<br>표(슬라이드 52)는 점수 / 지연(초) / 배속. 강조는 LLMCompiler의 지연과 배속이에요. 점수는 대체로 비슷하고 배속 칸이 벌어져요. 인쇄 예: HotpotQA의 GPT에서 ReAct†는 62.47에 7.12초, LLMCompiler는 62.00에 3.95초, 1.80배. Movie Rec의 GPT는 배속이 더 커요(3.74×).</li><li>ParallelQA의 LLaMA 행은 LLMCompiler 지연 26.20초가 그 행의 ReAct 15.47초보다 긴데 배속은 2.27×로 적혀 있어요. 기준 시각이 그 행의 ReAct와 다른지는 각주가 작아 확인이 필요해요. <strong>이 칸의 배속은 수업에서 인용하지 않아요.</strong> 숫자는 표에 있으므로 의심만 표시해요.</li><li>비유: 장보기 목록에서 서로 안 기다리는 품목은 두 사람이 동시에 집어요. 밀가루가 있어야 하는 반죽은 그 뒤에 해요. 막히면 목록을 다시 써요. 그게 재계획이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">11</span><h3>복습 네 줄</h3><span class="card-src">슬라이드 53, 54</span></div>
+<div class="md"><ul><li>ReAct: 행동 전 추론이 유용하다.</li><li>Reflexion: 자기 반성은 오늘날 추론 안에 들어간다. (밖으로 꺼내 스스로 채점하게 하면 41장의 함정.)</li><li>CodeAct: 코드는 행동의 좋은 형식이다.</li><li>ReWOO/LLMCompiler: 워크플로 컴파일은 오늘날 주로 병렬 도구 호출로 한다. 계획은 여전히 중요하다.</li><li>때로는 워크플로가 하위 에이전트 오케스트레이션에 아직 쓰인다.<br>슬라이드 54의 그림 크레딧이 Archon 논문(arXiv 2409.15254)으로 돼 있어요. 불릿은 Archon 실험이 아니에요. 다른 논문 번호를 지어 넣지 않아요.</li><li>한 문장으로: 바닥은 ReAct이고, 반성·코드·사전 계획은 그 바닥 위의 서로 다른 설계예요. 계획을 컴파일하면 실행은 다시 Z16의 워크플로에 가까워져요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>31</td><td>절 표지: 추론과 행동</td><td>장면 소개</td></tr><tr><td>32</td><td>도구 외에, 환경과 어떻게 추론할지</td><td>핵심 1</td></tr><tr><td>33</td><td>ReAct, 행동 전에 이유</td><td>핵심 2</td></tr><tr><td>34</td><td>Apple Remote 네 갈래. 정답은 ReAct</td><td>핵심 2</td></tr><tr><td>35</td><td>프롬프팅 대 파인튜닝 막대. 끝값은 근사</td><td>핵심 3 (숫자 생략)</td></tr><tr><td>36</td><td>PaLM-540B. Act 25.7/58.9, ReAct 27.4/60.9</td><td>핵심 3</td></tr><tr><td>37</td><td>Reflexion, 자기 반성</td><td>핵심 4</td></tr><tr><td>38</td><td>평가와 반성을 기억으로</td><td>핵심 4</td></tr><tr><td>39</td><td>팬, 괄호 함수, 작가의 직업</td><td>핵심 4</td></tr><tr><td>40</td><td>시도가 쌓일수록. 궤적보다 반성 문장</td><td>핵심 5 (눈금 생략)</td></tr><tr><td>41</td><td>자기 수정은 GSM8K 91.5를 88.0으로</td><td>핵심 6</td></tr><tr><td>42</td><td>CRITIC. 검증기에 도구. 논문 번호는 이 장에서 미확인</td><td>핵심 7</td></tr><tr><td>43</td><td>CodeAct. 코드가 행동의 형식</td><td>핵심 8</td></tr><tr><td>44</td><td>JSON으로 나라별 가격 조회</td><td>핵심 8</td></tr><tr><td>45</td><td>코드 한 장. Japan 904.0</td><td>핵심 8</td></tr><tr><td>46</td><td>코드가 성공률·턴에서 유리. 끝값은 근사</td><td>핵심 8 (퍼센트 생략)</td></tr><tr><td>47</td><td>계획은 실행을 워크플로로 되돌린다</td><td>핵심 9</td></tr><tr><td>48</td><td>ReWOO. 계획에 관찰이 없다</td><td>핵심 9</td></tr><tr><td>49</td><td>토큰은 줄고 정확도는 오르는 방향</td><td>핵심 9 (좌표 생략)</td></tr><tr><td>50</td><td>LLMCompiler. <code>$1</code> <code>$2</code> 동시 검색, 재계획</td><td>핵심 10</td></tr><tr><td>51</td><td>Derrickson과 Ed Wood. 1.8배</td><td>핵심 10</td></tr><tr><td>52</td><td>점수보다 배속. LLaMA ParallelQA 칸은 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span></td><td>핵심 10</td></tr><tr><td>53</td><td>복습 표지</td><td>장면 소개</td></tr><tr><td>54</td><td>네 줄 복습. 크레딧은 Archon 논문으로 적힘</td><td>핵심 11</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/JC_pLC5EX_w?t=2025" target="_blank" rel="noopener noreferrer">▶ 33:45</a> 에이전트는 다음 단계의 설계가 모델 쪽에 있다. 패턴이 필요한 지점이다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2048" target="_blank" rel="noopener noreferrer">▶ 34:08</a> 1강에서 말한 ReAct를 다시 본다. 행동 전에 이유를 적는다 [35:52].</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2167" target="_blank" rel="noopener noreferrer">▶ 36:07</a> 당시에는 ReAct식 프롬프팅만으로 최고가 아니었고 파인튜닝이 필요했다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2254" target="_blank" rel="noopener noreferrer">▶ 37:34</a> 이 패턴은 이후 거의 모든 에이전트 루프의 바닥이다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2414" target="_blank" rel="noopener noreferrer">▶ 40:14</a> EPM은 일화 기억. 과거 궤적만 보는 선보다, 반성을 적은 선이 높다 [40:36].</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2478" target="_blank" rel="noopener noreferrer">▶ 41:18</a> 기준선을 바르게 두면 자기 수정 프롬프트는 GSM8K와 CommonsenseQA에서 오히려 나빠졌다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2497" target="_blank" rel="noopener noreferrer">▶ 41:37</a> Reflexion이 버티는 이유는 환경 피드백이다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2560" target="_blank" rel="noopener noreferrer">▶ 42:40</a> 근처. 검증기 자체에 도구를 주면 반성이 환경에 닿는다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2779" target="_blank" rel="noopener noreferrer">▶ 46:19</a> JSON 예는 ReAct 에이전트다. 코드는 여러 호출을 한 프로그램으로 묶는다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=3010" target="_blank" rel="noopener noreferrer">▶ 50:10</a> 근처. 계획을 먼저 세우면 관찰을 기다리지 않고 도구를 배치할 수 있다. 예시 고유명사는 자막과 논문 문장을 구분한다.</li><li>[01:16 전후의 복습은 54장] 계획은 여전히 중요하고, 컴파일은 오늘날 주로 병렬 도구 호출로 한다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>ReAct</td><td>Reason + Act. 생각, 행동, 관찰을 번갈아 적는 루프 (Yao 외, 2023)</td></tr><tr><td>HotpotQA</td><td>여러 문서를 이어 답하는 질문 집합. 이 세션의 EM 숫자 자리</td></tr><tr><td>EM</td><td>Exact Match. 답이 기준 문자열과 정확히 맞는 비율</td></tr><tr><td>CoT</td><td>생각만 적고 도구는 없는 연쇄 추론</td></tr><tr><td>Act-only</td><td>이유 없이 도구만 부르는 궤적</td></tr><tr><td>파인튜닝</td><td>가중치를 과제 궤적으로 더 학습시키는 일. 당시 ReAct 최고점의 조건</td></tr><tr><td>Reflexion</td><td>환경의 평가로 반성 문장을 만들어 다음 시도의 컨텍스트에 넣는 패턴</td></tr><tr><td>EPM</td><td>Episodic memory. 과거 궤적을 기억에 둔 조건</td></tr><tr><td>자기 수정</td><td>환경 없이 모델이 자기 답을 다시 보게 하는 프롬프트. 41장에서는 점수가 내려감</td></tr><tr><td>CRITIC</td><td>검증 고리에 위키·계산기·검색을 붙이는 그림. 논문 번호는 이 슬라이드에서 미확인</td></tr><tr><td>CodeAct</td><td>행동을 JSON이 아니라 실행되는 코드로 쓰는 패턴</td></tr><tr><td>JSON 행동</td><td>도구 이름과 인자를 한 번 호출씩 왕복하는 형식</td></tr><tr><td>ReWOO</td><td>관찰 없이 계획을 먼저 세우고, 그다음 실행하는 패턴</td></tr><tr><td>LLMCompiler</td><td>계획의 독립 작업을 병렬로 실행하고, 필요하면 다시 계획</td></tr><tr><td>DAG</td><td>의존만 화살표로 둔 과제 그래프. <code>$1</code>과 <code>$2</code>가 동시에 나갈 수 있음</td></tr><tr><td>컴파일</td><td>여기서는 에이전트의 다음 행동을, 미리 짠 워크플로 실행으로 바꾸는 일</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> Apple Remote 예에서 정답(keyboard function keys)에 닿은 갈래는?<br>(a) 표준 (b) 생각만 (c) 행동만 (d) ReAct</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(d). 표준은 iPod, 생각만은 환각, 행동만은 Finish[yes]로 끝나요. 슬라이드 34.</p></div></details>
+<p><strong>2. (객관식)</strong> PaLM-540B 프롬프팅 표에서 Act와 ReAct의 HotpotQA EM은?<br>(a) 25.7과 27.4 (b) 91.5와 88.0 (c) 막대 근사라 숫자가 없다 (d) 둘 다 60.9</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 25.7 대 27.4, Fever는 58.9 대 60.9예요. 91.5와 88.0은 자기 수정의 GSM8K예요. 슬라이드 35의 막대 끝은 근사라 쓰지 않아요.</p></div></details>
+<p><strong>3. (객관식)</strong> 자기 수정 프롬프트가 GSM8K를 91.5에서 88.0으로 내린 뒤에, Reflexion이 그래도 유효한 이유로 강의가 든 것은?<br>(a) 모델이 더 길어서 (b) 평가가 외부 환경에서 온다 (c) JSON을 쓰기 때문 (d) 파인튜닝을 안 해서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 41. 팬의 환경 피드백, 유닛 테스트 실패처럼 바깥 신호가 반성의 재료예요.</p></div></details>
+<p><strong>4. (객관식)</strong> CodeAct 슬라이드에서 코드 행동이 보여 준 결과 숫자는?<br>(a) Japan 904.0 (b) iPod (c) 1.8x (d) 25.7</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 슬라이드 45의 인쇄값이에요. 1.8x는 LLMCompiler의 지연 배속이에요.</p></div></details>
+<p><strong>5. (객관식)</strong> LLMCompiler가 ReWOO와 다르다고 슬라이드에 빨간 글씨로 적힌 것은?<br>(a) 계획을 하지 않는다 (b) 병렬 실행과 동적 재계획 (c) 코드를 금지한다 (d) 관찰을 계획 중에 넣는다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 시가총액 예에서 <code>$1</code>과 <code>$2</code> 검색이 동시에 나가요. ReWOO의 계획 단계에는 관찰이 없어요.</p></div></details>
+<p><strong>6. (객관식)</strong> 슬라이드 42 푸터의 arXiv 2310.01798을 CRITIC 논문 번호로 외우면 안 되는 이유는?<br>(a) 번호 형식이 틀려서 (b) 그 번호는 앞 장 Huang 자기 수정의 논문이고, CRITIC 전용 번호는 이 장에서 확인되지 않아서 (c) 강사가 번호를 지웠어서 (d) Archon 번호라서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 화면은 표가 아니라 그림이에요. 널리 알려진 다른 번호를 여기 지어 넣지 않아요.</p></div></details>
+<p><strong>7. (서술)</strong> &quot;계획을 세우면 에이전트가 워크플로가 된다&quot;를, 시가총액 예의 <code>$1</code>부터 <code>$4</code>로 설명해 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>모델이 매 관찰 뒤에 다음 도구를 고르는 대신, 검색 둘과 나눗셈과 마지막 문장 생성을 의존 그래프로 먼저 적어요. <code>$1</code>과 <code>$2</code>는 코드가 동시에 실행하고, <code>$3</code>은 그 결과에 의존해요. 다음 단계의 주인이 다시 프로그램 쪽이 됩니다. 의존이 깨지면 다시 계획해요.</p></div></details>
+<p><strong>8. (서술)</strong> 고객 에이전트가 자기 답변을 &quot;한 번 더 검토해서 고쳐&quot;라는 프롬프트만 돌리고 있어요. 이 세션의 두 슬라이드로 위험을 말하고, 대신 넣을 신호를 하나 제안하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>슬라이드 41: 환경 없는 자기 수정은 GSM8K 91.5를 88.0으로 내렸어요. 맞는 답을 의심해서 버릴 수 있어요. 대신 슬라이드 39·42처럼 테스트 실패, 검색 결과, 계산기 같은 바깥 신호를 반성의 입력으로 두세요. 도구 없는 비판은 방향만 조금 움직이고, 도구가 붙은 검증이 더 움직인다는 것이 42장의 그림 방향이에요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li><strong>Yao 외, &quot;ReAct: Synergizing Reasoning and Acting in Language Models.&quot; ICLR 2023.</strong> <a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2210.03629</a>
+<ul><li>왜 읽나: 네 갈래 궤적과 &quot;행동 전 추론&quot;의 원문이에요.</li><li>어디부터: HotpotQA의 Apple Remote 그림. 파인튜닝이 필요했다는 실험 절은 슬라이드 35와 같이 보세요. 막대 끝 숫자는 논문 표를 기준으로 하세요.</li></ul></li><li><strong>Shinn 외, &quot;Reflexion.&quot; NeurIPS 2023.</strong> <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2303.11366</a>
+<ul><li>왜 읽나: 반성을 기억에 넣는 알고리즘과, 궤적만으로는 부족한 이유.</li><li>어디부터: Figure 1의 세 영역. 자기 수정 한계는 Huang 외 arXiv 2310.01798 Table 5와 짝으로 읽으세요.</li></ul></li><li><strong>Wang 외, &quot;Executable Code Actions Elicit Better LLM Agents.&quot; ICML 2024.</strong> <a href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2402.01030</a>
+<ul><li>왜 읽나: JSON 대비 코드의 성공률·턴. 막대 끝은 논문에서 확인하세요.</li></ul></li><li>함께: ReWOO arXiv 2305.18323, LLMCompiler arXiv 2312.04511. 병렬과 재계획이 표로 있는 절.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li><strong>기본 루프는 ReAct로 로그를 남기세요.</strong> 생각, 도구, 관찰이 한 줄씩 남아야 고객에게 &quot;왜 그 버튼을 눌렀나&quot;를 보여줄 수 있어요. 생각 없는 도구 호출은 사고 조사에서 재현이 안 돼요.</li><li><strong>자기 검토 프롬프트를 품질 장치로 팔지 않기.</strong> 환경 신호(테스트, 검색 인용, 스키마 검증)가 없으면 점수가 내려간 표가 있어요. 파일럿 지표에 &quot;재검토 호출 수&quot;만 넣고 정확도를 빼먹지 마세요.</li><li><strong>강한 모델이면 행동을 코드로.</strong> 여러 JSON 왕복은 창을 채우고 턴을 늘려요. 다만 코드 실행은 샌드박스와 권한 목록이 전제예요. Z18의 Pi가 그 전제를 비우는 사례예요.</li><li><strong>알 수 있는 단계는 컴파일.</strong> 시가총액처럼 의존이 보이면 병렬 도구 호출로 지연을 줄여요. 고객 SLA에 &quot;순차 ReAct 대비 배속&quot;을 넣을 때는 표의 점수 열이 거의 같다는 점도 같이 보여 주세요. ParallelQA LLaMA 행의 배속은 확인 전이라 제안서 숫자로 쓰지 마세요.</li><li><strong>반성 문장은 짧게, 출처와 함께.</strong> 궤적 전문 대신 한 줄 교훈을 남기되, 환경이 준 실패 문구를 붙이세요. 근거 없는 교훈은 Z20의 대가 칸과 만나요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z18은 같은 강의의 뒤편이에요. 루프가 길어지면 창이 넘칩니다. 초점과 연속성, 이벤트 로그, 압축, 관찰 가리기, 스킬 파일, 그리고 최소 하네스 Pi를 봐요. 수요일 강의(Z19)는 그 창 밖의 기억입니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z17"><span class="box" aria-hidden="true"></span><span><b>Z17 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z16-five-workflow-patterns" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z16</span><span class="nv-t">워크플로 패턴 다섯 가지</span></a><a href="/t/cs329z/z18-context-and-pi" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z18</span><span class="nv-t">창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L06</span> Agent Design Patterns</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z16-five-workflow-patterns" target="_top"><span class="mono">Z16</span><span class="tt">워크플로 패턴 다섯 가지</span><span class="done-mark" data-done-mark="Z16" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z17-reason-act-patterns" target="_top"><span class="mono">Z17</span><span class="tt">생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</span><span class="done-mark" data-done-mark="Z17" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z18-context-and-pi" target="_top"><span class="mono">Z18</span><span class="tt">창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</span><span class="done-mark" data-done-mark="Z18" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture06.pdf</a> — 슬라이드 31–54</li><li>강의 영상: <a href="https://youtu.be/JC_pLC5EX_w" target="_blank" rel="noopener noreferrer">https://youtu.be/JC_pLC5EX_w</a> (33:45–약 58:00)</li><li>논문: ReAct arXiv 2210.03629, Reflexion arXiv 2303.11366, Huang 외 arXiv 2310.01798, CodeAct arXiv 2402.01030, ReWOO arXiv 2305.18323, LLMCompiler arXiv 2312.04511</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 슬라이드 35·40·46·49의 막대·곡선·산점 좌표는 근사라 숫자를 쓰지 않았어요. 슬라이드 36·41·45·51·52의 표와 Japan 904.0, 1.8x는 인쇄값이에요. CRITIC의 논문 번호는 푸터가 앞 장을 가리켜 확정하지 않았어요. ReWOO 예시 고유명사는 자막과 논문 문장을 대조하지 않았어요. ParallelQA LLaMA 행의 배속 2.27×는 그 행 지연과 어긋나 보여 인용하지 않았어요. 슬라이드 54 그림 크레딧은 Archon 논문으로 적혀 있으나 불릿과 별개예요. 슬라이드 32·38·48의 상자 문구 전량은 픽셀을 다시 열지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

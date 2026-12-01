@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z16 — L06 Agent Design Patterns. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z16 · 워크플로 패턴 다섯 가지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z16">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z16 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>4주차</span><span>L06 Agent Design Patterns</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z16</span>
+      <div>
+        <h1>워크플로 패턴 다섯 가지</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1, 3–30</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/fG_jOGjdrUw" title="Z16 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1, 3–30장</span></a><a href="https://youtu.be/JC_pLC5EX_w?t=16" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:16부터 약 33:42까지</span></a><a href="/slides/cs329z/z16/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>25장면 · 17분 17초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 6강 &quot;Agent Design Patterns and Scaffolds&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z15에서 본 오케스트레이션 틀 위에, &quot;다음 단계를 코드가 정하는 일&quot;을 이름 있는 패턴으로 읽는 세션이에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>설계 패턴이 완성품이 아니라, 환경에 맞게 직접 구워야 하는 반제품인 이유를 말할 수 있다.</li><li>워크플로와 에이전트를 &quot;제어 흐름이 코드에 있는가, LLM에 있는가&quot;로 다시 가르고, 비교 표 네 행을 채울 수 있다.</li><li>프롬프트 연쇄, 라우팅, 병렬화, 오케스트레이터-워커, 평가자-최적화의 그림과 &quot;언제 쓰나&quot;를 각각 한 문장으로 말할 수 있다.</li><li>STORM을 네 패턴의 합성으로 읽고, 개요 단계를 빼면 무엇이 무너지고 어느 칸만 예외인지 표로 설명할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>패턴은 에이전트만의 발명이 아니다</h3><span class="card-src">슬라이드 3</span></div>
+<div class="md"><p>강사 [00:16]: 학부에서 쓰던 소프트웨어 설계 교과서가 오늘의 출발점이에요. Gamma, Helm, Johnson, Vlissides의 <em>Design Patterns</em> (Addison-Wesley, 1994), 머리말은 Grady Booch. 슬라이드 왼쪽은 그 책, 오른쪽은 Singleton의 UML이에요.</p>
+<ul><li><strong>싱글턴이 하는 약속.</strong> 클라이언트가 <code>getInstance()</code>를 불러요. 인스턴스가 없으면 하나 만들고, 있으면 그 하나를 돌려줘요. &quot;이 객체는 세상에 하나뿐&quot;이라는 약속을 코드 구조로 박아 둔 그림이에요.</li><li>강의의 말 [00:24]은 패턴이 &quot;스물세 개, 아니 스물두 개쯤&quot;이라고 망설여요. 슬라이드에는 개수가 없어요. 개수는 외우지 않고, &quot;남이 읽고 이어서 짜기 좋은 구조를 이름 붙인 것&quot;만 가져가요.</li><li>비유: 레고 설명서의 이름 있는 조립법이에요. 바퀴 다는 법은 매번 새로 발명하지 않지만, 어떤 차에 다는지는 직접 정해요.</li><li>그림: 책 표지 스캔과 UML 캡처는 쓰지 않아요. 영상에서는 &quot;하나뿐&quot; 도장과 <code>getInstance</code> 흐름만 새로 그려요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>패턴은 반쯤 구운 반죽이다</h3><span class="card-src">슬라이드 4, 5</span></div>
+<div class="md"><p>Martin Fowler의 문장이에요. &quot;Patterns are half-baked. 늘 직접 완성하고, 자기 환경에 맞게 고쳐야 한다.&quot;</p>
+<ul><li>강사 [00:51]: 패턴은 생각을 안내하지만, 패턴에 기대어 멈추면 안 돼요.</li><li>슬라이드 5: 에이전트를 만들 때는 설계 결정이 많아요. 오늘은 그 결정을 패턴이라는 말로 정리하고, 실무에서는 해법을 자기 문제에 맞게 고쳐요.</li><li>비유: 냉동 크로와상 반죽이에요. 오븐에 넣기 전의 모양은 같아도, 굽는 온도는 가게마다 달라요.</li><li>예: &quot;평가자-최적화&quot;라는 이름만 복사하면, 피드백이 모호한 고객 메일에서 고리만 돌고 돈만 써요. 그 조건은 아래 10절이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>학습 목표와 오늘 지도</h3><span class="card-src">슬라이드 6, 7</span></div>
+<div class="md"><p>목표 세 개예요.</p>
+<ol><li>워크플로와 에이전트의 흔한 설계 패턴을 정의한다.</li><li>에이전트 컨텍스트 관리 패턴을 비교한다. (Z18)</li><li>프로덕션 하네스 예로 Pi 안의 설계 결정을 분석한다. (Z18) 강사 [01:49]: Pi는 확장이 쉬워서 골랐어요.</li></ol>
+<p>오늘 배분(슬라이드 7): 워크플로 대 에이전트 복습 5분, 워크플로 패턴 15분, 추론·행동 20분, 컨텍스트 20분, Pi 10분. 이 세션은 앞의 두 덩어리예요. 추론·행동은 Z17, 컨텍스트와 Pi는 Z18이에요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>제어 흐름은 어디에 있나</h3><span class="card-src">슬라이드 9, 10</span></div>
+<div class="md"><p>세 칸이 왼쪽에서 오른쪽으로 이동해요. 화살표의 뜻은 &quot;누가 다음 단계를 정하는가&quot;가 코드에서 모델로 옮겨 간다는 거예요.</p>
+<div class="table-scroll"><table><thead><tr><th>칸</th><th>다음 단계를 정하는 곳</th><th>슬라이드의 예</th></tr></thead><tbody><tr><td>Model</td><td>더 큰 시스템의 작은 부분</td><td>슬라이드에 적힌 이름 GPT-6 Sol, Claude Fable 5.1. 2026년 10월 강의의 가칭인지 제품명인지는 확인하지 않아요</td></tr><tr><td>Workflow / Compound AI</td><td>프로그램의 논리와 오케스트레이션</td><td>이메일 분류기, 뉴스 피드 요약</td></tr><tr><td>Agent</td><td>AI 모델</td><td>고객 상담 에이전트, 코딩 에이전트</td></tr></tbody></table></div>
+<ul><li>강사 [03:42]: 워크플로는 경로가 미리 있고, 에이전트는 모델이 경로를 골라요.</li><li>슬라이드 10 (LangChain, &quot;how to think about agent frameworks&quot;): 워크플로는 더 예측 가능하고, 에이전트는 더 적응적·유연해요. 축 눈금 숫자는 이 정리에서 확인하지 않았어요. 다시 그릴 때는 가로를 예측 가능성, 세로를 자율성으로 두면 강의 문장과 맞아요.</li><li>비유: 지하철은 노선이 코드처럼 고정돼 있어요. 택시는 기사가 교통을 보고 다음 길을 골라요. 둘 다 목적지에 가요.</li><li>Z03에서 본 &quot;누가 단계를 정하나&quot;와 같은 축이에요. 오늘은 그 축의 왼쪽, 워크플로를 다섯 패턴으로 쪼개요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>같은 이메일도 두 그림이 된다</h3><span class="card-src">슬라이드 11, 12</span></div>
+<div class="md"><ul><li><strong>워크플로.</strong> start → extract → (점선으로 건너뛸 수 있는) pick_emoji → add_to_calendar → end. 칸이 코드에 있어요.</li><li><strong>에이전트.</strong> start → 모델이 도구를 부르는 고리 → <code>__end__</code>. 다음에 무엇을 부를지는 모델이에요.</li><li>강사 [05:11]: 캘린더에 넣는 이메일 처리가, 단계가 박혀 있으면 워크플로고 모델이 도구를 돌리면 에이전트예요.</li></ul>
+<p>비교 표(슬라이드 12):</p>
+<div class="table-scroll"><table><thead><tr><th></th><th>워크플로</th><th>에이전트</th></tr></thead><tbody><tr><td>제어 흐름</td><td>코드</td><td>LLM</td></tr><tr><td>적응</td><td>프로그램된 분기·경로·고리</td><td>관찰을 보고 다음 단계를 고름</td></tr><tr><td>잘 맞는 일</td><td>분명하고 반복되는 구조</td><td>탐색과 유연한 결정</td></tr><tr><td>예</td><td>지원 티켓 분류 → 정책 검색 → 답장 초안</td><td>도구로 조사·해결하며 티켓을 닫기</td></tr></tbody></table></div>
+<p>마지막 문장: <strong>실제 시스템은 둘을 자주 섞어요.</strong></p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>다섯 패턴의 이름</h3><span class="card-src">슬라이드 14, 15</span></div>
+<div class="md"><p>분류의 출발점은 Anthropic의 &quot;Building Effective Agents&quot;예요. 강사 [06:49].</p>
+<div class="table-scroll"><table><thead><tr><th>패턴</th><th>한 줄</th><th>언제</th></tr></thead><tbody><tr><td>프롬프트 연쇄</td><td>큰 일을 작은 LLM 단계로 나눔</td><td>한 번에 시키면 놓치고, 분해가 도움이 될 때</td></tr><tr><td>라우팅</td><td>입력을 분류해 다른 모델·프롬프트·워크플로로 보냄</td><td>경우가 몇 갈래이고, 쉬운 갈래는 싼 모델로 충분할 때</td></tr><tr><td>병렬화</td><td>독립 작업을 동시에, 또는 같은 입력을 여러 번</td><td>측면이 나뉘거나, 여러 표를 모아 집계할 때</td></tr><tr><td>오케스트레이터-워커</td><td>하위 작업의 종류와 개수를 실행 중에 만들어 맡김</td><td>칸 수를 미리 적기 어려울 때</td></tr><tr><td>평가자-최적화</td><td>만들고, 비판하고, 그 출력 위에서 반복</td><td>피드백을 분명히 말할 수 있고, 생성기가 그 말을 반영할 때</td></tr></tbody></table></div>
+<p>강사 [07:18]: 라우팅의 하류는 LLM만이 아니라 워크플로일 수도 있어요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>프롬프트 연쇄: 지연을 주고 정확도를 얻는다</h3><span class="card-src">슬라이드 16</span></div>
+<div class="md"><p>입력 → LLM 단계 1 → 게이트 또는 중간 산출 → LLM 단계 2 → 출력. 상자 색과 게이트의 정확한 라벨은 픽셀을 다시 열어 확인하지 않았어요. 연결은 슬라이드 문장대로예요.</p>
+<ul><li>대가: 호출이 늘어 느려져요. 얻는 것: 각 단계가 한 가지에만 집중해요.</li><li>예: 긴 고객 메일을 한 번에 &quot;분류하고, 일정 뽑고, 답장 써&quot;라고 하면 일정을 빼먹어요. 추출 → 일정 여부 → 답장으로 자르면 중간 산출을 사람이 볼 수 있어요.</li><li>비유: 한 솥에 다 넣는 스튜 대신, 재료를 손질하고 끓이고 간을 보는 순서예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>라우팅: 쉬운 수학은 작은 모델로</h3><span class="card-src">슬라이드 17</span></div>
+<div class="md"><p>분류기 하나에서 여러 하류로 갈라져요. 하류 상자 수는 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.</p>
+<ul><li>모델이 달라도 되고, 경우를 다르게 다루는 프롬프트여도 돼요.</li><li>강의의 예 [10:22]는 말이에요. 슬라이드 17에는 모델 이름이 없어요. 수학 문제의 난이도를 보고, 쉬운 것은 작은 모델(말로는 3B), 어려운 것은 큰 모델(말로는 GPT 5.4)로 보내요. 이름은 예시로만 들어요.</li><li>비유: 병원 접수예요. 열만 있으면 일반 진료, 가슴 통증이면 응급. 모든 환자를 전문의에게 보내지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>병렬화 둘: 나누기, 그리고 여러 표</h3><span class="card-src">슬라이드 18</span></div>
+<div class="md"><ul><li><strong>섹셔닝.</strong> 서로 독립인 일을 동시에. 예: 질의를 안전/불안전으로 표시하면서, 동시에 그 질의에 답해요.</li><li><strong>보팅.</strong> 같은 입력을 여러 번 처리하고 집계기가 결론을 내요. 추론 시점 스케일링의 한 모습이에요.</li><li>호출마다 한 측면에 집중할 수 있어요. 루브릭을 항목별로 나눠 LLM 판정에게 맡기는 이야기가 이 근처의 말이에요. 항목 개수 &quot;열 개&quot;는 말이고 슬라이드 숫자가 아니에요.</li><li>비유: 섹셔닝은 요리와 설거지를 두 사람이 동시에 하는 것, 보팅은 같은 요리에 다섯 명이 점수를 매겨 평균 내는 것이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>오케스트레이터, 그리고 평가 고리가 도는 조건</h3><span class="card-src">슬라이드 19, 20</span></div>
+<div class="md"><ul><li><strong>오케스트레이터-워커.</strong> LLM 하나가 일을 동적으로 쪼개 워커 LLM에게 맡겨요. 병렬화와 비슷하지만, 하위 작업이 실행 중에 생겨요. 빈 캔버스에 칸이 그려지는 그림이에요.</li><li>강의의 예(슬라이드에는 없음): 포토샵을 처음부터 만들게 하면 하위 작업 수를 미리 못 적어요.</li><li><strong>평가자-최적화.</strong> 하나 만들고, 다른 하나가 평가와 피드백을 고리로 줘요. 필요 조건 둘. (1) 분명히 말로 할 수 있는 피드백. (2) 그 피드백을 줄 수 있는 LLM. 생성기가 그 말로 실제로 나아질 수 있는 것도 중요해요.</li><li>강사 [12:56] 근처: 피드백이 모호하거나 생성기가 반영하지 못하면 고리는 돈만 써요.</li><li>비유: 오케스트레이터는 현장 소장이 그날 인부를 부르는 것, 평가 고리는 편집자가 &quot;두 번째 문장이 길다&quot;라고 빨간 펜을 줄 수 있을 때만 고쳐 쓰는 것이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">11</span><h3>STORM: 네 패턴이 한 파이프에</h3><span class="card-src">슬라이드 21–24</span></div>
+<div class="md"><p>슬라이드 21: 실제 시스템은 기본 패턴의 합성이에요. 강사 [14:45]가 보여 주는 예가 STORM (Shao 외, arXiv 2402.14207)이에요.</p>
+<ul><li>데모 질의는 &quot;2024 Hualien City earthquake&quot;. 목차와 위키백과형 글이 나와요. 경로가 대체로 정해져 워크플로로 읽기 좋아요 [15:55].</li><li>파이프(슬라이드 23): 주제 → 관련 글 조사 → 관점 P 식별 → 위키 작성자가 질문 q → 전문가가 질의를 쪼갬 → 검색·거름 → 답 a 합성. 대화와 참고문헌이 쌓여요. 그와 병렬로 초안 개요를 직접 만들고, 다듬어 개요 O가 돼요.</li><li>패턴 주석(슬라이드 24): 바깥은 오케스트레이터-워커(이 경우에는 병렬에 가깝다는 각주), 안쪽은 대략 평가자-최적화, 왼쪽 사슬은 프롬프트 연쇄, 오른쪽 갈래는 병렬화. 관점별 글쓰기는 서로 독립이라 병렬에 가깝다고 강사가 말해요 [18:26].</li><li>비유: 잡지 특집이에요. 취재 데스크가 관점별로 기자를 보내고(병렬), 목차를 먼저 잡고(연쇄), 데스크가 다시 고쳐요(평가).</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">12</span><h3>개요를 빼면 주저앉는다. 한 칸만 예외</h3><span class="card-src">슬라이드 25</span></div>
+<div class="md"><p>1–5 루브릭. †는 최고 베이스라인 oRAG 대비 paired t, p&lt;0.05. 강사는 oRAG를 Oracle RAG, 사람 참고문헌을 쓰는 조건으로 설명해요. 그 풀어쓰기는 말이고, 표의 약어 정의 칸은 이 슬라이드에서 다시 읽지 않았어요.</p>
+<div class="table-scroll"><table><thead><tr><th>시스템</th><th>R-1</th><th>Ent.</th><th>Org.</th><th>Cov.</th></tr></thead><tbody><tr><td>Direct Gen</td><td>25.62</td><td>5.08</td><td>4.60</td><td>4.16</td></tr><tr><td>RAG</td><td>28.52</td><td>7.57</td><td>4.22</td><td>4.08</td></tr><tr><td>oRAG</td><td>44.26</td><td>12.57</td><td>4.79</td><td>4.70</td></tr><tr><td>STORM</td><td>45.82</td><td>14.10†</td><td>4.82</td><td>4.88†</td></tr><tr><td>STORM w/o Outline</td><td>26.77</td><td>7.39</td><td><strong>4.87</strong></td><td>4.37</td></tr></tbody></table></div>
+<p>ROUGE-L, Interest, Relevance도 표에 있어요. 기억할 대비는 이거예요. 개요를 빼면 ROUGE-1이 45.82에서 26.77로, 개체 회상이 14.10에서 7.39로 내려앉아요. <strong>Organization만 4.87로 STORM 4.82보다 높아요.</strong> &quot;STORM이 모든 칸에서 이긴다&quot;는 말과 표가 어긋나면 표를 따라요.</p>
+<ul><li>강사 [24:37]: 개요 단계를 빼면 무너져요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">13</span><h3>Archon: 패턴을 손으로 고르지 않고 검색한다</h3><span class="card-src">슬라이드 26–29</span></div>
+<div class="md"><p>Archon (arXiv 2409.15254)은 추론 시점 기법을 검색해 워크플로를 자동으로 짜는 틀이에요. 출력은 글이 아니라 <strong>아키텍처</strong>예요 [26:20].</p>
+<ul><li>입력: 목표 벤치마크, 추론 호출 예산, 쓸 수 있는 LLM.</li><li>기법: Generator, Fuser, Critic, Ranker, Verifier, Unit Test Generator, Unit Test Evaluator. 호출 비용은 슬라이드 27에 적혀 있어요. 생성기는 후보당 1, 검증기는 후보당 2(추론), 단위 테스트 평가기도 후보당 1.</li><li>가운데는 베이즈 최적화 고리(논문이 Snoek 외 2012를 인용). 제안한 아키텍처의 표본 결과가 다시 최적화기로 돌아와요. 출력 예: 생성 여러 번 → 비판 → 순위 → 융합 → 출력.</li><li>MATH용 배선(슬라이드 28, Figure 15): 생성기 4개(GPT-4o, Llama 3.1 405B, Qwen 2.5 72B, Wizard 8x22B), 각 n=5 → 비판·순위는 Claude 3.5 Sonnet → 퓨저 4개 → 검증 GPT-4o → 마지막 퓨저 Claude 3.5 Sonnet.</li><li>스케일링 그림(슬라이드 29)의 눈금(53, 76, 68.5 같은 읽기)은 근사라 이 노트에 옮기지 않아요. 방향만 말해요. 가로축은 토큰 예산, 세로축은 점수이고, Archon 곡선이 o1 점선과 MoA 파선 위로 올라가는 구간이 있어요. 강사 [29:14]: 정의가 분명한 일, 특히 수학에 잘 맞아요. 요점은 설정에 맞춰 워크플로를 생성하고 최적화할 수 있다는 거예요 [32:42].</li><li>비유: 레시피를 셰프가 고르는 대신, 예산과 심사 기준을 넣고 &quot;오늘 메뉴 구성&quot;을 검색기에 맡기는 주방이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">14</span><h3>복습: 재현하기 쉬운 이유</h3><span class="card-src">슬라이드 30</span></div>
+<div class="md"><ul><li>워크플로는 에이전트보다 재현하고 디버그하기 쉬워요. 단계가 코드에 있으니, 실패한 칸을 집어요.</li><li>다섯 패턴을 다시 적어요.</li><li>실제 워크플로는 이 부품의 더 큰 합성이에요. STORM과 Archon이 그 증거예요.</li><li>강사 [33:42]: 워크플로는 하위 에이전트 오케스트레이션에도 남아요. Z17에서 계획이 실행을 다시 워크플로로 되돌리는 장면을 봐요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지. Diyi Yang, Michael Ryan, John Yang</td><td>이름 라벨만</td></tr><tr><td>2</td><td>크레딧, ICLR 형식, 과제 마감</td><td>제외(행정)</td></tr><tr><td>3</td><td>GoF 책과 Singleton UML</td><td>핵심 1</td></tr><tr><td>4</td><td>Fowler: 패턴은 half-baked</td><td>핵심 2</td></tr><tr><td>5</td><td>설계 결정을 패턴으로, 실무에서는 고친다</td><td>핵심 2</td></tr><tr><td>6</td><td>학습 목표 셋</td><td>핵심 3</td></tr><tr><td>7</td><td>다섯 덩어리 시간 배분</td><td>핵심 3</td></tr><tr><td>8</td><td>절 표지: 워크플로 복습</td><td>장면 소개</td></tr><tr><td>9</td><td>모델 / 워크플로 / 에이전트, 제어 흐름의 이동</td><td>핵심 4</td></tr><tr><td>10</td><td>예측 가능 대 자율. LangChain 스케치</td><td>핵심 4 (눈금 생략)</td></tr><tr><td>11</td><td>이메일: 고정 칸 대 도구 고리</td><td>핵심 5</td></tr><tr><td>12</td><td>비교 표 네 행. 실제 시스템은 섞는다</td><td>핵심 5</td></tr><tr><td>13</td><td>절 표지: 워크플로 패턴</td><td>장면 소개</td></tr><tr><td>14</td><td>Anthropic 글이 분류의 출발점</td><td>핵심 6</td></tr><tr><td>15</td><td>다섯 패턴 이름</td><td>핵심 6</td></tr><tr><td>16</td><td>프롬프트 연쇄. 지연을 주고 정확도</td><td>핵심 7</td></tr><tr><td>17</td><td>라우팅. 쉬운 경우는 약한 모델</td><td>핵심 8</td></tr><tr><td>18</td><td>병렬화: 섹셔닝과 보팅</td><td>핵심 9</td></tr><tr><td>19</td><td>오케스트레이터-워커. 하위 작업이 동적</td><td>핵심 10</td></tr><tr><td>20</td><td>평가자-최적화. 피드백 두 조건</td><td>핵심 10</td></tr><tr><td>21</td><td>실제 시스템은 합성</td><td>핵심 11</td></tr><tr><td>22</td><td>STORM 데모. 화롄 지진 질의</td><td>핵심 11</td></tr><tr><td>23</td><td>STORM 파이프라인</td><td>핵심 11</td></tr><tr><td>24</td><td>같은 그림에 네 패턴 라벨</td><td>핵심 11</td></tr><tr><td>25</td><td>Table 2. 개요 제거와 Organization 예외</td><td>핵심 12</td></tr><tr><td>26</td><td>Archon 검색 고리</td><td>핵심 13</td></tr><tr><td>27</td><td>기법별 호출 비용</td><td>핵심 13</td></tr><tr><td>28</td><td>MATH용 생성·비판·순위·융합·검증</td><td>핵심 13</td></tr><tr><td>29</td><td>토큰 예산 축의 스케일링 곡선</td><td>핵심 13 (근사 눈금 생략)</td></tr><tr><td>30</td><td>복습. 재현·디버그가 쉽다</td><td>핵심 14</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/JC_pLC5EX_w?t=5" target="_blank" rel="noopener noreferrer">▶ 00:05</a> 패턴은 에이전트만의 발명이 아니고, 소프트웨어 공학에 널려 있다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=51" target="_blank" rel="noopener noreferrer">▶ 00:51</a> 패턴은 생각을 안내하지만, 패턴에 기대어 멈추면 안 된다. 직접 완성하고 환경에 맞게 고쳐라.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=229" target="_blank" rel="noopener noreferrer">▶ 03:49</a> 워크플로는 프로그램이 논리와 오케스트레이션을 갖고, 이메일 분류나 뉴스 요약처럼 경로가 미리 있다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=281" target="_blank" rel="noopener noreferrer">▶ 04:41</a> 워크플로는 예측 가능하고, 에이전트는 유연하다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=324" target="_blank" rel="noopener noreferrer">▶ 05:24</a> 제어 흐름, 적응, 잘 맞는 일, 예시 순으로 대조한다. 실제 시스템은 섞인다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=438" target="_blank" rel="noopener noreferrer">▶ 07:18</a> 라우팅은 어느 LLM으로 갈지, 또는 어느 워크플로로 갈지를 고른다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=776" target="_blank" rel="noopener noreferrer">▶ 12:56</a> 근처. 피드백이 모호하거나 생성기가 그 말을 반영하지 못하면 고리는 돈만 쓴다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=955" target="_blank" rel="noopener noreferrer">▶ 15:55</a> STORM은 경로가 대체로 정해져 있어 워크플로로 설명하기 좋다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=1106" target="_blank" rel="noopener noreferrer">▶ 18:26</a> 관점별 글쓰기는 서로 독립이라 병렬에 가깝다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=1477" target="_blank" rel="noopener noreferrer">▶ 24:37</a> 개요 단계를 빼면 무너진다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=1580" target="_blank" rel="noopener noreferrer">▶ 26:20</a> Archon의 출력은 워크플로 아키텍처다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=1962" target="_blank" rel="noopener noreferrer">▶ 32:42</a> 요점은 설정에 맞춰 워크플로를 생성하고 최적화할 수 있다는 것이다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=2022" target="_blank" rel="noopener noreferrer">▶ 33:42</a> 워크플로는 하위 에이전트 오케스트레이션에도 남는다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>설계 패턴</td><td>반복되는 설계 결정에 이름을 붙인 반제품. 환경에 맞게 끝내야 함</td></tr><tr><td>싱글턴(Singleton)</td><td>인스턴스를 하나뿐 두게 하는 생성 패턴. <code>getInstance</code></td></tr><tr><td>제어 흐름(control flow)</td><td>다음 단계를 누가 정하는가</td></tr><tr><td>워크플로</td><td>제어 흐름이 코드에 있는 컴파운드 시스템</td></tr><tr><td>에이전트(이 대비에서)</td><td>제어 흐름이 LLM 결정에 있는 시스템</td></tr><tr><td>프롬프트 연쇄</td><td>큰 일을 단계별 LLM 호출로 나누기. 지연과 정확도를 바꿈</td></tr><tr><td>라우팅</td><td>입력을 분류해 다른 모델·프롬프트·워크플로로 보내기</td></tr><tr><td>섹셔닝</td><td>서로 다른 측면을 병렬 호출로 나누기</td></tr><tr><td>보팅</td><td>같은 입력을 여러 번 뽑아 집계</td></tr><tr><td>오케스트레이터-워커</td><td>하위 작업의 종류와 개수를 실행 중에 만들어 맡기기</td></tr><tr><td>평가자-최적화</td><td>생성과 평가를 고리로 돌리기. 피드백이 말로 분명해야 함</td></tr><tr><td>STORM</td><td>관점을 조사해 위키형 글을 쓰는 워크플로 (Shao 외, 2024)</td></tr><tr><td>oRAG</td><td>표의 베이스라인 이름. 강사는 Oracle RAG로 풀어 말함</td></tr><tr><td>Archon</td><td>예산·벤치마크·모델 목록으로 추론 시점 아키텍처를 검색하는 틀</td></tr><tr><td>베이즈 최적화</td><td>아키텍처 후보를 제안하고 표본 결과로 다음 제안을 고르는 고리</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> Fowler 인용을 이 강의가 에이전트 설계에 적용한 뜻으로 가장 가까운 것은?<br>(a) 패턴을 그대로 복사하면 최적이다 (b) 패턴은 생각을 안내하지만 환경에 맞게 직접 끝내야 한다 (c) 패턴은 논문에만 있고 코드에는 없다 (d) 싱글턴만 에이전트에 쓴다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 4의 half-baked와 슬라이드 5의 &quot;실무에서는 해법을 자기 문제에 맞게 고친다&quot;예요.</p></div></details>
+<p><strong>2. (객관식)</strong> 슬라이드 9에서 워크플로와 에이전트를 가르는 기준은?<br>(a) 정확도 (b) 도구 개수 (c) 다음 단계를 코드가 정하는가, LLM이 정하는가 (d) 모델 이름</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 제어 흐름의 자리예요. Z03 슬라이드 56과 같은 축이에요.</p></div></details>
+<p><strong>3. (객관식)</strong> 안전 분류와 답 생성을 동시에 돌리는 것은 다섯 패턴 중 어디에 가장 가깝나요?<br>(a) 프롬프트 연쇄 (b) 병렬화의 섹셔닝 (c) 라우팅 (d) 평가자-최적화</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 18의 섹셔닝 예예요. 같은 입력을 여러 번 뽑아 집계하는 것은 보팅이에요.</p></div></details>
+<p><strong>4. (객관식)</strong> 평가자-최적화 고리를 돌려도 되는 조건으로 슬라이드 20이 든 것은?<br>(a) 피드백을 분명히 말로 할 수 있고, 그 피드백을 줄 LLM이 있다 (b) 모델이 제일 크다 (c) 하위 작업 수를 미리 모른다 (d) 반드시 다섯 번 반복한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 생성기가 그 피드백으로 실제로 나아질 수 있는 것도 중요해요. 모호하면 돈만 써요.</p></div></details>
+<p><strong>5. (객관식)</strong> STORM w/o Outline 행에서, STORM보다 숫자가 더 높은 칸은?<br>(a) ROUGE-1 (b) Entity Recall (c) Organization (d) Coverage</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). Organization 4.87 대 STORM 4.82. 나머지 자동·사람 지표는 개요를 빼면 내려앉아요. 표를 말보다 우선해요.</p></div></details>
+<p><strong>6. (객관식)</strong> Archon이 내놓는 것은 무엇인가요?<br>(a) 위키 본문 한 편 (b) 생성·비판·순위·융합 같은 기법을 엮은 워크플로 아키텍처 (c) 모델 가중치 (d) 싱글턴 클래스</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 입력은 벤치마크, 호출 예산, 쓸 수 있는 LLM이고, 가운데는 베이즈 최적화 고리예요.</p></div></details>
+<p><strong>7. (서술)</strong> 지원 티켓 &quot;환불 규정이 뭐예요?&quot;를 워크플로 한 줄과 에이전트 한 줄로 각각 설계해 보세요. 어느 쪽을 기본으로 둘지 이유도 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: 워크플로는 분류 → 정책 검색 → 답장 초안처럼 칸을 고정해요. 에이전트는 모델이 검색·계산·에스컬레이션 도구를 관찰을 보고 골라요. 규정이 문서에 있고 경로가 반복되면 워크플로가 예측 가능하고 디버그하기 쉬워요. 규정이 없고 조사가 필요하면 에이전트 쪽이 맞아요. 실제로는 분류까지는 코드, 예외만 에이전트처럼 섞어요.</p></div></details>
+<p><strong>8. (서술)</strong> 오케스트레이터-워커와 병렬화의 섹셔닝은 둘 다 &quot;여러 호출&quot;이에요. 슬라이드가 가르는 차이를 한 문장으로 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>섹셔닝은 독립인 일을 미리 나눠 동시에 돌리고, 오케스트레이터-워커는 하위 작업의 성격과 개수를 실행 중에 만들어요. 포토샵을 처음부터 만들 때 칸 수를 미리 못 적는다는 강의의 예가 후자예요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li><strong>Schluntz &amp; Zhang, &quot;Building Effective AI Agents&quot; (Anthropic, 2024)</strong> <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/building-effective-agents</a> — 다섯 패턴 그림의 출처.
+<ul><li>왜 읽나: 슬라이드 14–20의 분류가 이 글에서 왔어요. 각 패턴의 &quot;쓰지 말아야 할 때&quot;를 원문 문장으로 확인해 보세요.</li><li>어디부터: 워크플로 다섯 패턴이 나란히 나오는 절. 에이전트 절은 Z17에서 다시 만나요.</li></ul></li><li><strong>Shao 외, STORM (arXiv 2402.14207)</strong>.
+<ul><li>왜 읽나: 합성의 구체적인 파이프와 Table 2가 여기 있어요. 개요 제거가 왜 무너지는지 논문의 해석을 표와 같이 보세요.</li><li>어디부터: 파이프라인 그림과 Table 2. Organization 예외를 본문에서 어떻게 말하는지 확인하세요.</li></ul></li><li><strong>Archon (arXiv 2409.15254)</strong>.
+<ul><li>왜 읽나: 패턴을 손으로 고르는 대신 검색하는 쪽의 대표 논문이에요.</li><li>어디부터: Figure 2의 입력·고리·출력. 스케일링 곡선의 정확한 점은 논문 표를 보고, 이 노트의 근사 읽기는 쓰지 않았어요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li><strong>파일럿의 기본값은 워크플로예요.</strong> 고객 업무의 경로가 반복되면, 자유 에이전트보다 다섯 패턴 중 하나로 칸을 고정하는 편이 실패를 재현하기 쉬워요. &quot;어느 칸에서 틀렸나&quot;를 로그로 보여줄 수 있어요.</li><li><strong>라우팅은 비용 설계예요.</strong> 쉬운 갈래를 큰 모델에 전부 보내지 않는 접수 규칙을, 고객과 예외 목록으로 같이 적어요. 강의의 3B·GPT 5.4는 말의 예시일 뿐, 제안서의 모델 이름으로 옮기지 마세요.</li><li><strong>평가 고리는 조건이 맞을 때만.</strong> &quot;더 좋게&quot; 같은 피드백은 고리를 돈으로 바꿉니다. 고객이 빨간 펜으로 쓸 수 있는 문장(빠진 조항, 금지 표현, 길이)이 있을 때만 평가자를 넣어요.</li><li><strong>합성을 한 장으로.</strong> STORM처럼 고객 파이프 위에 패턴 이름 스티커를 붙여 보면, 어디가 병렬이고 어디가 연쇄인지 보안·지연·감사 이야기가 갈라져요.</li><li><strong>패턴 이름을 납품물로 착각하지 않기.</strong> half-baked예요. 고객 환경의 권한, 데이터 위치, 사람이 보는 칸을 적어 패턴을 끝내야 해요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z17에서는 제어 흐름이 모델 쪽으로 넘어가요. 행동 전에 이유를 적는 ReAct, 환경 피드백으로 반성하는 Reflexion, 행동을 코드로 쓰는 CodeAct, 관찰 없이 계획을 먼저 컴파일하는 ReWOO와 LLMCompiler를 봐요. 계획이 실행을 다시 워크플로로 되돌린다는 문장으로 이 세션과 이어져요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z16"><span class="box" aria-hidden="true"></span><span><b>Z16 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z15-graph-harness-temporal" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z15</span><span class="nv-t">LangGraph, 하네스, Temporal과 관측</span></a><a href="/t/cs329z/z17-reason-act-patterns" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z17</span><span class="nv-t">생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L06</span> Agent Design Patterns</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z16-five-workflow-patterns" target="_top"><span class="mono">Z16</span><span class="tt">워크플로 패턴 다섯 가지</span><span class="done-mark" data-done-mark="Z16" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z17-reason-act-patterns" target="_top"><span class="mono">Z17</span><span class="tt">생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</span><span class="done-mark" data-done-mark="Z17" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z18-context-and-pi" target="_top"><span class="mono">Z18</span><span class="tt">창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</span><span class="done-mark" data-done-mark="Z18" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 6 &quot;Agent Design Patterns and Scaffolds&quot;, <a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture06.pdf</a> — 슬라이드 1, 3–30</li><li>강의 영상: <a href="https://youtu.be/JC_pLC5EX_w" target="_blank" rel="noopener noreferrer">https://youtu.be/JC_pLC5EX_w</a> (00:16–약 33:42). 진행은 Michael Ryan</li><li>슬라이드가 링크한 자료: GoF <em>Design Patterns</em> (1994), Singleton 설명 <a href="https://refactoring.guru/design-patterns/singleton" target="_blank" rel="noopener noreferrer">https://refactoring.guru/design-patterns/singleton</a> , Anthropic <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/building-effective-agents</a> , LangChain <a href="https://www.langchain.com/blog/how-to-think-about-agent-frameworks" target="_blank" rel="noopener noreferrer">https://www.langchain.com/blog/how-to-think-about-agent-frameworks</a> , STORM <a href="https://github.com/stanford-oval/storm/tree/NAACL-2024-code-backup" target="_blank" rel="noopener noreferrer">https://github.com/stanford-oval/storm/tree/NAACL-2024-code-backup</a> · arXiv 2402.14207 , Archon arXiv 2409.15254</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: GoF 패턴 개수는 말의 망설임이라 쓰지 않았어요. 슬라이드 9의 모델 이름은 인쇄된 그대로 두었고 실존 제품인지는 확인하지 않았어요. 라우팅의 3B·GPT 5.4, 루브릭 &quot;10개&quot;는 말이라 예시로만 두었어요. oRAG의 Oracle RAG 풀이는 강사의 말이에요. Archon 곡선의 눈금은 근사라 숫자를 옮기지 않았어요. 슬라이드 10, 16–20의 상자 색·정확한 라벨은 픽셀을 다시 열지 않았어요. 포토샵 예는 슬라이드에 없는 강의의 말이에요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

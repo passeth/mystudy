@@ -4,7 +4,7 @@
 
 - 코스 홈: `/t/cs329z` → `/t/cs329z/0000-course-home` 으로 바로 이동 (`content/topics.json`의 `"home"`)
 - 세션: `/t/cs329z/z01-agents-history`, `/t/cs329z/z02-agent-anatomy` … (노트 파일 이름을 소문자로)
-- 슬라이드 강의: `/slides/cs329z/` → `/slides/cs329z/z01/` … (Z01~Z09 묶음, 나머지는 "준비 중")
+- 슬라이드 강의: `/slides/cs329z/` → `/slides/cs329z/z01/` … (Z01~Z18·Z46~Z48 묶음, 나머지는 "준비 중")
 
 이 폴더는 Study_FDE 봇이 쓴 CS329Z 세션 노트를 사이트로 옮길 때 쓰는 **스냅샷과 설정**이에요.
 노트의 원본은 봇 폴더(`/Users/passeth/.orca/bots/study-fde/study/cs329z/`)에 있고, 이 저장소에서는 고치지 않아요.
@@ -37,7 +37,7 @@ git add cs329z-course public/lessons/cs329z public/slides/cs329z public/manifest
 - 원본 없이 화면만 다시 만들 때(스타일·변환기·config 수정 뒤): `npm run cs329z:render`.
 - **가져오는 것:** `README.md`, `sessions/ZNN-*.md` 뿐이에요.
 - **공개 관문:** 세션 노트는 frontmatter `status`가 `draft`가 아니거나(`review`·`done`·`final`) `cs329z.config.json`의
-  `"publish": ["Z01", … "Z09"]` 목록에 있을 때만 가져와요. 나머지는 본문을 저장소에 넣지 않고 코스 홈 목차에 "준비 중"으로만 보여요.
+  `"publish": ["Z01", … "Z18", "Z46", … "Z48"]` 목록에 있을 때만 가져와요. 나머지는 본문을 저장소에 넣지 않고 코스 홈 목차에 "준비 중"으로만 보여요.
   강의를 공개하려면 `publish`에 세션 번호를 더하고(또는 노트 status를 바꾸고) `npm run cs329z:sync`.
 - **공개용 거르기:** 이 저장소는 공개예요. README 스냅샷에는 제목, 원본 링크, 커리큘럼 표, 표 아래 안내, 비공식 안내만 남기고
   제작 흐름(원본 PDF·자막, digest, 생성 도구, 내부 경로) 문구는 빼요. 세션 노트에서는 `digest/`를 가리키는 줄만 빼요. 봇 원본 파일은 그대로예요.
@@ -126,6 +126,6 @@ FDE의 `claude-fde-course/slides-overlay/lecture_nav.*`를 옮긴 사본이에�
 
 ### 용량
 
-Z01~Z09 묶음은 약 78MB(세션당 8~9MB, 대부분 장면 음성 mp3)예요. 51편이면 약 450MB가 돼서 GitHub 권장 1GB의 절반 가까이 되고,
+Z01~Z18·Z46~Z48 묶음은 약 186MB(세션당 약 9MB, 대부분 장면 음성 mp3)예요. 51편이면 약 450MB가 돼서 GitHub 권장 1GB의 절반 가까이 되고,
 git은 다시 만든 mp3를 이력에 계속 쌓아요. 강의가 늘어나기 전에 `audio/`를 객체 저장소(Cloudflare R2, Vercel Blob)로 옮기는 걸 검토하세요.
 - `vercel.json`의 SPA 리라이트는 `slides/`를 제외해요. 없는 슬라이드 파일은 앱 화면이 아니라 404가 돼요.

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z18 — L06 Agent Design Patterns. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z18 · 창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z18">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z18 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>4주차</span><span>L06 Agent Design Patterns</span><span>세션 3/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z18</span>
+      <div>
+        <h1>창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 55–86</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/nh_9tQtyQH8" title="Z18 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 55–86장</span></a><a href="https://youtu.be/JC_pLC5EX_w?t=3536" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>58:56부터 약 1:16:51까지</span></a><a href="/slides/cs329z/z18/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>25장면 · 17분 02초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 6강 뒷부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z17의 루프가 길어지면 창이 넘칩니다. 오늘은 그 창을 초점과 연속성으로 관리하고, 최소 하네스 Pi가 그 조합을 어떻게 쓰는지 봐요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>창이 길어도 필요한 사실을 못 찾는 이유와, 컨텍스트 공학의 두 원칙(초점, 연속성)을 말할 수 있다.</li><li>다섯 수단(이벤트 로그, 메모리 오프로드, 압축, 관찰 가리기, 분리)을 그림으로 구분하고, 서로 섞을 수 있다고 말할 수 있다.</li><li>관찰이 토큰의 대부분인 이유와, 가리기가 항상 이기지는 않는다는 산점도의 방향을 설명할 수 있다.</li><li>Pi가 빼 둔 다섯 가지와, 기본 도구 네 개, 안전장치가 없다는 문장을 고객 대화용으로 옮길 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>컨텍스트 매니저가 모델과 도구 사이에</h3><span class="card-src">슬라이드 55–57</span></div>
+<div class="md"><p>절 이름은 Context Management. 도구 고리만으로는 긴 궤적이 창을 넘쳐요. Context Manager가 모델과 도구 사이에 있어요. 상자 배치의 픽셀은 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.<br>Anthropic의 &quot;Effective context engineering for AI agents&quot;가 이 절의 출발점이에요. 대표 도식의 픽셀은 이 정리에서 다시 열지 않았어요.</p>
+<ul><li>비유: 책상 서랍이 아니라, 책상 위에 지금 볼 서류만 올려 주는 비서예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>바늘 격자: 길다고 남는 것이 아니다</h3><span class="card-src">슬라이드 58</span></div>
+<div class="md"><p>Claude 2.1, 200K 컨텍스트의 needle-in-a-haystack 격자 (Greg Kamradt의 저장소가 출처). 가로는 문맥 길이 1K–200K, 세로는 문서 깊이. 초록은 회수, 빨강은 실패. 칸마다의 색은 지어 내지 않아요. 강의가 읽는 방향만: <strong>문맥이 길어질수록 회수 정확도가 점점 떨어졌어요.</strong><br>깊이 35개, 길이 35개, 깊이 분포는 시그모이드. 문서에 사실을 넣고 찾게 한 뒤 GPT-4가 채점한다는 목표 상자가 있어요.</p>
+<ul><li>강사의 요지: 창이 길다고 필요한 사실이 남는 것은 아니다. 그래서 컨텍스트 공학이 필요해요.</li><li>비유: 창고가 커질수록 상자를 더 쌓지만, 오늘 필요한 나사 한 개는 더 찾기 어려워져요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>두 원칙: 초점, 연속성</h3><span class="card-src">슬라이드 59</span></div>
+<div class="md"><ul><li><strong>Focus.</strong> 지금 일에 필요한 것만 창에 둬요. 역사 전부를 넣을 필요 없어요. 과한 정보는 context-bloat, 창의 부풀림이에요.</li><li><strong>Preserve Continuity.</strong> 요구, 목표, 제약, 진행은 남겨요. 실무적으로는 KV 캐시도 유지한다는 뜻이에요. 캐시를 매 호출마다 버리며 다시 채우지 말라는 공학 메모예요.</li><li>비유: 초점은 책상 위를 비우는 일, 연속성은 오늘 회의의 결정 사항을 포스트잇으로 모니터에 붙여 두는 일이에요. 둘을 동시에 해야 해요. 비우기만 하면 약속을 잊고, 붙이기만 하면 책상이 다시 가득 차요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>다섯 수단</h3><span class="card-src">슬라이드 60–63</span></div>
+<div class="md"><p>강사 [58:56]가 이름을 한 번에 꺼내요.</p>
+<div class="table-scroll"><table><thead><tr><th>수단</th><th>하는 일</th><th>이 세션의 예</th></tr></thead><tbody><tr><td>이벤트 로그</td><td>일어난 일은 불변으로 두고, LLM 입력만 다시 조립</td><td>OpenHands</td></tr><tr><td>메모리 오프로드</td><td>지식을 창 밖 기억에 넣어 가지치기</td><td>MemGPT (수요일에 깊게)</td></tr><tr><td>압축</td><td>이전 추론·행동·관찰을 짧은 설명으로</td><td>요약 한 번, 또는 요약 자체가 에이전트</td></tr><tr><td>관찰 가리기</td><td>오래된 도구 출력을 숨기거나 자름</td><td>코딩 에이전트. 요약 호출이 없음</td></tr><tr><td>컨텍스트 분리</td><td>특정 일은 하위 에이전트·스킬 파일로</td><td>처음에는 목차만</td></tr></tbody></table></div>
+<p><strong>이벤트 로그 (OpenHands, arXiv 2407.16741v3).</strong> LLM 입력을 바꿔도 일어난 일은 보존돼요. 로그는 추가만 되는 불변일 수 있어요. 호출할 때마다 입력을 로그에서 다시 조립해요. 바깥 관찰자가 상태를 보는 훅도 열어요. 강사 [59:16]는 OpenHands를 CMU의 Graham Neubig 쪽 프로젝트이자 스타트업으로 소개해요. 인물과 소속은 말의 소개이고 슬라이드에는 그 이름이 없어요. 도식의 상자 이름은 픽셀 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.</p>
+<ul><li>비유: 회계 장부는 지우지 않고, 오늘 보고할 한 페이지만 다시 뽑아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>서랍으로 빼고, 한 장으로 접기</h3><span class="card-src">슬라이드 64, 65</span></div>
+<div class="md"><p>메모리 오프로드: 도구나 파일로 빼 두면 컨텍스트의 일부를 자를 수 있어요. MemGPT 논문(arXiv 2310.08560)의 유한 창 그림이에요. 수요일 강의(Z19–Z21, 특히 Z20)가 이 창을 해부해요. 강사 [01:02:11]: 오프로드는 수요일에 깊게.<br>압축: LLM이 이전 추론·행동·관찰을 요약해요. 역사를 더 적은 토큰으로 눌러요. 가장 단순한 구현은 요약 한 번 [01:03:44]. 그 요약 단계를 다시 에이전트로 만들 수 있어요 [01:04:04]. 압축 자체가 에이전트적이면 도움이 될 수 있다는 슬라이드 문장이에요.</p>
+<ul><li>비유: 오프로드는 안 쓰는 서류를 서랍에 넣는 것, 압축은 회의 세 시간을 메모 한 장으로 접는 것이에요. 접는 사람이 또 하나의 에이전트일 수 있어요.</li><li>주의: 접기가 지우기가 될 수 있어요. Z19의 받은편지함 이야기가 그 실패예요. 오늘은 &quot;접는다&quot;까지만.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>관찰이 팔십삼 점 구 퍼센트</h3><span class="card-src">슬라이드 66, 67</span></div>
+<div class="md"><p>&quot;The Complexity Trap&quot; (arXiv 2508.21433v3)의 파이. Raw agent 토큰: <strong>Observation 83.9%</strong>, Reasoning 9.6%, Action 6.5%. 인쇄값이에요.<br>그래서 요약 모델을 또 부르지 않고, 오래된 관찰만 잘라 낼 수 있어요. 관찰이 매우 긴 코딩 에이전트에 특히 유용해요. 강사 [01:04:51]: 그 논문은 압축이 오히려 복잡하다고 말하는 쪽이에요.</p>
+<ul><li>비유: 대화의 대부분 부피가 생각의 문장이 아니라, 터미널이 토해 낸 로그예요. 로그를 요약가에게 맡기기 전에, 지난 로그를 가리는 쪽이 싼 경우가 있어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>가리기가 항상 승자는 아니다</h3><span class="card-src">슬라이드 68</span></div>
+<div class="md"><p>세 산점도. 가로는 비용(달러), 세로는 해결률. 검정 동그라미는 raw, 파란 세모는 관찰 가리기, 분홍 네모는 LLM 요약. <strong>좌표는 근사라 숫자를 쓰지 않아요.</strong></p>
+<ul><li>생각하는 모델(Gemini 2.5 Flash Thinking)에서는 raw가 가장 잘 푸는 쪽으로 읽혀요. 가리기는 요약보다 싸고, raw에는 질 수 있어요.</li><li>다른 두 패널에서는 가리기와 요약이 비슷한 해결률에서 겹치고, raw는 더 비싸요.</li><li>강사 [01:06:57]: 가리기는 요약보다 싸고, 생각하는 모델에서는 raw가 더 잘 풀 수도 있다.</li><li>문장으로: 관찰을 가리는 일은 기본 후보이되, 모델이 이미 길게 생각한다면 날것의 로그가 더 나을 수 있어요. 한 설정으로 고정하지 마세요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>분리: 목차만 먼저</h3><span class="card-src">슬라이드 69, 70</span></div>
+<div class="md"><p>하위 에이전트로 컨텍스트를 나누는 도식. 픽셀 라벨은 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>. 정식 분류는 73장의 Isolate 열이에요.<br>점진적 공개: 처음 프롬프트에 모든 도구와 본문을 넣지 않아요. 필요할 때 열어요. 예는 스킬 파일 (Anthropic, equipping agents with skills). 강사 [01:08:40]: PDF 일이 들어올 때만 PDF 스킬을 열어요. [01:10:44] 프롬프트에는 스킬을 어디서 찾는지만 있고, 내용은 아직 없어요. 그 목록은 압축 뒤에도 남는 프롬프트예요 [01:11:08].</p>
+<ul><li>비유: 요리책에 목차만 싱크대에 두고, 빵을 구울 때만 반죽 페이지를 펼쳐요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>다섯은 양립한다. 네 열의 분류</h3><span class="card-src">슬라이드 71–75</span></div>
+<div class="md"><p>슬라이드 71: 이 전략은 모두 양립해요. 지식을 메모리로 뺀 다음 압축할 수 있고, 이벤트 로그로 입력을 만들면서 관찰을 자를 수도 있어요. 실제 시스템은 많은 것, 또는 전부를 조합해요.<br>LangChain 분류(슬라이드 73), 네 열. 빗금 네모는 LLM 컨텍스트.</p>
+<ul><li><strong>Write:</strong> 세션을 넘는 장기 기억, 세션 안 스크래치패드, 세션 안 상태.</li><li><strong>Select:</strong> 관련 도구, 스크래치패드, 장기 기억, 관련 지식을 창으로 고르기.</li><li><strong>Compress:</strong> 요약(관련 토큰만), 자르기(무관한 것을 뺌).</li><li><strong>Isolate:</strong> 상태로 분할, 샌드박스에 두기, 다중 에이전트로 나누기.<br>슬라이드 74의 주석 &quot;This Wednesday&quot;와 &quot;Next Monday&quot;. 수요일은 메모리(쓰기·고르기 쪽), 다음 월요일은 다중 에이전트(나누기)라는 예고로 읽혀요. 주석이 어느 열 위에 정확히 걸렸는지는 픽셀을 다시 보지 않아 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.<br>복습(75): 다섯 패턴, 조합, 그리고 두 원칙(초점, 연속성).</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>Pi: 없는 것이 설계다</h3><span class="card-src">슬라이드 76–79</span></div>
+<div class="md"><p>Pi (pi.dev). 최소 에이전트 하네스. &quot;Adapt Pi to your workflows, not the other way around.&quot; 다른 주류 하네스의 기능은 사람들이 확장으로 올려요.<br><strong>없는 것 다섯:</strong> 하위 에이전트, 권한 확인, 플랜 모드, 에이전트 할 일 목록, 백그라운드 배시.<br>기본으로 켜진 도구는 <strong>read, bash, edit, write</strong>뿐. 다른 도구는 bash의 부분집합이에요. 문서 스크린샷의 부가 UI는 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>예요.</p>
+<ul><li>비유: 만능 칼 네 개만 있는 주방이에요. 슬라이서는 칼의 사용법으로 대체해요. 확장 서랍은 비어 있고, 필요한 사람이 채워요.</li><li>로고의 기하(살구색, 파랑, 노랑)는 슬라이드에 있으나, 영상에서는 블록 글자 Pi만 새로 그려요. 원본 마크를 복제하지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">11</span><h3>고리, 나무, 세 줄의 컨텍스트, 자물쇠 없음</h3><span class="card-src">슬라이드 80–83</span></div>
+<div class="md"><ul><li>루프는 JSON 도구 호출 전에 추론하는 ReAct 스타일. Z17의 바닥이 여기 있어요.</li><li>컨텍스트는 트리로 쌓여요. 이전 가지로 돌아가 다른 대화 스레드를 이어 갈 수 있어요. 그림은 검은 노드, 화살표는 오른쪽, 위·아래 가지가 본줄기에서 곡선으로 나와요.</li><li>컨텍스트 관리 세 줄: (1) 이벤트 로그를 LLM 입력으로 변환 (2) 스킬 파일로 점진적 공개 (3) 압축. 강사가 말한 &quot;첫 항목 ID를 남긴다&quot;는 구현 설명이고, 슬라이드 세 줄에는 없어요. 노트에 설계 사실로 적지 않아요.</li><li>안전: Pi는 그 프로세스와 같은 권한으로 돌아요. 권한 팝업이 없으므로, <strong>보호 없는 항상-자동 모드</strong>로 보라.</li><li>복습: 최소 하네스, 커뮤니티 확장, 도구 네 개, ReAct, 컨텍스트 세 줄, 내장 안전장치 없음.</li><li>강사 [01:16:16], 슬라이드가 아니라 답변: 가장 좋은 모델에는 아주 단순한 하네스가 필요하고, 나쁜 모델에는 더 나은 하네스가 필요하다. &quot;나쁜&quot;은 강의의 말이고, 노트에서는 약한 모델이라고 풀어요.</li><li>비유: 숙련된 요리사는 칼 네 개로 충분하고, 초보에게는 계량컵과 타이머와 잠금이 더 필요해요. 잠금이 없는 주방에 초보를 들이면 사고가 나요. 고객 배포에서 Pi를 그대로 두는 일과, 강한 모델이라는 전제를 분리하세요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">12</span><h3>오늘 강의 다섯 덩어리</h3><span class="card-src">슬라이드 84–86</span></div>
+<div class="md"><p>Workflows vs Agents, 워크플로 패턴, 추론·행동, 컨텍스트, Pi. Z16–Z18이 이 다섯을 나눴어요.<br>다음 시간 문장: 수요일에 기억(Memory)을 이야기하자. 그 강의가 L07, 세션 Z19예요.</p></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>55</td><td>절 표지: 컨텍스트</td><td>장면 소개</td></tr><tr><td>56</td><td>컨텍스트 매니저가 모델과 도구 사이</td><td>핵심 1</td></tr><tr><td>57</td><td>Anthropic 컨텍스트 공학 글</td><td>핵심 1</td></tr><tr><td>58</td><td>Claude 2.1 200K 바늘 격자. 길수록 회수 하락</td><td>핵심 2 (칸 색은 지어 내지 않음)</td></tr><tr><td>59</td><td>초점, 연속성. KV 캐시</td><td>핵심 3</td></tr><tr><td>60–61</td><td>다섯 패턴 이름</td><td>핵심 4</td></tr><tr><td>62–63</td><td>OpenHands 이벤트 로그. 불변, 재조립</td><td>핵심 4</td></tr><tr><td>64</td><td>MemGPT식 오프로드. 수요일 예고</td><td>핵심 5</td></tr><tr><td>65</td><td>압축. 요약이 에이전트일 수 있음</td><td>핵심 5</td></tr><tr><td>66</td><td>관찰 83.9%, 추론 9.6%, 행동 6.5%</td><td>핵심 6</td></tr><tr><td>67</td><td>오래된 관찰을 자른다</td><td>핵심 6</td></tr><tr><td>68</td><td>세 산점도. 생각하는 모델에서 raw가 위</td><td>핵심 7 (좌표 생략)</td></tr><tr><td>69</td><td>하위 에이전트로 분리</td><td>핵심 8</td></tr><tr><td>70</td><td>스킬 파일. 필요할 때 공개</td><td>핵심 8</td></tr><tr><td>71</td><td>전략들은 양립</td><td>핵심 9</td></tr><tr><td>72</td><td>복습 표지</td><td>장면 소개</td></tr><tr><td>73</td><td>LangChain 네 열: 쓰기, 고르기, 압축, 분리</td><td>핵심 9</td></tr><tr><td>74</td><td>수요일 메모리, 월요일 다중 에이전트</td><td>핵심 9 (열 위치는 <span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>)</td></tr><tr><td>75</td><td>다섯 패턴과 두 원칙</td><td>핵심 9</td></tr><tr><td>76–77</td><td>Pi 사례 표지, 최소 하네스</td><td>핵심 10</td></tr><tr><td>78</td><td>없는 것 다섯. 워크플로에 Pi를 맞춘다</td><td>핵심 10</td></tr><tr><td>79</td><td>도구 넷: read, bash, edit, write</td><td>핵심 10</td></tr><tr><td>80</td><td>ReAct 고리, 컨텍스트 트리</td><td>핵심 11</td></tr><tr><td>81</td><td>로그, 스킬, 압축. 첫 항목 ID는 말에만</td><td>핵심 11</td></tr><tr><td>82</td><td>같은 권한, 항상 자동, 팝업 없음</td><td>핵심 11</td></tr><tr><td>83</td><td>Pi 복습</td><td>핵심 11</td></tr><tr><td>84–85</td><td>오늘 다섯 덩어리</td><td>핵심 12</td></tr><tr><td>86</td><td>수요일은 메모리</td><td>다음 세션</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/JC_pLC5EX_w?t=3536" target="_blank" rel="noopener noreferrer">▶ 58:56</a> 컨텍스트 패턴 다섯 이름을 한 번에 꺼낸다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=3556" target="_blank" rel="noopener noreferrer">▶ 59:16</a> OpenHands는 CMU의 Graham Neubig 쪽이고 스타트업으로도 이어졌다고 소개한다. 슬라이드에는 인명이 없다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=3731" target="_blank" rel="noopener noreferrer">▶ 01:02:11</a> 오프로드는 수요일 메모리 강의에서 깊게 다룬다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=3824" target="_blank" rel="noopener noreferrer">▶ 01:03:44</a> 압축의 가장 단순한 구현은 요약 한 번. [01:04:04] 그 요약 단계를 다시 에이전트로 만들 수 있다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=3891" target="_blank" rel="noopener noreferrer">▶ 01:04:51</a> 관찰 가리기 논문은 압축이 오히려 복잡하다고 말하는 쪽이다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=4017" target="_blank" rel="noopener noreferrer">▶ 01:06:57</a> 가리기는 요약보다 싸고, 생각하는 모델에서는 날것이 더 잘 풀 수도 있다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=4120" target="_blank" rel="noopener noreferrer">▶ 01:08:40</a> PDF 일일 때만 PDF 스킬 파일을 연다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=4268" target="_blank" rel="noopener noreferrer">▶ 01:11:08</a> 스킬을 찾는 목록은 압축 뒤에도 남는 프롬프트다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=4293" target="_blank" rel="noopener noreferrer">▶ 01:11:33</a> Pi의 컨텍스트는 이벤트 로그, 점진적 공개, 압축. 첫 항목 ID는 말의 구현 설명이라 세 줄에 없다.</li><li><a href="https://youtu.be/JC_pLC5EX_w?t=4527" target="_blank" rel="noopener noreferrer">▶ 01:15:27</a> 왜 이렇게 좋은가. [01:16:16] 가장 좋은 모델에는 단순한 하네스, 나쁜 모델에는 더 나은 하네스가 필요하다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>컨텍스트 창</td><td>모델이 한 호출에서 보는 토큰의 책상</td></tr><tr><td>context-bloat</td><td>지금 일과 상관없는 정보로 창이 부푸는 일</td></tr><tr><td>초점(Focus)</td><td>지금 필요한 것만 남기기</td></tr><tr><td>연속성(Continuity)</td><td>요구·목표·제약·진행을 남기기. KV 캐시 포함</td></tr><tr><td>KV 캐시</td><td>이미 계산한 주의 키·값을 다시 쓰지 않게 보관하는 장치</td></tr><tr><td>이벤트 로그</td><td>일어난 일의 추가 전용 기록. LLM 입력은 여기서 다시 조립</td></tr><tr><td>오프로드</td><td>지식을 창 밖 기억으로 빼 가지치기</td></tr><tr><td>압축(compaction)</td><td>궤적을 짧은 요약으로 접기. 접기 자체가 에이전트일 수 있음</td></tr><tr><td>관찰 가리기</td><td>오래된 도구 출력을 요약 없이 숨기거나 자르기</td></tr><tr><td>점진적 공개</td><td>본문은 필요할 때 연다. 처음에는 목차·경로만</td></tr><tr><td>스킬 파일</td><td>절차 본문을 담은 파일. PDF 일 때만 PDF 스킬을 연다</td></tr><tr><td>Isolate</td><td>상태, 샌드박스, 하위 에이전트로 컨텍스트를 나누기</td></tr><tr><td>Pi</td><td>최소 하네스. 도구 넷, 없는 기능 다섯, 내장 권한 팝업 없음</td></tr><tr><td>항상-자동</td><td>권한 확인 없이 프로세스 권한으로 도구가 실행되는 상태</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">7문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 슬라이드 59의 두 원칙은?<br>(a) 속도와 비용 (b) 초점과 연속성 (c) 정확도와 안전 (d) 읽기와 쓰기</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 초점은 지금 필요한 것만, 연속성은 목표·제약·진행을 남기는 일. KV 캐시 유지는 연속성 쪽의 공학 메모예요.</p></div></details>
+<p><strong>2. (객관식)</strong> Raw agent 토큰 파이에서 관찰의 비율로 인쇄된 값은?<br>(a) 9.6% (b) 6.5% (c) 83.9% (d) 50%</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 추론 9.6, 행동 6.5, 관찰 83.9. 슬라이드 66.</p></div></details>
+<p><strong>3. (객관식)</strong> 생각하는 모델의 산점도에서 강의가 읽는 방향은?<br>(a) 관찰 가리기가 항상 최고 해결률 (b) 날것이 가리기보다 잘 풀 수 있다 (c) 요약이 항상 가장 싸다 (d) 세 방법이 같은 점이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 좌표 숫자는 근사라 외우지 않아요. 가리기는 요약보다 싸고, 생각하는 모델에서는 raw에 질 수 있어요.</p></div></details>
+<p><strong>4. (객관식)</strong> Pi의 기본 도구로 슬라이드가 든 것은?<br>(a) 브라우저, 검색, 메일, 캘린더 (b) read, bash, edit, write (c) 하위 에이전트와 플랜 모드 (d) 권한 팝업과 할 일 목록</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). (c)와 (d)의 항목은 Pi에 없는 쪽으로 적혀 있어요. 다른 도구는 bash의 부분집합이에요.</p></div></details>
+<p><strong>5. (객관식)</strong> 이벤트 로그의 성질로 옳은 것은?<br>(a) LLM 입력을 바꾸면 과거 사건도 다시 쓴다 (b) 일어난 일은 남기고, 부를 때마다 입력을 로그에서 다시 조립한다 (c) 요약으로 대체해야 불변이 된다 (d) 창 안의 문장만 진실이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 63. 로그는 추가만 되는 불변일 수 있고, 관찰자에게 상태의 훅이 됩니다.</p></div></details>
+<p><strong>6. (서술)</strong> 초점만 지키고 연속성을 버리면, 연속성만 지키고 초점을 버리면 각각 어떤 사고가 나나요? 받은편지함을 예로 들지 말고, 코딩 과제로 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>초점만: 창은 깨끗하지만 테스트 명령, 금지된 파일, 지금까지 고친 함수 이름을 잃어 같은 실패를 반복해요. 연속성만: 터미널 로그 전부가 남아 83.9%처럼 관찰이 창을 채워, 지금 고칠 함수가 묻혀요. 둘을 같이 해야 해요. 로그는 남기되(이벤트 로그), 모델에게 주는 입력에서는 오래된 관찰을 가리거나 접어요.</p></div></details>
+<p><strong>7. (서술)</strong> 고객이 &quot;Pi가 단순해서 우리 사내 배포에 그대로 쓰자&quot;고 합니다. 슬라이드 78과 82로 두 문장 답을 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>없는 것 다섯(하위 에이전트, 권한 확인, 플랜 모드, 할 일 목록, 백그라운드 배시)은 단순함의 이유이자 빈칸이에요. 프로세스가 같은 권한으로 항상 자동 실행되므로, 강한 모델이라는 전제가 아니면 잠금과 사람 확인을 확장으로 채워야 해요. 강의의 말 [01:16:16]은 좋은 모델에 단순한 하네스, 약한 모델에 더 많은 하네스예요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li><strong>Anthropic, &quot;Effective context engineering for AI agents&quot;</strong> <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a>
+<ul><li>왜 읽나: 초점과 부풀림의 원문 어휘예요.</li><li>어디부터: 컨텍스트를 &quot;유한한 주의&quot;로 말하는 절.</li></ul></li><li><strong>LangChain, &quot;Context engineering for agents&quot;</strong> <a href="https://www.langchain.com/blog/context-engineering-for-agents" target="_blank" rel="noopener noreferrer">https://www.langchain.com/blog/context-engineering-for-agents</a>
+<ul><li>왜 읽나: 쓰기·고르기·압축·분리 네 열의 출처. 수요일·월요일 예고와 겹쳐 읽으세요.</li></ul></li><li><strong>OpenHands 이벤트 문서</strong> <a href="https://docs.openhands.dev/sdk/arch/events" target="_blank" rel="noopener noreferrer">https://docs.openhands.dev/sdk/arch/events</a> 와 논문 arXiv 2407.16741. 불변이 왜 감사 로그가 되는지.</li><li><strong>Pi 문서:</strong> 도구 <a href="https://pi.dev/docs/latest/cli#tools" target="_blank" rel="noopener noreferrer">https://pi.dev/docs/latest/cli#tools</a> , 압축 <a href="https://pi.dev/docs/latest/compaction" target="_blank" rel="noopener noreferrer">https://pi.dev/docs/latest/compaction</a> . 슬라이드 81의 세 줄과 맞춰 보세요. 말의 &quot;첫 항목 ID&quot;가 문서에 있는지는 따로 확인하세요.</li><li>관찰 가리기: arXiv 2508.21433. 파이의 83.9%는 슬라이드 인쇄값이고, 산점 좌표는 논문 그림에서 확인하세요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li><strong>책상 정책 두 줄.</strong> 파일럿 설계서에 &quot;지금 호출에 올리는 것&quot;과 &quot;절대 버리지 않는 것&quot;(목표, 금지, 진행)을 나눠 적어요. 하나가 빠지면 부풀거나, 약속을 잊어요.</li><li><strong>사건 장부와 모델 입력을 분리.</strong> 고객 감사팀이 보는 로그는 불변으로 두고, 모델에게 주는 페이지는 다시 조립하세요. 입력을 고쳤다고 과거가 바뀌면 사고 조사가 불가능해요.</li><li><strong>코딩 과제에서는 관찰부터.</strong> 토큰의 83.9%가 관찰이라면, 요약 모델을 더 부르기 전에 오래된 출력을 가리는 실험을 먼저 하세요. 생각하는 모델에서는 날것이 나을 수 있으니 A/B로 확인하세요. 산점도의 근사 좌표는 제안서에 넣지 마세요.</li><li><strong>스킬은 목차로 시작.</strong> 모든 매뉴얼을 시스템 프롬프트에 넣지 말고, 경로만 남기고 본문은 해당 업무에서 여세요. 그 목차는 압축 뒤에도 살아 있어야 해요.</li><li><strong>최소 하네스의 빈칸은 보안 회의 안건.</strong> Pi를 레퍼런스로 보여 주되, 권한 팝업이 없다는 문장을 같은 슬라이드에 붙이세요. 강한 모델이라서 단순한 것이지, 단순해서 안전한 것은 아니에요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z19부터는 수요일 강의, 에이전트 기억이에요. 오늘 창 밖으로 빼 둔 서랍을, 작업·일화·의미·절차 네 칸으로 나눕니다. 규정을 읽고도 지각을 허락하는 장면으로 시작해요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z18"><span class="box" aria-hidden="true"></span><span><b>Z18 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z17-reason-act-patterns" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z17</span><span class="nv-t">생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</span></a><a href="/t/cs329z/z46-issue-pr-pair" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z46</span><span class="nv-t">문제와 정답이 이미 저장소에 붙어 있었다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L06</span> Agent Design Patterns</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z16-five-workflow-patterns" target="_top"><span class="mono">Z16</span><span class="tt">워크플로 패턴 다섯 가지</span><span class="done-mark" data-done-mark="Z16" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z17-reason-act-patterns" target="_top"><span class="mono">Z17</span><span class="tt">생각하고 행동하기: ReAct·Reflexion·CodeAct·ReWOO</span><span class="done-mark" data-done-mark="Z17" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z18-context-and-pi" target="_top"><span class="mono">Z18</span><span class="tt">창을 비우고도 일을 잊지 않기 — 컨텍스트 관리와 Pi</span><span class="done-mark" data-done-mark="Z18" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture06.pdf</a> — 55–86</li><li>강의 영상: <a href="https://youtu.be/JC_pLC5EX_w" target="_blank" rel="noopener noreferrer">https://youtu.be/JC_pLC5EX_w</a> (58:56–약 1:16:51)</li><li>링크: Anthropic 컨텍스트 공학, 스킬 글 <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills</a> , needle <a href="https://github.com/gkamradt/needle-in-a-haystack" target="_blank" rel="noopener noreferrer">https://github.com/gkamradt/needle-in-a-haystack</a> , OpenHands arXiv 2407.16741 · <a href="https://docs.openhands.dev/sdk/arch/events" target="_blank" rel="noopener noreferrer">https://docs.openhands.dev/sdk/arch/events</a> , MemGPT arXiv 2310.08560 , 관찰 가리기 arXiv 2508.21433 , LangChain 컨텍스트 글, Pi <a href="https://pi.dev" target="_blank" rel="noopener noreferrer">https://pi.dev</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 바늘 격자의 칸별 색은 지어 내지 않았어요. 산점도 좌표는 근사라 생략했어요. OpenHands 상자 이름, 56·57·69장의 픽셀 라벨, 74장 주석이 걸린 열은 확인하지 않았어요. Neubig 소속과 &quot;좋은 모델은 단순한 하네스&quot;는 강의의 말이고 슬라이드 문장이 아니에요. 압축이 남기는 첫 항목 ID는 말의 구현 설명이라 적지 않았어요. Pi 로고는 복제하지 않아요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
