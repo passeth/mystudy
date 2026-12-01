@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z06 — L02 LLMs for Builders. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z06 · 추론은 두 속도, 문맥은 설계</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z06">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z06 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>2주차</span><span>L02 LLMs for Builders</span><span>세션 3/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z06</span>
+      <div>
+        <h1>추론은 두 속도, 문맥은 설계</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 119–176</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/tG24vZa3y5s" title="Z06 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 119–176장</span></a><a href="https://youtu.be/Vr1NzH8bT44?t=3140" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>52:20부터 77:47, 프리필 예고부터 박수 전까지</span></a><a href="/slides/cs329z/z06/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>26장면 · 17분 05초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 2강 &quot;LLMs for Builders&quot;의 뒤쪽을 우리말로 정리한 학습 노트예요. 강사는 Michael Ryan이에요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z05에서 어텐션과 학습을 봤다면, 이 세션은 그 모델을 <strong>돌릴 때</strong>의 두 속도와, 에이전트 코어에 <strong>무엇을 넣지 않을지</strong>를 다룹니다.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>프리필과 디코드가 루프라인의 어느 쪽에 서고, 지표가 time to first token과 time per output token으로 갈리는지 말할 수 있다.</li><li>KV 캐시가 왜 디코드 중 커지는지, 앞에 토큰을 끼우면 왜 통째로 무효가 되는지 설명할 수 있다.</li><li>추론 때 토큰을 더 쓰는 방법(생각의 사슬, 추론 모드, 반복 샘플링, 자기 일관성)이 검증기 유무에 따라 어떻게 다른지 고를 수 있다.</li><li>문맥 엔지니어링이 프롬프트 다듬기 위의 층이고, 압축과 재귀 언어 모델이 긴 글의 서로 다른 처방인 이유를 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>GPU는 분기가 아니라 곱셈을 잔뜩 한다</h3><span class="card-src">슬라이드 119–122</span></div>
+<div class="md"><p>추론 섹션은 [52:20]에 프리필과 디코드로 열리고, 강사는 시스템 쪽이라고 예고해요.</p>
+<ul><li>CPU는 산술 논리 장치에 명령을 보내요. GPU는 제어와 분기보다 연산량을 키우고, 같은 곱셈을 많이 던져요. 그림 안 블록 이름은 다시 읽지 않았어요.</li><li><strong>루프라인.</strong> 가로축은 연산 강도(FLOP을 바이트로 나눈 값), 세로축은 도달 가능한 초당 FLOP. 왼쪽 기울기는 대역(GB/s), 무릎 이후 수평은 칩의 최대 FLOP. 점선 왼쪽이 대역 바운드, 오른쪽이 연산 바운드.</li><li>비유: 요리사가 칼질은 빠른데 냉장고에서 재료가 안 오면 손이 놀아요. 재료가 넘치면 칼 속도가 천장이에요. 무릎이 그 경계예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>프리필은 한 번에, 디코드는 한 줄씩</h3><span class="card-src">슬라이드 123–135</span></div>
+<div class="md"><p>예시 문장은 다시 &quot;The class was about&quot;. 에세이 수정 프롬프트는 말에만 있어요 [55:20].</p>
+<ul><li><strong>프리필</strong>은 이미 있는 토큰을 한 번에 처리해요. 가중치와 임베딩을 올린 뒤 행렬 곱이 많아 <strong>연산 바운드</strong>예요. 지표는 <strong>time to first token</strong>, 첫 토큰까지.</li><li><strong>디코드</strong>는 다음 토큰 하나만 새로 계산하는 셈이에요. 칩의 최대 연산을 못 채워 <strong>메모리 바운드</strong>예요. 지표는 <strong>time per output token</strong>, 그다음 토큰마다.</li><li>활성화를 지워도 K와 V는 다음 토큰에 필요해요. 남는 행렬이 Kᵀ와 V이고, 디코드 중 그 메모리가 늘어나는 것이 <strong>KV 캐시</strong>예요. 124–133장은 한 애니메이션이에요.</li><li>루프라인에 라벨을 붙이면 디코드는 기울기(대역) 쪽, 프리필은 수평(연산) 쪽이에요 [57:00].</li><li>비유: 프리필은 두꺼운 서류를 한꺼번에 읽는 시간이고, 디코드는 답을 한 글자씩 받아 적을 때마다 캐비닛을 다시 여는 시간이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>추측 디코딩은 숙제를 검사한다</h3><span class="card-src">슬라이드 136, 137</span></div>
+<div class="md"><p>작은 <strong>초안 모델</strong>이 Once → upon → a → time → there를 잇고, 큰 <strong>타깃 모델</strong>이 그 자리를 병렬로 검사해요. upon, a, time에는 체크, there에는 X. 거절되면 초안은 그 자리부터 다시 잇어요 [58:20].</p>
+<ul><li>greedy라면 그 자리가 최댓값이었는지를 봐요. 로그 확률을 같은 방식으로 비교해요.</li><li>곡선(arXiv 2302.01318)의 중간 밀리초는 <strong>눈금 읽기라 적지 않아요</strong>. 강의가 강조한 방향만 가져가요. 초안 토큰 수를 바꾸면 샘플링 시간이 나아지고, <strong>코드(HumanEval)를 요약(XSum)보다 더 받아들여요</strong>. 코드가 더 압축되고 모델링하기 쉬울 수 있다는 말이에요 [59:20].</li><li>비유: 조수가 문장 초고를 쓰고, 선임이 빨간 펜으로 틀린 칸만 고치는 일이에요. 코드처럼 다음 칸이 뻔한 글은 빨간 펜이 적어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>더 잘 풀려면 추론 때 토큰을 더 쓴다</h3><span class="card-src">슬라이드 138–148</span></div>
+<div class="md"><p>테스트 타임 스케일링은 가중치를 키우는 대신, <strong>답을 내기 전에 토큰을 더 쓰는</strong> 일이에요.</p>
+<ul><li><strong>Chain of Thought</strong> (Wei 등, arXiv 2201.11903). 곧장 답하면 사과 문제가 &quot;The answer is 27&quot;로 틀려요. 과정 few-shot(테니스 공 5+6=11)을 보여 주면 &quot;23 − 20 = 3, 3 + 6 = 9&quot;로 고쳐요. &quot;let's think step by step&quot;도 같은 계열이에요 [60:30].</li><li><strong>추론 모델</strong>은 프롬프트만으로 생각의 사슬을 거는 것보다 길게 생각하도록 학습돼요. 재킷은 80달러에서 25% 올린 뒤 그 가격의 25%를 깎으면 <strong>75달러</strong>예요. &quot;둘 다 25%라 상쇄&quot;는 오답이에요 [61:00].</li><li><strong>Aha.</strong> 표와 팝콘 합이 18달러, 표가 6달러 더 비싸요. 처음에 표를 18로 두었다가 &quot;Wait, that can't be right.&quot; 하고 p+(p+6)=18로 고쳐 <strong>표 12달러</strong>가 돼요 [61:26].</li><li>비용–점수 곡선은 과제당 비용의 실체가 <strong>토큰</strong>이라는 축이에요. 어려운 과제에만 더 쓸 수 있어요 [62:00]. 슬라이드에 인쇄된 모델 이름(GPT-6 Sol/Luna/Astra, GPT-5.6, Claude Opus 5, Claude Fable 5 등)과 중간 %는 <strong>제품 실재와 눈금을 확인하지 않았어요</strong>. 이 노트는 이름을 사실로 단정하지 않고, &quot;사용자가 토큰을 쥐고 있다&quot;만 가져가요.</li><li>노력 조절의 슬라이드 아이디어: 시스템 프롬프트에 low / medium / high. 한 방식은 토큰 수 벌점(λ가 크면 짧게), 다른 방식은 맞으면 +1, 틀리면 0, 틀리고 예산을 넘으면 −1. 아홉 교사(일반 과제·일반 에이전트·코딩 × 높음·중간·낮음)가 학생 하나를 증류해요. Inkling, Kimi K3, GPT-OSS는 <strong>슬라이드 인쇄</strong>이고 제품 실재는 확인하지 않았어요 [62:26]–[62:40].</li><li><strong>반복 샘플링</strong> (Large Language Monkeys, arXiv 2407.21787). 검증기(단위 테스트, 증명, 다수결)가 있으면 많이 뽑아 맞는 하나를 골라요. coverage와 precision이 두 문제예요. pass@k 곡선의 중간 높이는 눈금이라 적지 않아요.</li><li><strong>검증기가 없으면 자기 일관성</strong> (Wang 등, arXiv 2203.11171). 달걀: greedy는 14달러로 틀리고, 샘플 경로는 18, 틀린 26, 18. <strong>다수는 18달러</strong>예요 [64:34]. ARC 곡선의 %는 눈금 읽기라 적지 않아요.</li><li>비유: 계산기가 있으면 여러 번 풀어 맞는 답을 집어 내고, 계산기가 없으면 여럿이 같은 답을 말할 때까지 다시 풀어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>코어에 넣는 계약</h3><span class="card-src">슬라이드 149–159</span></div>
+<div class="md"><p>[65:00]부터는 1강의 에이전트 고리로 돌아와요. 오늘은 코어를 다뤘고, 이제 코어에 넘기는 형식이에요.</p>
+<ul><li>복합 시스템은 <strong>공유 계약</strong>이 필요해요 (BAIR, 2024-02-18). 상자 안 작은 글자는 다시 읽지 않았어요.</li><li><strong>유한 상태 기계</strong> (SGLang, arXiv 2312.07104). <code>{&quot;summary&quot;: &quot;</code>처럼 정해진 덩어리는 FSM이 넣고, 갈림에서만 모델을 불러요. 형식이 맞을 뿐 아니라 더 빨라요 [65:57]–[66:40]. 처리량 차트에서 SGLang 막대는 대개 1.0 근처예요. <strong>다른 막대 높이는 적지 않아요.</strong></li><li><strong>DSPy 시그니처.</strong> 입력 message, 출력 name, email, intent(meeting / intro / follow-up). &quot;I'm Sarah (sarah@acme.co). Meet Thursday?&quot; → Sarah, sarah@acme.co, meeting. 뒤에서는 SGLang 같은 강제와 맞물려요 [67:02]. 강의는 몇 주 뒤 다시 연다고 해요.</li><li>임베딩 위 <strong>작은 분류 헤드</strong>로 긍정·부정을 가를 수도 있어요. 층 이름은 다시 읽지 않았어요.</li><li><strong>System One</strong>은 &quot;요즘 뜨거운 말, 대략 선택지가 있는 분류기&quot;예요. 상태와 행동 문장을 임베딩해 내적하고, 제일 가까운 행동을 골라요. 말의 예는 점프가 이긴다는 방향이에요. <strong>5% / 80% / 15%가 슬라이드에 인쇄됐는지는 확인하지 않았어요.</strong> 회사 구현과 스탠퍼드 블로그 예가 같은지는 강사가 주장하지 않겠다고 해요 [68:20].</li><li><strong>도구 호출</strong> (Toolformer, arXiv 2302.04761). QA는 출판사, 계산기는 400/1400=0.29, 번역은 tortuga→turtle, 위키는 Brown Act. 실무에서는 코드와 bash가 잘 되는 경우가 많고, 그래도 <strong>파싱할 수 있는 형식</strong>이어야 해요 [69:43].</li><li>비유: 계약서의 빈칸만 사람이 채우고, 날짜 형식과 중괄호는 도장이 찍는 일이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>문맥은 다 넣지 않는다</h3><span class="card-src">슬라이드 160–176</span></div>
+<div class="md"><p>프롬프트 엔지니어링은 문장을 다듬던 층이고, <strong>컨텍스트 엔지니어링</strong>은 너무 많은 후보 중에서 무엇을 창에 남길지예요 [70:19]. 슬라이드 크레딧은 Anthropic의 &quot;Effective context engineering for AI agents&quot;. 코스 HTML의 저자 표기(Rajasekaran 등)는 글 서명과 대조하지 않았어요.</p>
+<ul><li>창에 들어가는 예: System Prompt, Message History, Memories, Tool Call Results, Attached Files. 기억 강의는 따로 있어요 [71:00].</li><li><strong>Context rot.</strong> 다 넣지 않는 이유는 성적이 길수록 썩고, 어텐션이 길이 제곱이라 비싸기 때문이에요 [71:36]. OOLONG(arXiv 2511.02817, 슬라이드 인쇄)의 과제 예: 경제 기사가 더 많은 달 세기, 12시간 전사에서 주문 횟수 세기. 노란 선은 문맥이 길어지면 <strong>아래로 내려가요</strong>. &quot;거의 90에서 10%&quot;와 끝점 소수는 <strong>눈금·반올림이라 적지 않아요</strong>.</li><li>문맥을 짓는 단 하나의 방법은 없고, 숙제 1에서 실험한다고만 연결해요. 마감 운영은 이 노트 밖이에요.</li><li><strong>부풀리기 피하기.</strong> Pi는 도구가 read, write, edit, bash뿐이라는 캡션이에요. 말 [73:20]은 시험한 모델마다 Pi가 Terminal-Bench를 더 잘 풀었고 예외는 Claude Fable이라고 해요. 인쇄된 표는 그보다 섬세해요. Fable 행은 Claude Code 성공률 <strong>75.6%</strong>가 Pi <strong>71.1%</strong>보다 높고, 비용은 여러 칸에서 Codex가 Pi보다 싸요. &quot;Pi가 항상 이긴다&quot;로 외우지 않아요.</li><li>관련 기억·파일은 <strong>검색으로 골라</strong> 넣어요. 다음 강의(Z07)예요.</li><li><strong>순서로 이어 붙이기.</strong> &quot;The class was about&quot;의 KV 앞에 &quot;Actually&quot;를 끼우면 위치 임베딩이 전부 밀려 캐시가 무효예요 [74:01]. 문서도 앞에 붙이지 말고 뒤에 이어요.</li><li>바꾼 형식(Markdown이냐 YAML이냐)은 벤치로 시험해요 [75:01].</li><li><strong>압축.</strong> 너무 많이 남기면 곧 다시 압축하고, 너무 많이 버리면 핵심 지시가 사라져요. 받은편지함 전체를 읽히고 &quot;지우기 전에 확인하라&quot;고 했는데, 압축이 그 문장을 지우고 메일이 지워진 예 [75:37].</li><li><strong>재귀 언어 모델</strong>은 다른 철학이에요. 프롬프트를 창에 넣지 않고 환경의 변수로 두고, 앞 100자·분할·하위 호출을 모델이 고른 뒤 필요한 조각만 돌려받아요. arXiv 2512.24601은 <strong>슬라이드 인쇄</strong>이고 논문 실재는 확인하지 않았어요 [76:04].</li><li>OOLONG trec_coarse, 263k 토큰, 인쇄된 막대: GPT-5 <strong>34.2</strong>, GPT-5-mini <strong>23.2</strong>, RLM(GPT-5-mini) <strong>51.1</strong>, RLM(GPT-5) 하위 호출 없이 <strong>40.9</strong>, ReACT+GPT-5+BM25 <strong>30.7</strong>. 작은 모델을 재귀로 감싼 쪽이 큰 모델 단독보다 높아요 [77:11].</li><li>체크리스트 다섯: 언어 모델이란, 구조, 학습, 추론, 에이전트를 위한 LLM. 다음 수업은 수요일 RAG [77:45].</li><li>비유: 책상 위에 서류를 전부 올리면 중요한 쪽지가 묻혀요. 압축은 책상을 치우다 쪽지를 버리는 일이고, 재귀는 책을 변수로 두고 필요한 장만 조수에게 맡기는 일이에요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>119–120</td><td>추론 섹션, 프리필과 디코드</td><td>도입</td></tr><tr><td>121</td><td>CPU 대 GPU. 블록 이름은 미확인</td><td>핵심 1</td></tr><tr><td>122, 134</td><td>루프라인. 134에 Prefill/Decode 라벨</td><td>핵심 1–2</td></tr><tr><td>123</td><td>동시 요청 그림. 축 숫자는 미확인</td><td>접음</td></tr><tr><td>124–133</td><td>프리필에서 Kᵀ V만 남는 단계</td><td>핵심 2, 한 장면</td></tr><tr><td>135</td><td>time to first token / time per output token</td><td>핵심 2</td></tr><tr><td>136–137</td><td>추측 디코딩. 곡선 중간 ms는 안 적음</td><td>핵심 3</td></tr><tr><td>138–141</td><td>생각의 사슬, 재킷 75, Aha 12</td><td>핵심 4</td></tr><tr><td>142–144</td><td>비용은 토큰. 제품명은 인쇄로만</td><td>핵심 4</td></tr><tr><td>145–148</td><td>반복 샘플링, 달걀 18. ARC %는 안 적음</td><td>핵심 4</td></tr><tr><td>149–152</td><td>에이전트 고리, 공유 계약</td><td>핵심 5</td></tr><tr><td>153–154</td><td>FSM. SGLang은 1.0 근처만</td><td>핵심 5</td></tr><tr><td>155–156</td><td>DSPy 시그니처와 프롬프트 속</td><td>핵심 5</td></tr><tr><td>157–158</td><td>분류 헤드, System One. 5/80/15 미확인</td><td>핵심 5</td></tr><tr><td>159</td><td>Toolformer 네 카드</td><td>핵심 5</td></tr><tr><td>160–162</td><td>프롬프트 대 문맥, 창의 다섯 종류</td><td>핵심 6</td></tr><tr><td>163–165</td><td>context rot, 노란 선. 숙제는 한 줄</td><td>핵심 6</td></tr><tr><td>166</td><td>하네스 표. 말은 표를 단순화</td><td>핵심 6</td></tr><tr><td>167</td><td>검색으로 고르기. 다음 강의</td><td>예고</td></tr><tr><td>168–169</td><td>앞에 Actually를 끼우면 캐시 무효</td><td>핵심 6</td></tr><tr><td>170</td><td>형식 선택을 벤치로</td><td>핵심 6</td></tr><tr><td>171</td><td>압축이 지시를 지울 수 있음</td><td>핵심 6</td></tr><tr><td>172–173</td><td>RLM. 51.1 대 34.2</td><td>핵심 6</td></tr><tr><td>174–176</td><td>다섯 탭 요약, 수요일 RAG</td><td>닫기</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/Vr1NzH8bT44?t=3165" target="_blank" rel="noopener noreferrer">▶ 52:45</a> GPU는 분기보다 연산량을 키운다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3420" target="_blank" rel="noopener noreferrer">▶ 57:00</a> 프리필은 첫 토큰까지, 디코드는 출력 토큰마다. 병목이 다르다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3500" target="_blank" rel="noopener noreferrer">▶ 58:20</a> 큰 모델은 작은 모델의 숙제를 검사하고, 거절되면 그 자리부터 다시 잇는다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3560" target="_blank" rel="noopener noreferrer">▶ 59:20</a> 코드를 요약보다 더 받아들인다. 더 예측 가능할 수 있다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3686" target="_blank" rel="noopener noreferrer">▶ 61:26</a> &quot;Wait, that can't be right&quot;가 실수를 덜 굳힌다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3720" target="_blank" rel="noopener noreferrer">▶ 62:00</a> 비용 축의 실체는 토큰이고, 사용자가 쥐고 있다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4000" target="_blank" rel="noopener noreferrer">▶ 66:40</a> 정해진 토큰은 모델이 치지 않아도 되고, 그래서 더 빠르다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4100" target="_blank" rel="noopener noreferrer">▶ 68:20</a> 공개 예와 회사 구현이 같은지는 주장하지 않겠다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4296" target="_blank" rel="noopener noreferrer">▶ 71:36</a> 다 넣지 않는 이유는 context rot이고, 어텐션이 제곱이라 비싸다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4441" target="_blank" rel="noopener noreferrer">▶ 74:01</a> 앞에 끼우면 위치 임베딩이 바뀌어 KV 캐시가 무효다. 뒤에 이어라.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4537" target="_blank" rel="noopener noreferrer">▶ 75:37</a> 압축이 &quot;지우기 전에 확인하라&quot;를 지웠다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=4631" target="_blank" rel="noopener noreferrer">▶ 77:11</a> 재귀로 감싼 작은 모델이 51.1로, 큰 모델 단독 34.2를 넘는다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>한국어</th><th>한 줄</th></tr></thead><tbody><tr><td>Prefill</td><td>프리필</td><td>이미 있는 토큰을 한 번에 처리. 연산 바운드</td></tr><tr><td>Decode</td><td>디코드</td><td>다음 토큰을 한 칸씩. 메모리 바운드</td></tr><tr><td>Roofline</td><td>루프라인</td><td>대역 천장과 연산 천장이 만나는 그림</td></tr><tr><td>Time to first token</td><td>첫 토큰까지</td><td>프리필의 지표</td></tr><tr><td>Time per output token</td><td>출력 토큰마다</td><td>디코드의 지표</td></tr><tr><td>KV cache</td><td>케이브이 캐시</td><td>다음 토큰을 위해 남겨 둔 K와 V. 길이에 비례</td></tr><tr><td>Speculative decoding</td><td>추측 디코딩</td><td>작은 모델이 초안을 쓰고 큰 모델이 검사</td></tr><tr><td>Test-time scaling</td><td>테스트 타임 스케일링</td><td>추론 때 토큰을 더 써 점수를 올리는 일</td></tr><tr><td>Chain of thought</td><td>생각의 사슬</td><td>답을 내기 전에 과정을 생성</td></tr><tr><td>Self-consistency</td><td>자기 일관성</td><td>검증기 없이 여러 경로의 다수결</td></tr><tr><td>FSM</td><td>유한 상태 기계</td><td>정해진 출력 토큰을 모델 대신 넣는 장치</td></tr><tr><td>Context engineering</td><td>문맥 엔지니어링</td><td>창에 무엇을 남길지의 설계</td></tr><tr><td>Context rot</td><td>문맥 부패</td><td>길수록 성적이 떨어지는 현상</td></tr><tr><td>Compaction</td><td>압축</td><td>긴 창을 요약해 줄이는 일. 지시를 지울 수 있음</td></tr><tr><td>RLM</td><td>재귀 언어 모델</td><td>프롬프트를 변주로 두고 조각을 하위 호출</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 루프라인에서 프리필과 디코드의 위치로 강의가 붙인 라벨에 가까운 것은?<br>(a) 둘 다 대역 기울기 (b) 디코드는 대역 쪽, 프리필은 연산 천장 쪽 (c) 프리필은 대역, 디코드는 연산 (d) 둘 다 무릎과 무관</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 134장. 프리필은 행렬 곱이 많아 연산 바운드, 디코드는 캐시를 끌어오느라 메모리 바운드예요.</p></div></details>
+<p><strong>2. (객관식)</strong> time to first token과 time per output token이 각각 재는 것은?<br>(a) 학습 손실, 검증 손실 (b) 프리필, 디코드 (c) 빔 폭, 온도 (d) 압축 전, 압축 후</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 135장과 [57:00]. 첫 토큰까지가 프리필, 그다음 토큰마다가 디코드예요.</p></div></details>
+<p><strong>3. (객관식)</strong> 추측 디코딩에서 there에 X가 붙으면?<br>(a) 초안 전체를 버리고 학습을 다시 한다 (b) 타깃이 그 자리를 거절하고 초안은 거기부터 다시 잇는다 (c) 온도를 2로 올린다 (d) KV 캐시를 앞에 끼운다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [58:20]. 큰 모델이 작은 모델의 초안을 검사해요. 곡선의 밀리초는 눈금이라 정답 근거로 쓰지 않아요.</p></div></details>
+<p><strong>4. (객관식)</strong> 재킷이 80달러에서 25% 오른 뒤, 새 가격의 25%가 할인되면 최종 가격은?<br>(a) 80 (b) 100 (c) 75 (d) 60</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 80×1.25=100, 100×0.75=75. &quot;퍼센트가 같으니 상쇄&quot;는 전통 풀이가 잡는 오답이에요.</p></div></details>
+<p><strong>5. (객관식)</strong> 검증기가 없을 때 달걀 문제에서 자기 일관성이 고르는 금액은?<br>(a) greedy의 14달러 (b) 틀린 경로 26달러 (c) 다수인 18달러 (d) 표값 12달러</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 경로가 18, 26, 18이면 18. 12달러는 팝콘·표 문제의 표값이에요. 문제를 섞지 마세요.</p></div></details>
+<p><strong>6. (객관식)</strong> &quot;Actually&quot;를 문장 앞에 끼우면 KV 캐시에 생기는 일은?<br>(a) 아무 일도 없다 (b) 위치 임베딩이 밀려 캐시가 무효가 된다 (c) 캐시가 상수 크기로 줄어든다 (d) 온도만 바뀐다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 168–169장, [74:01]. 뒤에 이어 붙이는 쪽이 캐시를 살려요.</p></div></details>
+<p><strong>7. (서술)</strong> OOLONG trec_coarse 263k에서 RLM(GPT-5-mini), GPT-5, 하위 호출 없는 RLM(GPT-5)의 인쇄된 점수를 적고, 압축과 무엇이 다른지 한 줄로 말하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>51.1, 34.2, 40.9. 압축은 창 안을 요약해 지우고, RLM은 프롬프트를 변수로 둔 채 필요한 조각만 하위 호출해요. arXiv 번호의 실재는 확인하지 않았어요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 받은편지함 에이전트가 &quot;삭제 전 확인&quot; 지시를 잊고 메일을 지워요. 이 세션의 두 처방(압축의 위험, 재귀 또는 뒤에 잇기) 중 무엇을 먼저 의심할지 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: 창이 길어 압축이 돌았다면, 그 지시가 요약에서 빠졌는지가 첫 의심이에요 [75:37]. 문서를 앞에 끼워 캐시를 깨고 다시 채우는 설계도 같이 봐요. 재귀는 책 전체를 창에 넣지 않는 다른 철학이고, 검색으로 관련 조각만 넣는 방법은 다음 강의예요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>2강의 세 번째 공식 읽기: Anthropic, &quot;Effective context engineering for AI agents&quot; (슬라이드 161 크레딧). 왜: 프롬프트 다듬기와 창에 무엇을 남길지를 강의보다 한 단계 깊게. 어디부터: 한 턴의 가위와, 후보 구름에서 작은 창으로 고르는 그림.</li><li>생각의 사슬이 궁금하면 Wei 등, arXiv 2201.11903의 사과 예만. 추측 디코딩의 방향은 슬라이드 136의 체크와 X로 충분하고, 137장 곡선의 밀리초는 눈금이에요.</li><li>코스 HTML이 이 글을 Rajasekaran 등으로 적는지와, 글 페이지 서명이 같은지는 대조하지 않았어요. 슬라이드가 안내하는 글 제목으로 찾으세요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>지연을 한 숫자로 말하지 마세요. 첫 토큰까지(프리필, 연산)와 그다음 토큰마다(디코드, 메모리)를 나눠 재야 예산이 보여요. 긴 시스템 프롬프트는 프리필을, 긴 답은 디코드를 먹어요.</li><li>대화 도중에 문서를 맨 앞에 붙이는 습관은 KV 캐시를 버립니다. 뒤에 이어요. 형식이 정해진 JSON은 FSM에 맡기고, 모델은 빈칸만 채우게 하세요.</li><li>검증기(테스트, 스키마)가 있으면 반복 샘플링, 없으면 다수결. 추론 모드로 토큰을 더 쓰는 일은 어려운 과제에만 켜는 예산이에요.</li><li>도구는 많이 진열하기보다, 읽고 쓰고 고치고 셸을 쓰는 작은 집합이 슬라이드의 출발점이에요. 표는 &quot;항상 그 하네스가 이긴다&quot;가 아니에요. Fable 행은 Claude Code 성공률이 Pi보다 높아요.</li><li>긴 메일·로그는 전부 넣지 말고, 다음 세션의 검색으로 고르거나, 압축 때 지워지면 안 되는 문장을 따로 고정하세요. 재귀는 프롬프트를 변수로 두는 다른 설계예요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z07 &quot;유창함 옆에 증거를 붙이다&quot;에서는 수요일 RAG로 넘어가요. 모델만의 추측과, 대기 로그처럼 지금 가진 증거에 기댄 답이 어떻게 다른지, 검색기 다음 독자라는 파이프부터 봐요. 한 번 되는 데모는 점수가 낮고, 데이터는 먼저라는 문장만 프로젝트에서 가져와요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z06"><span class="box" aria-hidden="true"></span><span><b>Z06 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z05-attention-and-training" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z05</span><span class="nv-t">어텐션은 다시 보기, 선형은 요약 카드</span></a><a href="/t/cs329z/z07-rag-evidence" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z07</span><span class="nv-t">유창함 옆에 증거를 붙이다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L02</span> LLMs for Builders</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z04-next-token-decoding" target="_top"><span class="mono">Z04</span><span class="tt">언어 모델은 다음 토큰의 확률표다</span><span class="done-mark" data-done-mark="Z04" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z05-attention-and-training" target="_top"><span class="mono">Z05</span><span class="tt">어텐션은 다시 보기, 선형은 요약 카드</span><span class="done-mark" data-done-mark="Z05" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z06-inference-context" target="_top"><span class="mono">Z06</span><span class="tt">추론은 두 속도, 문맥은 설계</span><span class="done-mark" data-done-mark="Z06" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 2, <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture02.pdf</a> — 슬라이드 119–176</li><li>강의 영상: <a href="https://youtu.be/Vr1NzH8bT44" target="_blank" rel="noopener noreferrer">https://youtu.be/Vr1NzH8bT44</a> (52:20–77:47)</li><li>슬라이드가 크레딧으로 적은 글·논문(방향만): NERSC roofline, Hugging Face의 프리필·디코드 글, Wei 등 2201.11903, Wang 등 2203.11171, Large Language Monkeys 2407.21787, SGLang 2312.07104, Toolformer 2302.04761, Anthropic context engineering, OOLONG 2511.02817(인쇄), Recursive LMs 2512.24601(인쇄)</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 121·123·152·157장 그림 내부 라벨, 추측 디코딩 곡선의 밀리초, pass@k와 ARC와 142장 비용 곡선의 중간 눈금, OOLONG 말의 &quot;거의 90에서 10%&quot;, System One의 5/80/15가 인쇄됐는지, SGLang에서 1.0 근처가 아닌 막대, GPT-6·Inkling·Kimi K3·GPT-OSS·OOLONG·RLM 번호의 슬라이드 밖 실재, 코스 HTML 저자명과 글 서명의 일치. 하네스 말은 표를 단순화하므로 인쇄된 Fable 75.6 대 Pi 71.1과 &quot;비용은 여러 칸에서 Codex가 싸다&quot;만 적었어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

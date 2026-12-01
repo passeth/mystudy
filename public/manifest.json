@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T10:54:08.798Z",
+  "generatedAt": "2026-12-01T12:42:26.029Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1052,6 +1052,42 @@
           "title": "Z03 · 워크플로 vs 에이전트, 컴파운드 AI(RAG·도구·MCP), 그리고 남은 과제",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z03 — L01 What Are Agentic Systems. 비공식 학습 노트.",
           "file": "lessons/cs329z/z03-workflows-compound-challenges.html"
+        },
+        {
+          "id": "z04-next-token-decoding",
+          "title": "Z04 · 언어 모델은 다음 토큰의 확률표다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z04 — L02 LLMs for Builders. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z04-next-token-decoding.html"
+        },
+        {
+          "id": "z05-attention-and-training",
+          "title": "Z05 · 어텐션은 다시 보기, 선형은 요약 카드",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z05 — L02 LLMs for Builders. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z05-attention-and-training.html"
+        },
+        {
+          "id": "z06-inference-context",
+          "title": "Z06 · 추론은 두 속도, 문맥은 설계",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z06 — L02 LLMs for Builders. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z06-inference-context.html"
+        },
+        {
+          "id": "z07-rag-evidence",
+          "title": "Z07 · 유창함 옆에 증거를 붙이다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z07 — L03 RAG. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z07-rag-evidence.html"
+        },
+        {
+          "id": "z08-chunking-hnsw",
+          "title": "Z08 · 무엇을 저장하고 어떻게 찾나",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z08 — L03 RAG. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z08-chunking-hnsw.html"
+        },
+        {
+          "id": "z09-retrievers-agentic-rag",
+          "title": "Z09 · 점수, 그리고 검색을 행동으로",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z09 — L03 RAG. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z09-retrievers-agentic-rag.html"
         }
       ]
     }

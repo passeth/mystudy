@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z08 — L03 RAG. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z08 · 무엇을 저장하고 어떻게 찾나</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z08">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z08 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>2주차</span><span>L03 RAG</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z08</span>
+      <div>
+        <h1>무엇을 저장하고 어떻게 찾나</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 22–38</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/4OJmEdQkuyI" title="Z08 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 22–38장</span></a><a href="https://youtu.be/psLc-46GqY0?t=1446" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>24:06부터 48:36, 인덱싱을 마친다고 말하는 시점까지</span></a><a href="/slides/cs329z/z08/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>25장면 · 17분 13초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z 3강 RAG의 인덱싱 블록을 우리말로 정리한 학습 노트예요. 강사는 Diyi Yang이에요. 비공식 학습 자료예요. Z07이 증거를 왜 붙이는지였다면, 이 세션은 <strong>벡터의 단위</strong>와 <strong>수백만 개에서 찾는 길</strong>입니다.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>한 벡터가 덮는 단위가 단어, 문맥 토큰, 청크, 이미지, 그래프 노드로 다를 수 있다고 말할 수 있다.</li><li>같은 글을 고정 길이, 겹침, 제목으로 자르면 경계의 문장이 어떻게 달라지는지 보여줄 수 있다.</li><li>문맥을 앞에 붙이는 방법과, 문서를 먼저 인코딩하고 늦게 자르는 방법의 비용을 구분할 수 있다.</li><li>무차별 검색이 \(O(Nd)\)인 이유와, HNSW가 얇은 위층에서 내려오며 홉이 대략 \(\log N\)이라고 강사가 고친 말을 설명할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>벡터의 단위가 먼저다</h3><span class="card-src">슬라이드 22, 23</span></div>
+<div class="md"><p>인덱싱으로 넘어가는 목차 반복은 새 주장이 없어요. [24:06]부터 임베딩 표예요.</p>
+<ul><li>Static word: word2vec, GloVe. 단어 타입마다 벡터 하나. CS224N에서 다룬 층이라고 강사가 말해요.</li><li>Contextual: BERT, RoBERTa. 문맥 속 토큰. <strong>bank</strong>가 금융인지 강둑인지가 갈려요 [24:26].</li><li>Passage: Sentence-BERT, DPR, E5. 단어가 아니라 텍스트 조각.</li><li>Multimodal: CLIP. 텍스트와 이미지가 같은 공간.</li><li>Graph: node2vec, GNN. 노드 또는 관계.</li><li>좋은 벡터만으로는 부족해요. 검색에는 <strong>코사인 또는 내적</strong>이 필요하고, 그 단순한 비교가 잘 돼야 해요 [약 25:30].</li><li>비유: 주소를 동 단위로 적을지, 호수까지 적을지, 건물 출입구만 적을지가 먼저예요. 비교 자(코사인)는 그다음이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>너무 작으면 맥락이 없고, 너무 크면 평균이다</h3><span class="card-src">슬라이드 24, 25</span></div>
+<div class="md"><p>청킹이 검색의 기본 단위예요. 자막의 trunking은 chunking으로 들어요.</p>
+<ul><li>Fixed-size. 예는 100–500 토큰. 너무 작으면 벡터에 문맥이 없고, 너무 크면 한 벡터가 여러 주제를 평균 내요 [26:44].</li><li>Overlap 10–20%. 경계에서 문장이 사라지지 않게 [27:20].</li><li>Semantic: 문장·절 같은 논리 경계. Context-enriched: 메타데이터나 요약을 같이. AI-driven: LLM이 끊김을 찾음. 링크는 Databricks의 청킹 안내 글.</li><li>같은 글, 세 갈래. 원문은 슬라이드의 <strong>예시 문장</strong>이에요. &quot;Grading. The project milestone is due Week 6, Thursday 11:59pm. …&quot; 강사는 정확한 일정은 웹사이트를 보라고 해요. <strong>코스의 실제 마감으로 옮기지 마세요.</strong>
+<ul><li>고정 길이(예 50토큰)는 시각이 경계에서 끊겨요. Thursday / 11:59pm.</li><li>겹침은 &quot;Thursday 11:59pm&quot;이 앞 조각의 끝이면서 뒤 조각의 시작.</li><li>제목으로 자르면 Milestone, Late days, Final report가 한 블록으로 남아요 [28:35].</li></ul></li><li>비유: 편지를 한 줄 길이로 자르면 날짜가 두 동강 나고, 문단으로 자르면 날짜가 문단 안에 남아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>삼 퍼센트만으로는 회사가 안 보인다</h3><span class="card-src">슬라이드 26–29</span></div>
+<div class="md"><ul><li>청크만: &quot;The company's revenue grew by 3% over the previous quarter.&quot;</li><li>문맥을 붙이면: &quot;From ACME Corp's Q2 2023 SEC filing; Q1 2023 revenue was $314M.&quot; 그 뒤에 같은 3% 문장. 질의는 ACME의 2023년 2분기 성장률 [29:39].</li><li>Contextual retrieval (Anthropic 엔지니어링 글의 도식을 새로 그림). 코퍼스를 청크로 나누고, <strong>청크마다</strong> 문서 전체를 보여 준 뒤 짧은 문맥을 받아요. 주석은 Claude가 <strong>50–100 토큰</strong>. 그 문맥을 청크 앞에 붙이고, <strong>임베딩 길과 BM25 길에 둘 다</strong> 넣어요. 임베딩은 뜻, BM25는 정확한 숫자·고유명. 결과를 합쳐요 [31:01].</li><li>프롬프트는 문서 전체, 청크, 그리고 &quot;검색이 잘 되도록 짧은 문맥만 답하고 다른 말은 하지 말라&quot;예요. 한 줄씩 읽지는 않아요.</li><li>실패율, 상위 20 안에 맞는 문서가 없는 비율. <strong>낮을수록 좋아요.</strong> 표준 임베딩 <strong>5.7%</strong>, 임베딩+BM25 <strong>5.0%</strong>, 문맥 임베딩 <strong>3.7%</strong>, 문맥 임베딩+문맥 BM25 <strong>2.9%</strong> [33:26].</li><li>비유: &quot;매출이 3% 늘었다&quot;는 쪽지만 주면 어느 회사인지 모르고, 쪽지 머리에 회사와 분기를 도장 찍으면 서랍을 찾아요. 도장을 뜻 서랍과 철자 서랍에 둘 다 넣어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>식빵을 먼저 굽고 자른다</h3><span class="card-src">슬라이드 30, 31</span></div>
+<div class="md"><p>Late chunking (Günther 등, 2024).</p>
+<ul><li>Naive는 청크를 따로 임베딩해요. 서로 독립, 도식의 X.</li><li>Late는 <strong>문서 전체</strong>를 긴 문맥 인코더에 먼저 넣고, 그다음 청크 구간의 토큰 벡터를 평균(mean-pool)해요. 조건부 임베딩, 체크. LLM을 청크마다 부르지 않고, 청크에 토큰을 더하지 않아요. 문맥은 벡터 안에 실려요 [35:00].</li><li>표의 인쇄 평균: 256토큰에서 naive AVG <strong>52.2</strong>, late <strong>54.0</strong>. 문장 경계 5문장에서 <strong>52.4</strong> 대 <strong>54.3</strong>.</li><li>말 [36:02]: 이득은 <strong>청크가 작을 때 가장 커요.</strong> 막대(WikiMultiHopQA, SummScreenFD, QMSum)의 칸 높이는 눈금이라 적지 않아요. 크기 8에서 간격이 크고 512에서 좁아진다는 방향만. NFCorpus J2s 23.5→30.0 같은 칸은 표에 인쇄돼 있어요. 작은 청크에서 초록(late)이 더 올라가는 예로 하나만 기억해도 돼요.</li><li>비유: 나이브는 조각을 따로 구워 빵 맛을 잃고, 레이트는 식빵을 먼저 구운 뒤 자릅니다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>나무는 위로, 화살표는 잎에</h3><span class="card-src">슬라이드 32, 33</span></div>
+<div class="md"><p>RAPTOR. 슬라이드는 Sarthi 등 <strong>2025</strong>. 널리 인용되는 논문은 2024년 arXiv 2401.18059예요. <strong>2025를 확정 연도로 단정하지 않아요.</strong></p>
+<ul><li>답이 여러 곳에 흩어지면 청크 하나로는 부족해요. 아래에서 나무를 만들어요. 청크 임베딩 → 군집 → LLM 요약 → 요약 임베딩 → 반복. 세부 질문은 잎, 주제 질문은 위 노드 [37:00].</li><li>신데렐라 질의. Q1은 이야기의 중심 주제, Q2는 어떻게 행복한 결말을 찾았나. <strong>DPR 화살표는 잎에서 멈추고, RAPTOR 테두리는 위 상자까지 올라가요.</strong> 특히 Q2. &quot;she&quot;가 누구인지 여러 층에서 모아야 해서예요 [37:56].</li><li>노드 번호는 슬라이드 렌더를 읽은 값이고, 논문 그림과 같은지는 대조하지 않았어요. 이 노트는 번호를 사실로 외우지 않아요.</li><li>비유: 잎은 장면 카드, 위 노드는 그 장면들의 줄거리 카드. 주제 질문은 줄거리 카드를 집고, 단어 검색은 장면 카드에서 멈출 수 있어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>그래프는 공동체 질문, 비용 때문에 상업은 단순할 수 있다</h3><span class="card-src">슬라이드 34, 35</span></div>
+<div class="md"><p>GraphRAG (Edge 등, 2024).</p>
+<ul><li>인덱싱(보라): 문서 → 청크 → 개체와 관계 → 지식 그래프 → 커뮤니티.</li><li>질의(초록): 커뮤니티 요약 → 질의에 맞춘 공동체 답 → 전역 답.</li><li>학생 질문: 어느 공동체를 보나. 강사는 <strong>관련도 점수</strong>로 고르는 설계 선택이라고 해요. 스포츠 군집만 켜는 식 [약 42분].</li><li>텍스트·이미지뿐 아니라 분자, 소셜, 인용, 지식 그래프에도 같은 설계가 옮겨 간다고 해요. 변종 그림(Han 등, 2025)은 가운데 파이프가 텍스트·이미지 RAG와 그래프 데이터로 갈라져요. 칸을 하나씩 읽지는 않아요.</li><li>복잡해질수록 높은 수준의 질문용이고, <strong>정확한 한 문장 답은 이른 기법이 상업 시스템에 여전히 많아요. 이유가 비용</strong>이에요 [40:08].</li><li>비유: 동네 지도를 공동체로 칠하면 &quot;어느 리그가 커졌나&quot;는 묻기 쉽고, &quot;이 문장의 숫자&quot;는 여전히 쪽지 검색이 쌀 수 있어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>무차별은 엔 곱하기 디, 에이치엔에스더블유는 로그</h3><span class="card-src">슬라이드 36–38</span></div>
+<div class="md"><ul><li>과제: 질의 벡터가 주어지면 N개 청크 중 top-k. Exact는 무차별 스캔, 질의당 \(O(N \cdot d)\). N이 수백만이면 비싸요 [45:30].</li><li>ANN은 재현율을 조금 주고 속도를 많이 얻어요. IVF는 군집 뒤 가까운 중심만. PQ는 벡터를 짧은 코드로 압축. HNSW는 여러 층 근접 그래프 [46:09].</li><li>HNSW. 모든 벡터는 맨 아래, 위로 갈수록 얇아요. 검색은 꼭대기에서 탐욕 이동, 막히면 한 층 내려가요. 특성 반지름은 아래로 갈수록 줄어드는 그림. 강사는 &quot;all N hops&quot;라고 했다가 <strong>log N, 미안</strong> 하고 고쳐요 [47:40]. 재현율은 높다고 적혀 있어요.</li><li>부록, 만드는 법. 벡터를 하나씩 넣고, 맨 위 층을 무작위로 뽑아요. 대부분은 layer 0에만, 소수만 꼭대기. 각 층에서 최근접 M개와, 다른 군집으로 건너는 간선. 탐욕이 한 군집에 갇히지 않게 [48:00]. 논문으로 넘기고, [48:36] 인덱싱을 마쳐요.</li><li>비유: 전국 지도를 한 장씩 뒤지는 일이 무차별, 고속도로(얇은 위층)로 도시 근처까지 간 뒤 골목(아래층)으로 내려오는 일이 HNSW예요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>22</td><td>목차 반복</td><td>전환</td></tr><tr><td>23</td><td>벡터 단위 다섯 줄, 코사인·내적</td><td>핵심 1</td></tr><tr><td>24</td><td>고정, 겹침, 의미, 문맥, LLM 끊기</td><td>핵심 2</td></tr><tr><td>25</td><td>같은 글 세 갈래. 마감은 예시</td><td>핵심 2</td></tr><tr><td>26</td><td>3%와 ACME 314M</td><td>핵심 3</td></tr><tr><td>27–28</td><td>문맥을 앞에 붙이고 두 인덱스</td><td>핵심 3</td></tr><tr><td>29</td><td>실패율 5.7, 5.0, 3.7, 2.9</td><td>핵심 3</td></tr><tr><td>30–31</td><td>late chunking, 평균 52.2 대 54.0</td><td>핵심 4</td></tr><tr><td>32–33</td><td>RAPTOR. 화살표는 잎, 상자는 위</td><td>핵심 5</td></tr><tr><td>34–35</td><td>GraphRAG 인덱싱·질의, 변종</td><td>핵심 6</td></tr><tr><td>36</td><td>O(Nd), IVF, PQ, HNSW</td><td>핵심 7</td></tr><tr><td>37–38</td><td>위층에서 내려옴. log N으로 정정. 부록</td><td>핵심 7</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/psLc-46GqY0?t=1466" target="_blank" rel="noopener noreferrer">▶ 24:26</a> bank는 문맥이 있어야 금융과 강둑이 갈린다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=1604" target="_blank" rel="noopener noreferrer">▶ 26:44</a> 작으면 문맥이 없고, 크면 주제가 섞여 평균이 된다. 가운데를 고르라.</li><li><a href="https://youtu.be/psLc-46GqY0?t=1715" target="_blank" rel="noopener noreferrer">▶ 28:35</a> 고정 길이는 시각이 잘리고, 제목으로 자르면 블록이 남는다. 정확한 일정은 사이트를 보라.</li><li><a href="https://youtu.be/psLc-46GqY0?t=1779" target="_blank" rel="noopener noreferrer">▶ 29:39</a> 3% 문장만으로는 어느 회사의 어느 분기인지 안 보인다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=2006" target="_blank" rel="noopener noreferrer">▶ 33:26</a> 실패율은 상위 20 안에 없을 비율. 문맥을 붙이면 내려간다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=2162" target="_blank" rel="noopener noreferrer">▶ 36:02</a> late의 이득은 청크가 작을 때 가장 크다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=2276" target="_blank" rel="noopener noreferrer">▶ 37:56</a> DPR은 잎, RAPTOR는 위 상자. she가 누구인지 여러 층이 필요하다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=2860" target="_blank" rel="noopener noreferrer">▶ 47:40</a> all N이 아니라 log N이라고 정정한다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=2408" target="_blank" rel="noopener noreferrer">▶ 40:08</a> 정확한 한 문장에는 단순한 자르기가 상업 시스템에 많다. 비용 때문이다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>한국어</th><th>한 줄</th></tr></thead><tbody><tr><td>Chunk</td><td>청크</td><td>검색이 저장하고 되돌리는 텍스트 조각</td></tr><tr><td>Overlap</td><td>겹침</td><td>경계 문장이 양쪽 조각에 남도록 겹쳐 자르기</td></tr><tr><td>Contextual retrieval</td><td>문맥 부착 검색</td><td>청크 앞에 문서 안 위치를 짧게 붙여 두 인덱스로</td></tr><tr><td>BM25</td><td>비엠이십오</td><td>드문 단어·정확 문자열에 강한 희소 점수. 속은 Z09</td></tr><tr><td>Late chunking</td><td>늦은 청킹</td><td>문서 전체를 먼저 인코딩하고 구간을 평균</td></tr><tr><td>RAPTOR</td><td>랩터</td><td>청크를 군집·요약해 나무로 올리고 여러 층에서 검색</td></tr><tr><td>GraphRAG</td><td>그래프 래그</td><td>개체 그래프의 커뮤니티 요약으로 질의</td></tr><tr><td>Exact search</td><td>정확 검색</td><td>모든 벡터와 비교. 질의당 O(Nd)</td></tr><tr><td>ANN</td><td>근사 최근접</td><td>재현율을 조금 주고 속도를 삼</td></tr><tr><td>IVF / PQ</td><td>군집 / 양자화</td><td>가까운 중심만, 또는 짧은 코드로 압축</td></tr><tr><td>HNSW</td><td>계층 작은 세상 그래프</td><td>얇은 위층에서 두꺼운 아래층으로 탐욕 하강</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> bank가 금융과 강둑으로 갈라지는 벡터 종류는?<br>(a) word2vec처럼 단어 타입당 하나 (b) BERT류의 문맥 토큰 (c) CLIP의 이미지만 (d) 내적을 끈 벡터</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 23장, [24:26]. 정적 단어 벡터는 타입마다 하나라 그 갈림이 약해요. 코사인이나 내적은 어느 단위든 비교에 필요해요.</p></div></details>
+<p><strong>2. (객관식)</strong> 슬라이드의 Week 6 Thursday 11:59pm 문장에 대해 맞는 것은?<br>(a) 코스의 실제 마감이다 (b) 자르기 예시이고, 정확한 일정은 웹사이트다 (c) 겹침은 시각을 지운다 (d) 제목 분할이 시각을 두 동강 낸다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [28:35]. 고정 길이가 시각을 자르고, 겹침은 그 시각을 양쪽이 갖고, 제목 분할은 블록을 남깁니다.</p></div></details>
+<p><strong>3. (객관식)</strong> Failed@20 네 숫자 5.7, 5.0, 3.7, 2.9에서 가장 낮은 실패는?<br>(a) 표준 임베딩 (b) 임베딩+BM25 (c) 문맥 임베딩+문맥 BM25 (d) 숫자가 높을수록 좋다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 2.9가 가장 낮고, 낮을수록 좋아요. 5.7은 표준 임베딩, 5.0은 하이브리드, 3.7은 문맥 임베딩만이에요.</p></div></details>
+<p><strong>4. (객관식)</strong> Late chunking이 contextual retrieval과 다른 점으로 슬라이드가 말하는 것은?<br>(a) 청크마다 LLM을 부른다 (b) 문서를 먼저 인코딩하고 구간을 평균하며 LLM 호출이 없다 (c) 토큰을 청크 앞에 많이 붙인다 (d) 실패율이 5.7로 올라간다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 30장. 문맥은 벡터 안에 실려 있고, 글자 수를 더하지 않아요. 5.7은 다른 슬라이드의 표준 임베딩 실패율이에요.</p></div></details>
+<p><strong>5. (객관식)</strong> 신데렐라 그림에서 DPR과 RAPTOR의 차이로 말할 수 있는 것은?<br>(a) 둘 다 꼭대기 뿌리만 집는다 (b) DPR 화살표는 잎, RAPTOR 테두리는 위로 올라간다 (c) 노드 번호가 논문과 증명됐다 (d) Q2는 잎 하나로 충분하다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [37:56]. 노드 번호는 렌더 읽기라 논문과 대조하지 않았어요. Q2는 she와 결말을 여러 층에서 모읍니다.</p></div></details>
+<p><strong>6. (객관식)</strong> HNSW에 대해 강사가 정정한 말은?<br>(a) 홉이 all N (b) 홉이 대략 log N (c) 모든 점이 꼭대기에 있다 (d) 재현율을 포기한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [47:40]. 먼저 all N이라고 했다가 log N이라고 고쳐요. 모든 벡터는 맨 아래이고 위는 얇아요.</p></div></details>
+<p><strong>7. (서술)</strong> 256토큰 평균과, 청크가 작을 때 이득이 크다는 말을 한 줄로 잇고, 막대 눈금은 왜 적지 않는지 말하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>인쇄 평균은 naive 52.2, late 54.0(256토큰), 문장 경계는 52.4 대 54.3이에요. 말은 이득이 작은 청크에서 가장 크고 512에서는 간격이 닫힌다고 해요. 세 패널 막대의 칸 높이는 눈금 읽기라 확정하지 않아요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 사내 규정집 검색이 &quot;목요일 11시 59분&quot;을 못 찾습니다. 고정 길이만 쓰고 있습니다. 이 세션에서 먼저 바꿀 자르기 두 가지를 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: 경계에 겹침 10–20%를 넣어 시각이 양쪽 조각에 남게 하거나, 제목·조항 단위로 자르세요. 문장만 보면 어느 문서의 마감인지 없으면 문맥 50–100토큰을 앞에 붙이는 방법도 다음 후보예요. 슬라이드의 목요일 11:59pm은 예시 문장이지 실제 일정은 아닙니다.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>문맥을 청크 앞에 붙이는 그림의 출처는 Anthropic, &quot;Introducing Contextual Retrieval&quot; (슬라이드가 적은 엔지니어링 글). 왜: 임베딩과 BM25를 같이 쓰는 이유. 어디부터: 청크마다 짧은 문맥을 받아 앞에 붙이는 도식.</li><li>RAPTOR를 더 보려면 논문 연도를 슬라이드 2025와 arXiv 2401.18059(2024) 둘 다 확인하세요. 이 노트는 연도를 닫지 않아요.</li><li>HNSW는 부록이 &quot;논문을 읽으라&quot;고 합니다. 오늘은 위층에서 내려오고 로그 홉이라는 말과, 군집을 건너는 간선이 왜 있는지까지만.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>검색이 틀린 조항을 가져오면 모델을 의심하기 전에 자르기를 보세요. 고정 길이가 시각·조항 번호를 자르고 있지는 않은지, 겹침이 없는지가 첫 로그예요.</li><li>&quot;3% 성장&quot;처럼 짧은 문장은 회사와 분기가 앞에 없으면 맞는 조각도 못 알아봐요. 문맥 부착은 청크마다 모델 호출이라 비싸고, late chunking은 그 호출 없이 벡터에 문맥을 싣습니다. 청크가 이미 크면 표처럼 간격이 닫혀요. 작은 조각일 때 레이트 이득을 재 보세요.</li><li>주제 질문(&quot;이 이야기의 중심&quot;)은 나무나 그래프 위층, 제품 ID·에러 코드는 아직 단순 청크와 희소 검색이 쌀 수 있어요. 상업 시스템이 단순 자르기를 쓰는 이유를 비용으로 설명한 말이 그 판단이에요.</li><li>수백만 청크를 매 질의에 \(O(Nd)\)로 훑지 마세요. HNSW는 고속도로에서 골목으로 내려오는 근사고, 강사가 고친 대로 홉은 대략 로그 엔이에요. 재현율을 조금 주는 거래라는 문장을 모니터링에 적으세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z09 &quot;점수, 그리고 검색을 행동으로&quot;에서는 BM25가 드문 단어에 강하고 DPR가 바꿔 말한 뜻에 강한 이유, 둘을 순위 역수로 합치는 법, 그리고 검색을 고정 파이프가 아니라 행동으로 두는 Self-RAG와 Search-R1을 봐요. 실패의 세 열로 3강을 닫습니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z08"><span class="box" aria-hidden="true"></span><span><b>Z08 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z07-rag-evidence" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z07</span><span class="nv-t">유창함 옆에 증거를 붙이다</span></a><a href="/t/cs329z/z09-retrievers-agentic-rag" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z09</span><span class="nv-t">점수, 그리고 검색을 행동으로</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L03</span> RAG</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z07-rag-evidence" target="_top"><span class="mono">Z07</span><span class="tt">유창함 옆에 증거를 붙이다</span><span class="done-mark" data-done-mark="Z07" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z08-chunking-hnsw" target="_top"><span class="mono">Z08</span><span class="tt">무엇을 저장하고 어떻게 찾나</span><span class="done-mark" data-done-mark="Z08" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z09-retrievers-agentic-rag" target="_top"><span class="mono">Z09</span><span class="tt">점수, 그리고 검색을 행동으로</span><span class="done-mark" data-done-mark="Z09" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture03.pdf</a> — PDF 22–38</li><li>강의 영상: <a href="https://youtu.be/psLc-46GqY0" target="_blank" rel="noopener noreferrer">https://youtu.be/psLc-46GqY0</a> (24:06–48:36)</li><li>슬라이드가 안내한 글: Anthropic contextual retrieval, Databricks chunking 안내, Günther 등 2024 late chunking, Edge 등 2024 GraphRAG</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: RAPTOR 연도는 슬라이드 2025와 arXiv 2024가 같이 있어요. 신데렐라 노드 번호는 논문과 대조하지 않았어요. 31장 막대 높이는 눈금이라 평균 52.2/54.0과 52.4/54.3, 그리고 NFCorpus 23.5→30.0 같은 인쇄 칸만 적었어요. Week 6 마감 문장은 예시예요. b=0.75 같은 BM25 기본값은 이 구간에 없어 적지 않았어요. HNSW의 &quot;all N&quot;은 강사가 철회한 말입니다.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
