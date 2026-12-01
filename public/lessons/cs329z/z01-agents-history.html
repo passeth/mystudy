@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z01 — L01 What Are Agentic Systems. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z01 · 에이전트란 무엇인가: 역사와 지금</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z01">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z01 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>1주차</span><span>L01 What Are Agentic Systems</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z01</span>
+      <div>
+        <h1>에이전트란 무엇인가: 역사와 지금</h1>
+        <p class="hero-meta">16분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 5–7, 14–27</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player soon" role="img" aria-label="영상 준비 중">
+  <div class="soon-inner">
+    <span class="soon-ring" aria-hidden="true"><i></i></span>
+    <p class="soon-title">영상 준비 중</p>
+    <p class="soon-sub">Z01 설명 영상(16분)을 만드는 중이에요. 그동안 아래 노트와 원본 강의 영상으로 공부할 수 있어요.</p>
+  </div>
+</div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 5–7, 14–27장</span></a><a href="https://youtu.be/DGI4vucR71w?t=149" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>02:29부터 21:44까지</span></a><span class="src-chip off" aria-disabled="true"><b>슬라이드 강의</b><span>준비 중</span></span><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 1강 &quot;Intro to Agentic Systems&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>이 과목이 왜 &quot;모델 관점&quot;과 &quot;시스템 관점&quot;을 함께 다루는지, 한 학기 지도가 어떻게 생겼는지 말할 수 있다.</li><li>&quot;AI로 배우기&quot;에 대해 강의가 보여 준 두 연구(숙제와 시험, 코딩 속도와 숙달)의 메시지를 설명할 수 있다.</li><li>에이전트라는 생각이 1973년 액터부터 강화학습 시대까지 어떻게 이어졌는지 연표로 그릴 수 있다.</li><li>LLM이 에이전트에 보탠 두 가지(추론과 도구)와, 2022~2023년에 &quot;에이전트&quot;가 일상어가 된 과정을 설명할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>이 과목의 자리: 모델 사람과 시스템 사람 사이</h3><span class="card-src">슬라이드 5</span></div>
+<div class="md"><p>요즘 LLM과 에이전트를 보는 눈은 둘로 갈려요. <strong>모델 쪽</strong> 사람은 모델이 어떻게 사전학습·사후학습되고, 프롬프트를 받고, 정렬되고, 평가되는지 알아요. <strong>시스템 쪽</strong> 사람은 믿을 만한 소프트웨어를 만드는 법, 즉 도구·API·환경·인프라를 알아요. 강의는 &quot;실제로 하는 일의 상당 부분은 엔지니어링&quot;이라며, 이 과목이 기초는 짧게 깔고 <strong>에이전트를 직접 만들고 평가하는 쪽</strong>에 무게를 둔다고 말해요.</p>
+<ul><li>비유: 엔진을 잘 아는 사람과 자동차 공장을 잘 아는 사람이 같이 차를 만드는 수업이에요.</li><li>그림: 슬라이드는 두 진영을 불릿으로 대비할 뿐, 벤다이어그램은 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>한 학기 지도</h3><span class="card-src">슬라이드 6, 7</span></div>
+<div class="md"><ul><li><strong>1~5주(기초):</strong> 빌더를 위한 LLM, 검색 증강 생성(RAG), 도구 사용과 함수 호출, 에이전트 설계와 스캐폴드, 에이전트 기억, 다중 에이전트 시스템.</li><li><strong>5주 이후:</strong> 최적화와 하네스, 에이전트용 데이터, 평가와 벤치마크, 에이전트 안전과 가드레일, 코딩 에이전트, 프로액티브(먼저 나서는) 에이전트.</li><li><strong>초청 강의:</strong> Terminal-Bench 팀과 SWE-bench 팀. 둘 다 이 분야의 기본 평가를 만든 팀이에요. 슬라이드에는 두 리더보드 화면만 있어요.</li><li>이 노트 시리즈의 세션 번호도 이 순서를 따라가요. 1강이 Z01~Z03이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>&quot;AI로 배워라&quot;, 그런데 어떻게?</h3><span class="card-src">슬라이드 14, 15, 16</span></div>
+<div class="md"><p>과목 정책의 가장 큰 메시지는 &quot;You should use AI to learn&quot;, AI를 배우는 데 쓰라는 거예요. 강의는 바로 그 뒤에 경고가 되는 두 연구를 보여 줘요.</p>
+<ul><li><strong>숙제와 시험 (14장).</strong> 슬라이드에 소개된 연구(Strömberg 외, 2026년 6월 프리프린트, 12~18세 학생 26,811명)의 두 분포 그림이에요. 위 그림(숙제)에서 AI를 쓴 학생의 봉우리는 오른쪽으로 밀려요. 숙제 점수가 올라요. 아래 그림(시험)에서는 같은 학생들의 분포가 왼쪽으로 퍼져요. 시험은 더 못 봤어요. 가로축의 100은 &quot;AI를 쓰지 않은 학생 평균을 100으로 맞춘 눈금&quot;이에요. 100점 만점이라는 뜻이 아니에요.</li><li><strong>코딩 속도와 숙달 (15장).</strong> Anthropic이 자사 엔지니어로 한 연구의 그림이에요. 과제 시간은 AI를 쓴 쪽이 조금 짧아 보이지만 통계적으로 의미 있는 차이는 아니었어요(p = 0.391). 반면 이어진 숙달 퀴즈 점수는 AI를 쓴 쪽이 유의하게 낮았어요(p = 0.010). 슬라이드 인용: &quot;AI 도움을 쓰면 숙달이 통계적으로 유의하게 줄었다.&quot;</li><li><strong>결론 카드 (16장).</strong> &quot;AI로 배우는 법을 배우라.&quot; 강의는 코딩 에이전트가 코드를 많이 내 줘도, 우리가 그 결과를 이해했는지는 따로 물어야 한다고 말해요.</li><li>비유: 계산기를 쓰면 숙제는 빨리 끝나지만, 계산기 없이 보는 시험에서는 실력이 드러나요. 이 스터디도 영상만 보지 말고 확인 문제를 손으로 풀어 보는 이유예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>에이전트의 뿌리: &quot;행동하는 자&quot;</h3><span class="card-src">슬라이드 19, 20</span></div>
+<div class="md"><ul><li><strong>말의 뿌리.</strong> agent는 라틴어 agens, &quot;행동하는 자&quot;에서 왔어요.</li><li><strong>1973년, 액터.</strong> 강의가 드는 AI 안의 이른 용례는 Hewitt·Bishop·Steiger의 &quot;A Universal Modular ACTOR Formalism&quot;(IJCAI 1973)이에요. 각 액터는 메시지를 기다렸다가, 그 메시지가 시키는 일을 하는 능동적인 존재예요. 강의의 말로는 &quot;스스로 행동하는 소프트웨어라는 생각은 사람들이 생각하는 것보다 오래됐다&quot;.</li><li><strong>1980년, Contract Net Protocol</strong> (Reid G. Smith). 분산된 문제 풀이에서 에이전트끼리 일을 나누고 <strong>협상</strong>하는 규약이에요.</li><li><strong>1986년, Minsky의 Society of Mind.</strong> 작은 하위 에이전트가 많이 모여 마음을 이룬다는 그림이에요. 강의는 이것을 &quot;다중 에이전트 오케스트레이션의 이른 버전&quot;으로 읽어요.</li><li>비유: 액터는 우체통 앞에서 편지를 기다리는 직원, 계약망은 일감을 입찰하는 하청 회사들, 마음의 사회는 작은 직원들이 모여 하나의 회사가 되는 그림이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>1990년대: 에이전트를 정의하려는 시도</h3><span class="card-src">슬라이드 21</span></div>
+<div class="md"><ul><li><strong>Pattie Maes, Designing Autonomous Agents (1994).</strong></li><li><strong>Wooldridge &amp; Jennings (1995).</strong> 에이전트의 네 성질: <strong>자율성(autonomy), 사회적 능력(social ability), 반응성(reactivity), 능동성(proactivity)</strong>.</li><li><strong>Russell &amp; Norvig 교과서 (1995).</strong> 가장 널리 알려진 정의: 에이전트는 <strong>센서로 지각하고 액추에이터로 행동하는 모든 것</strong>.</li><li>예: 로봇 청소기는 센서로 먼지와 벽을 느끼고(지각), 바퀴와 솔로 움직여요(행동). 이 정의로는 에이전트예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>강화학습 시대: 에이전트–환경 고리</h3><span class="card-src">슬라이드 22</span></div>
+<div class="md"><ul><li><strong>Sutton &amp; Barto (1998)의 고리.</strong> 에이전트가 행동 A_t를 환경에 보내면, 환경은 보상 R_{t+1}과 다음 상태 S_{t+1}을 돌려줘요. 에이전트는 그걸 보고 다음 행동을 정해요.</li><li><strong>DQN (Mnih 외, 2015).</strong> 딥마인드의 Deep Q-Network가 아타리 게임을 풀었어요. 이후 AlphaGo(바둑), OpenAI Five(도타 2)가 초인적 성능을 보였어요.</li><li><strong>한계.</strong> 강의의 강조점은 이거예요. 이것들도 에이전트지만, <strong>각자 그 과제 하나만을 위해</strong> 학습됐어요. 바둑 에이전트는 메일을 못 써요.</li><li>그림: 왼쪽은 Agent 상자와 Environment 상자, 위아래 화살표. 오른쪽은 DQN의 합성곱 신경망 스케치. 영상에서는 고리만 새로 그려요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>LLM 시대: 예시만 보고 따라 하는 모델</h3><span class="card-src">슬라이드 23</span></div>
+<div class="md"><ul><li><strong>인컨텍스트 러닝(in-context learning).</strong> GPT-3는 과제를 말로 설명하고 예시 몇 개만 보여 주면 그 형식을 따라 해요. 가중치(그래디언트) 업데이트가 없어요.</li><li>슬라이드의 예: &quot;영어를 프랑스어로 번역하라. sea otter → loutre de mer, peppermint → menthe poivrée, plush girafe → girafe peluche, cheese → ?&quot; 모델이 다음 칸을 채워요.</li><li>강화학습 에이전트와의 차이: 과제가 바뀔 때마다 다시 학습하지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>LLM이 연 두 가지: 추론과 도구</h3><span class="card-src">슬라이드 24</span></div>
+<div class="md"><ul><li><strong>추론: Chain-of-Thought(CoT).</strong> 답을 바로 내지 말고 중간 풀이를 쓰게 하면 답이 대체로 더 정확해져요. 슬라이드 예: &quot;식당에 사과가 23개 있었고, 점심에 20개를 써서 3개가 남았다. 6개를 더 사서 9개다. 답은 9.&quot;</li><li><strong>도구 ①: WebGPT (2021년 12월).</strong> 언어 모델이 브라우저로 웹을 찾아, 자기 파라미터 속 기억에만 기대지 않게 한 초기 작업이에요. 강의는 이것이 이후 웹 에이전트로 이어졌다고 말해요.</li><li><strong>도구 ②: MRKL (2022).</strong> 입력을 받아 날씨 API, 환율, 위키, 달력, 데이터베이스, 계산기 같은 <strong>바깥 전문가 중 누구에게 보낼지 고르는</strong> 이른 구조예요.</li><li>강의의 정리 [13:46]: 이제 모델은 <strong>생각할 수 있고, 도구로 행동할 수 있다.</strong> 이 두 조각이 에이전트가 나타나기 위한 전제예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>&quot;에이전트&quot;가 일상어가 된 여섯 달</h3><span class="card-src">슬라이드 25</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>날짜</th><th>사건</th><th>강의의 읽기</th></tr></thead><tbody><tr><td>2022년 10월</td><td><strong>ReAct</strong> (Reason + Act, Yao 외)</td><td>한 번 생각하고 답하는 대신, 생각하고 → 행동하고 → 결과를 보고 → 다시 생각하는 <strong>루프</strong></td></tr><tr><td>2022년 11월 30일</td><td>ChatGPT</td><td>많은 사람이 매일 LLM과 대화하게 됨</td></tr><tr><td>2023년 3월 14일</td><td>GPT-4</td><td>긴 지시를 따르고 더 안정적으로 계획하는 더 강한 기반 모델. 에이전트는 기반 능력에 기댐</td></tr><tr><td>2023년 3월 28일</td><td>BabyAGI</td><td>목표를 주면 할 일 목록을 쓰고, 처리하고, 결과를 벡터 DB에 넣고, 새 일을 더하고 우선순위를 다시 매김</td></tr><tr><td>2023년 3월 30일</td><td>AutoGPT</td><td>GPT-4를 웹 검색·파일 시스템에 붙여, 사람이 매번 다음 프롬프트를 치지 않아도 계속 가게 하려 함</td></tr></tbody></table></div>
+<ul><li><strong>ReAct 궤적 예(후추통).</strong> Think: 후추통은 캐비닛 1~6이나 조리대 1~3에 있을 것 같다 → Act: 캐비닛 1로 간다 → Obs: 꽃병이 있다 → … → 조리대 3에서 후추통 발견 → 집는다 → Think: 이제 서랍 1에 넣어야 한다 → 서랍이 닫혀 있다 → 연다 → 넣는다. Z02에서 이 궤적을 해부해요.</li><li>강의의 평가: BabyAGI와 AutoGPT는 시대를 앞섰고, <strong>어느 쪽도 잘 돌아가지는 않았어요.</strong> 그래도 &quot;뭐가 가능할까&quot;를 열었고, agent라는 말이 일상어가 된 때예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>지금: 모델도 에이전트도 좋아진다, 비용과 함께</h3><span class="card-src">슬라이드 26, 27</span></div>
+<div class="md"><ul><li><strong>모델 능력 (26장, Epoch 차트).</strong> GPT-3 → GPT-4에서 MMLU가 43% 올랐고(강의에서 말한 수치), 다른 벤치마크도 비슷했어요. GPT-4 → GPT-5 사이에는 몇몇 벤치마크가 <strong>포화되어</strong> 더 이상 신호가 안 되자, GPQA 같은 더 어려운 문제와 더 어려운 수학이 들어왔어요. 메시지: 강한 모델은 에이전트가 더 잘 추론하고, 실수와 환각을 줄이고, 더 긴 과제를 다루게 해요.</li><li><strong>에이전트 능력 (27장).</strong> SWE-bench Verified(파이썬 저장소 12곳의 실제 이슈 풀기)는 강의 말로 &quot;2025년 1월에 30% 근처, 이후 1년 반 사이 높은 단계&quot;까지 올랐어요. OSWorld(컴퓨터 사용)와 Terminal-Bench(명령줄 과제)는 <strong>가로축이 API 비용</strong>이에요. 요즘 곡선은 정확도만이 아니라 <strong>가격과 정확도를 같이</strong> 그려요.</li><li><strong>질의응답에서 [20:42].</strong> 가격은 그 과정에서 소비한 토큰 수와 강하게 묶여 있고, 더 오래 생각하면 성능이 오르는 경향이 있어요. 다만 새 모델이 왜 더 나은지(데이터인지, 증류인지)는 학습 과정이 공개되지 않아 잘 모른다고 답해요.</li><li>차트 속 개별 모델 이름과 점 좌표는 강의 슬라이드 스크린샷에 찍힌 값이라 이 노트에서는 옮기지 않았어요. 기억할 것은 <strong>추세</strong>와 <strong>&quot;비용 축을 같이 본다&quot;</strong>예요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1–2</td><td>표지, 강사 세 명(Diyi Yang, Michael Ryan, John Yang)</td><td>이름 라벨만</td></tr><tr><td>3</td><td>연락처(Ed, 메일링 리스트)</td><td>제외(행정)</td></tr><tr><td>4</td><td>오늘 강의 목차 다섯 블록</td><td>장면 소개로</td></tr><tr><td>5</td><td>왜 CS329Z: 모델 관점 + 시스템 관점</td><td>핵심 1</td></tr><tr><td>6</td><td>1~5주 기초, 이후 주제</td><td>핵심 2</td></tr><tr><td>7</td><td>초청: Terminal-Bench, SWE-bench 리더보드 화면</td><td>핵심 2 (수치 생략)</td></tr><tr><td>8–13</td><td>성적 구성, 활동, 오피스아워, 정책 세부, 선수 지식, 정원</td><td>제외(행정). 11장의 &quot;AI로 배워라&quot; 한 줄만 살림</td></tr><tr><td>14</td><td>숙제 점수는 오르고 시험 점수는 내려간 분포</td><td>핵심 3</td></tr><tr><td>15</td><td>AI 도움: 코딩 속도 차이는 유의하지 않고, 숙달은 유의하게 감소</td><td>핵심 3</td></tr><tr><td>16</td><td>Use AI to learn how to learn</td><td>핵심 3</td></tr><tr><td>17</td><td>목차 + 학습 목표</td><td>장면 소개로</td></tr><tr><td>18</td><td>요즘 에이전트 제품 몽타주</td><td>오프닝(로고 없이 새로 그림)</td></tr><tr><td>19</td><td>agens, 1973 ACTOR 논문</td><td>핵심 4</td></tr><tr><td>20</td><td>1980 Contract Net, 1986 Society of Mind</td><td>핵심 4</td></tr><tr><td>21</td><td>1990년대 정의: Maes, Wooldridge &amp; Jennings, Russell &amp; Norvig</td><td>핵심 5</td></tr><tr><td>22</td><td>RL 시대: 에이전트–환경 고리, DQN</td><td>핵심 6</td></tr><tr><td>23</td><td>GPT-3와 인컨텍스트 러닝</td><td>핵심 7</td></tr><tr><td>24</td><td>CoT, WebGPT, MRKL</td><td>핵심 8</td></tr><tr><td>25</td><td>ReAct → ChatGPT → GPT-4 → BabyAGI → AutoGPT</td><td>핵심 9</td></tr><tr><td>26</td><td>모델 능력 곡선(Epoch)</td><td>핵심 10</td></tr><tr><td>27</td><td>에이전트 능력: SWE-bench Verified, OSWorld, Terminal-Bench (비용 축)</td><td>핵심 10</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/DGI4vucR71w?t=149" target="_blank" rel="noopener noreferrer">▶ 02:29</a> &quot;실제로 하는 일의 상당 부분은 엔지니어링이다.&quot; 모델 관점과 시스템 관점을 함께 다루는 이유.</li><li><a href="https://youtu.be/DGI4vucR71w?t=296" target="_blank" rel="noopener noreferrer">▶ 04:56</a> 정책에서 제일 큰 메시지: &quot;AI로 배우라(You should use AI to learn).&quot;</li><li><a href="https://youtu.be/DGI4vucR71w?t=406" target="_blank" rel="noopener noreferrer">▶ 06:46</a> 코딩 에이전트가 코드를 많이 내어 줘도, 우리가 그 결과를 이해했는지는 불명확하다.</li><li><a href="https://youtu.be/DGI4vucR71w?t=442" target="_blank" rel="noopener noreferrer">▶ 07:22</a> &quot;AI로 배우는 법을 배우라. 이건 여러분 자신의 CS329Z다.&quot;</li><li><a href="https://youtu.be/DGI4vucR71w?t=499" target="_blank" rel="noopener noreferrer">▶ 08:19</a> 스스로 행동하는 소프트웨어라는 생각은 사람들이 생각하는 것보다 오래됐다.</li><li><a href="https://youtu.be/DGI4vucR71w?t=546" target="_blank" rel="noopener noreferrer">▶ 09:06</a> Society of Mind는 지금 말로 하면 다중 에이전트 오케스트레이션의 이른 버전.</li><li><a href="https://youtu.be/DGI4vucR71w?t=620" target="_blank" rel="noopener noreferrer">▶ 10:20</a> 알파고와 OpenAI Five도 에이전트지만, 각각 그 과제만을 위해 학습됐다. 바뀐 것은 LLM의 등장.</li><li><a href="https://youtu.be/DGI4vucR71w?t=826" target="_blank" rel="noopener noreferrer">▶ 13:46</a> 모델이 생각할 수 있고, 도구로 행동할 수 있게 됐다. 이 두 조각이 에이전트의 전제.</li><li><a href="https://youtu.be/DGI4vucR71w?t=847" target="_blank" rel="noopener noreferrer">▶ 14:07</a> ReAct는 루프다. 생각하고, 행동하고, 무슨 일이 생겼는지 보고, 다시 생각한다.</li><li><a href="https://youtu.be/DGI4vucR71w?t=961" target="_blank" rel="noopener noreferrer">▶ 16:01</a> BabyAGI와 AutoGPT는 시대를 앞섰고 잘 돌아가지는 않았다. 하지만 &quot;뭐가 가능할까&quot;를 열었다.</li><li><a href="https://youtu.be/DGI4vucR71w?t=1067" target="_blank" rel="noopener noreferrer">▶ 17:47</a> 요즘 곡선은 정확도만이 아니라 가격과 정확도를 같이 그린다.</li><li><a href="https://youtu.be/DGI4vucR71w?t=1242" target="_blank" rel="noopener noreferrer">▶ 20:42</a> 가격은 소비한 토큰 수와 강하게 묶여 있다. 더 오래 생각하면 성능이 오르는 경향.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>에이전트(agent)</td><td>라틴어 agens, &quot;행동하는 자&quot;. 이 강의는 정의 논쟁을 하지 않고, &quot;보고 행동하는 고리&quot;로 다룬다</td></tr><tr><td>액터(actor)</td><td>1973년 Hewitt 외. 메시지를 기다렸다가 시키는 일을 하는 능동적 객체</td></tr><tr><td>Contract Net Protocol</td><td>1980년. 에이전트들이 과제를 나누고 협상하는 통신 규약</td></tr><tr><td>Society of Mind</td><td>1986년 Minsky. 작은 하위 에이전트가 모여 마음을 이룬다는 그림</td></tr><tr><td>자율성·사회적 능력·반응성·능동성</td><td>Wooldridge &amp; Jennings(1995)의 에이전트 네 성질</td></tr><tr><td>센서·액추에이터</td><td>Russell &amp; Norvig. 센서로 지각하고 액추에이터로 행동하는 모든 것이 에이전트</td></tr><tr><td>에이전트–환경 고리</td><td>Sutton &amp; Barto(1998). 행동 → 환경 → 보상·다음 상태 → 행동</td></tr><tr><td>DQN</td><td>Deep Q-Network. 아타리 게임을 푼 딥마인드의 강화학습 에이전트(2015)</td></tr><tr><td>인컨텍스트 러닝</td><td>가중치를 고치지 않고, 설명과 예시만 보고 과제를 따라 하는 능력</td></tr><tr><td>Chain-of-Thought(CoT)</td><td>중간 풀이를 먼저 쓰게 하는 프롬프트. 흔히 LLM의 &quot;추론&quot;이라 부름</td></tr><tr><td>WebGPT</td><td>웹 탐색으로 사실성을 높이려 한 초기 브라우저 사용 LM(2021)</td></tr><tr><td>MRKL</td><td>Modular Reasoning, Knowledge and Language(2022). 요청을 바깥 전문가(계산기, 날씨 API 등)로 보냄</td></tr><tr><td>ReAct</td><td>Reason + Act(2022). 생각·행동·관찰을 번갈아 하는 루프</td></tr><tr><td>BabyAGI / AutoGPT</td><td>2023년 3월의 오픈소스 자율 루프. 잘 돌진 않았지만 &quot;에이전트&quot;를 대중화</td></tr><tr><td>포화(saturation)</td><td>벤치마크 점수가 천장에 닿아 더 이상 모델을 구별하지 못하는 상태</td></tr><tr><td>SWE-bench Verified</td><td>사람이 거른 500개 깃허브 이슈 부분집합으로 코딩 에이전트를 재는 벤치마크(7장 설명)</td></tr><tr><td>OSWorld / Terminal-Bench</td><td>컴퓨터 사용 / 명령줄 과제 평가</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">9문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 이 과목이 &quot;모델 관점과 시스템 관점을 같이&quot; 본다고 할 때, 시스템 관점 쪽 지식이 아닌 것은?<br>(a) 도구 (b) API (c) 사전학습 (d) 인프라</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 사전학습·사후학습·프롬프팅·정렬·평가는 모델 쪽 사람이 아는 것으로 슬라이드 5가 나눠요. 시스템 쪽은 도구, API, 환경, 인프라예요.</p></div></details>
+<p><strong>2. (객관식)</strong> 슬라이드 14의 두 분포가 보여 주는 것으로 옳은 것은?<br>(a) AI를 쓴 학생은 숙제와 시험 모두 점수가 올랐다<br>(b) AI를 쓴 학생은 숙제 점수가 올랐지만 시험은 더 못 봤다<br>(c) 시험 만점은 100점이다<br>(d) AI를 쓴 학생은 숙제를 더 늦게 냈다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 위 그림 주석 &quot;숙제 점수는 더 높았다&quot;, 아래 그림 주석 &quot;하지만 시험은 더 못 봤다&quot;. 100은 AI를 안 쓴 학생 평균을 100으로 맞춘 눈금이라 (c)는 틀려요.</p></div></details>
+<p><strong>3. (객관식)</strong> 슬라이드 15(Anthropic 연구)에 대한 설명으로 옳은 것은?<br>(a) AI를 쓰면 과제 시간이 통계적으로 유의하게 크게 줄었다<br>(b) 과제 시간 차이는 유의하지 않았고, 숙달 퀴즈 점수는 유의하게 낮았다<br>(c) 숙달 퀴즈 점수는 AI를 쓴 쪽이 더 높았다<br>(d) 두 지표 모두 차이가 없었다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 과제 시간은 p = 0.391로 유의하지 않고, 퀴즈 점수는 p = 0.010으로 유의하게 낮아요. 강사는 시간이 줄었다고 말하지만, 그림의 통계는 &quot;차이가 확실하지 않다&quot;예요.</p></div></details>
+<p><strong>4. (객관식)</strong> Wooldridge와 Jennings(1995)의 에이전트 네 성질에 들어가지 않는 것은?<br>(a) 자율성 (b) 사회적 능력 (c) 그래디언트 하강 (d) 능동성</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 네 번째는 반응성(reactivity)이에요. 그래디언트 하강은 신경망 학습 방법이라 1995년 정의와 상관없어요.</p></div></details>
+<p><strong>5. (객관식)</strong> 강화학습 시대의 에이전트(DQN, 알파고)와 LLM 시대를 가르는 강의의 핵심 대비는?<br>(a) 강화학습 에이전트는 보상이 없다<br>(b) 강화학습 에이전트는 과제마다 따로 학습되고, LLM은 예시와 설명만으로 새 과제를 따라 한다<br>(c) LLM은 환경과 상호 작용할 수 없다<br>(d) 강화학습 에이전트가 더 많은 도구를 쓴다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 슬라이드 22의 말 &quot;각각 그 과제만을 위해 학습됐다&quot;, 슬라이드 23의 &quot;그래디언트 업데이트 없음&quot;.</p></div></details>
+<p><strong>6. (객관식)</strong> 다음을 시간 순서대로 놓으면?<br>ㄱ. GPT-4 ㄴ. ReAct ㄷ. AutoGPT ㄹ. ChatGPT ㅁ. BabyAGI<br>(a) ㄴ-ㄹ-ㄱ-ㅁ-ㄷ (b) ㄹ-ㄴ-ㄱ-ㄷ-ㅁ (c) ㄹ-ㄱ-ㄴ-ㅁ-ㄷ (d) ㄴ-ㄱ-ㄹ-ㅁ-ㄷ</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). ReAct(2022년 10월) → ChatGPT(2022년 11월 30일) → GPT-4(2023년 3월 14일) → BabyAGI(3월 28일) → AutoGPT(3월 30일). ReAct가 ChatGPT보다 먼저라는 점이 함정이에요.</p></div></details>
+<p><strong>7. (서술)</strong> 강의는 LLM이 에이전트를 가능하게 한 &quot;두 조각&quot;을 무엇이라고 했나요? 슬라이드 24의 예를 하나씩 들어 설명하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>추론과 도구예요. 추론은 Chain-of-Thought처럼 중간 풀이를 먼저 쓰는 것(사과 23 − 20 = 3, 3 + 6 = 9). 도구는 WebGPT처럼 웹을 찾아보거나, MRKL처럼 날씨 API·계산기 같은 바깥 전문가에게 요청을 보내는 것이에요. 강의 [13:46]: 생각할 수 있고, 도구로 행동할 수 있다.</p></div></details>
+<p><strong>8. (서술)</strong> 슬라이드 27의 OSWorld·Terminal-Bench 차트는 가로축이 비용이에요. 정확도만 보는 차트와 비교해 무엇을 더 알 수 있나요? 질의응답 [20:42]의 답과 연결해 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>같은 정확도를 얻는 데 돈(토큰)이 얼마나 드는지, 비용을 더 써도 정확도가 오르지 않는 점이 있는지를 볼 수 있어요. 강사는 가격이 소비한 토큰 수와 강하게 묶여 있고, 더 오래 생각하면 성능이 오르는 경향이 있다고 답했어요. 그러니 &quot;더 좋은 에이전트&quot;는 &quot;같은 돈으로 더 맞히는 에이전트&quot;로도 읽어야 해요.</p></div></details>
+<p><strong>9. (서술, 상황형)</strong> 고객사 팀장이 &quot;에이전트는 작년에 나온 새 기술이라 아직 믿기 어렵다&quot;고 말해요. 이 세션 내용으로 두세 문장으로 답해 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;에이전트라는 생각은 1970년대 액터, 1990년대 '센서로 보고 액추에이터로 행동하는 것'이라는 정의, 강화학습의 에이전트–환경 고리까지 오래된 개념이에요. 새로운 건 LLM이 추론과 도구 사용을 붙여 한 모델로 여러 과제를 하게 된 점이고, 그래서 믿을 수 있는지는 기술의 나이가 아니라 우리 과제에서 정확도·비용·신뢰성을 재 보고 판단해야 해요.&quot; 마지막 부분은 Z03의 평가 이야기로 이어져요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>1강의 공식 읽기 세 편(Zaharia 외 &quot;The Shift from Models to Compound AI Systems&quot;, Weng &quot;LLM Powered Autonomous Agents&quot;, Kapoor 외 &quot;AI Agents That Matter&quot;)은 내용상 Z02·Z03에 더 가까워서 그 세션에서 안내해요.</li><li>이 세션에서는 슬라이드 25가 링크한 <strong>ReAct 논문</strong>(Yao 외, 2022, <a href="https://arxiv.org/abs/2210.03629)을" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2210.03629)을</a> 권해요.
+<ul><li>왜 읽나: &quot;생각–행동–관찰&quot; 루프가 처음 정리된 논문이고, Z02에서 이 루프를 해부해요.</li><li>어디부터: 첫 페이지의 그림 1(같은 질문을 표준 프롬프트, 생각만, 행동만, ReAct로 비교하는 그림)과 초록만 먼저 보세요. 표는 Z02를 본 다음에 봐도 돼요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객 현장에서 &quot;에이전트&quot;라는 말은 사람마다 다르게 써요. 첫 미팅에서 &quot;누가 다음 단계를 정하는가, 어떤 도구를 쓰는가, 무엇을 관찰하는가&quot;로 정의를 맞추면 오해가 줄어요. 이 질문은 Z02의 다섯 칸, Z03의 워크플로 대 에이전트로 이어져요.</li><li>&quot;모델 관점 + 시스템 관점&quot;은 FDE의 일 그 자체예요. 모델 선택만으로 파일럿이 성공하지 않고, 도구 연결·권한·로그·평가 같은 시스템 작업이 성패를 가르는 경우가 많아요.</li><li>27장의 &quot;정확도와 비용을 같이 본다&quot;는 파일럿 성공 지표를 정할 때 바로 써요. 정답률 하나만이 아니라 &quot;과제 하나당 비용·시간&quot;을 같은 표에 두세요.</li><li>14~15장의 메시지는 고객 교육에도 통해요. 에이전트가 일을 대신할수록 담당자가 결과를 검토하는 능력이 약해질 수 있으니, 검토 단계를 일부러 남겨 두는 설계를 제안할 수 있어요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z02 &quot;에이전트 해부: 추론·계획·기억·도구·환경&quot;에서는 오늘 본 후추통 궤적을 다시 꺼내, 한 줄 한 줄이 어느 부품인지 라벨을 붙여요. 그리고 &quot;생각만 하면 왜 유창하게 틀리는지&quot;, 기억은 왜 세 종류인지, 도구는 어떻게 다섯 개에서 천육백여 개로 늘었는지를 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z01"><span class="box" aria-hidden="true"></span><span><b>Z01 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><span class="nv nv-prev nv-empty"><span class="nv-dir">← 이전 세션</span><span class="nv-t">첫 세션이에요</span></span><a href="/t/cs329z/z02-agent-anatomy" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z02</span><span class="nv-t">에이전트 해부: 추론·계획·기억·도구·환경</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L01</span> What Are Agentic Systems</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z01-agents-history" target="_top"><span class="mono">Z01</span><span class="tt">에이전트란 무엇인가: 역사와 지금</span><span class="done-mark" data-done-mark="Z01" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z02-agent-anatomy" target="_top"><span class="mono">Z02</span><span class="tt">에이전트 해부: 추론·계획·기억·도구·환경</span><span class="done-mark" data-done-mark="Z02" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z03-workflows-compound-challenges" target="_top"><span class="mono">Z03</span><span class="tt">워크플로 vs 에이전트, 컴파운드 AI(RAG·도구·MCP), 그리고 남은 과제</span><span class="done-mark" data-done-mark="Z03" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 1 &quot;Intro to Agentic Systems&quot; (Diyi Yang, Michael Ryan, John Yang), <a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture01.pdf</a> — 슬라이드 1–27</li><li>강의 영상: <a href="https://youtu.be/DGI4vucR71w" target="_blank" rel="noopener noreferrer">https://youtu.be/DGI4vucR71w</a> (00:00–21:44)</li><li>슬라이드가 링크한 자료: ReAct <a href="https://arxiv.org/pdf/2210.03629" target="_blank" rel="noopener noreferrer">https://arxiv.org/pdf/2210.03629</a> , MRKL <a href="https://arxiv.org/pdf/2205.00445" target="_blank" rel="noopener noreferrer">https://arxiv.org/pdf/2205.00445</a> , BabyAGI <a href="https://github.com/yoheinakajima/babyagi_archive" target="_blank" rel="noopener noreferrer">https://github.com/yoheinakajima/babyagi_archive</a> , Epoch <a href="https://epoch.ai/data-insights/gpt-capabilities-progress" target="_blank" rel="noopener noreferrer">https://epoch.ai/data-insights/gpt-capabilities-progress</a> , Anthropic 연구 <a href="https://www.anthropic.com/research/AI-assistance-coding-skills" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/research/AI-assistance-coding-skills</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 영어 단어 agent가 들어온 시기(슬라이드는 15세기 말, 강의 말은 14세기 말)는 본문에서 뺐어요. 슬라이드 15의 PDF 텍스트 층에만 있는 수치(엔지니어 수, 퀴즈 하락 폭)는 원문을 확인하지 않아 쓰지 않았어요. 26~27장 차트의 개별 모델 이름·좌표는 스크린샷 값이라 옮기지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

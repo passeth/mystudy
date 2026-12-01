@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T17:10:56.649Z",
+  "generatedAt": "2026-12-01T09:21:53.171Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1018,6 +1018,40 @@
           "title": "추가 자료 X02 · MCP가 이제 '일하는 법'까지 들고 옵니다",
           "subtitle": "추가 자료 · 우리 설명 영상 3:12 · 2026-11-30",
           "file": "lessons/claude-fde/x02-skills-over-mcp.html"
+        }
+      ]
+    },
+    {
+      "id": "cs329z",
+      "title": "Stanford CS329Z 한국어 스터디",
+      "subtitle": "Engineering AI Agents(Fall 2026) 17개 강의를 51개 세션으로 따라가는 비공식 한국어 학습 노트 — 영상 자리, 노트, 확인 문제",
+      "color": "mint",
+      "order": 12,
+      "home": "0000-course-home",
+      "lessons": [
+        {
+          "id": "0000-course-home",
+          "title": "CS329Z 코스 홈",
+          "subtitle": "Stanford CS329Z Engineering AI Agents 비공식 한국어 스터디 — 17개 강의를 51개 세션으로.",
+          "file": "lessons/cs329z/0000-course-home.html"
+        },
+        {
+          "id": "z01-agents-history",
+          "title": "Z01 · 에이전트란 무엇인가: 역사와 지금",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z01 — L01 What Are Agentic Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z01-agents-history.html"
+        },
+        {
+          "id": "z02-agent-anatomy",
+          "title": "Z02 · 에이전트 해부: 추론·계획·기억·도구·환경",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z02 — L01 What Are Agentic Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z02-agent-anatomy.html"
+        },
+        {
+          "id": "z03-workflows-compound-challenges",
+          "title": "Z03 · 워크플로 vs 에이전트, 컴파운드 AI(RAG·도구·MCP), 그리고 남은 과제",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z03 — L01 What Are Agentic Systems. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z03-workflows-compound-challenges.html"
         }
       ]
     }

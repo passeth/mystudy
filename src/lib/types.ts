@@ -21,6 +21,8 @@ export interface Topic {
   subtitle: string;
   color: BlockColor;
   order: number;
+  /** 코스형 토픽: /t/<id> 를 열면 이 레슨(코스 홈)으로 바로 보낸다 */
+  home?: string;
   lessons: Lesson[];
 }
 
