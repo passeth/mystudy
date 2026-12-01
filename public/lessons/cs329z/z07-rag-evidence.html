@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z07 — L03 RAG. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z07 · 유창함 옆에 증거를 붙이다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z07">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z07 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>2주차</span><span>L03 RAG</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z07</span>
+      <div>
+        <h1>유창함 옆에 증거를 붙이다</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1–21</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/cFgIx9xc4Nk" title="Z07 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1–21장</span></a><a href="https://youtu.be/psLc-46GqY0?t=6" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:06부터, 인덱싱이 시작되는 24:06 직전까지</span></a><a href="/slides/cs329z/z07/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>25장면 · 17분 14초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 3강 &quot;Retrieval-Augmented Generation&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 강사는 Diyi Yang이에요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z06이 문맥을 다 넣지 말라고 했다면, 이 세션은 그 빈칸에 <strong>지금 가진 증거</strong>를 어떻게 붙이는지부터 봅니다.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>유창한 추측과, 대기 로그처럼 확인할 수 있는 답의 차이를 말할 수 있다.</li><li>오픈도메인 QA의 검색기–독자와, Lewis RAG에서 문서 인덱스만 비모수로 남는 이유를 설명할 수 있다.</li><li>RAG-Sequence와 RAG-Token이 문서를 고르는 시점이 어떻게 다른지 구분할 수 있다.</li><li>naive, advanced, modular 세 변종이 같은 얼린 모델을 어디에 두는지 그릴 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>프로젝트에서 가져갈 문장은 두 개</h3><span class="card-src">슬라이드 1, 4–8</span></div>
+<div class="md"><p>표지는 CS 329Z, RAG + Agents, 이름 라벨은 Diyi Yang만이에요. 공지(대기자, 컴퓨트, 오피스아워, 숙제 날짜, 제안서 날짜)는 이 노트에서 빼요.</p>
+<ul><li>주제는 본인이 신이 나는 것. 다섯 질문: 과제가 무엇인가, 연구 질문이 무엇인가, 어떤 데이터·API가 필요한가, 어떤 프레임워크인가, 어떻게 평가할 것인가.</li><li>강조는 한 줄이에요. <strong>한 번 되는 데모는 높은 점수를 받지 못해요</strong> [01:34]. 과제, 데이터 출처, 성공의 정의를 먼저 두고, 재고, 많은 과제와 기준선과 실패를 보고해요.</li><li>잘되는 프로젝트의 굵은 문장 옆에, <strong>Get your data first.</strong> 데이터가 없으면 나머지가 안 돌아요 [04:30]. 결과가 읽는 사람에게 무엇을 가르치는지도 굵게 적혀 있어요.</li><li>주제 예(시간표, 논문, 캠퍼스 행사, 한 코드베이스 코딩 에이전트, 실패를 드러내는 평가)는 맛보기예요. 팀 인원과 마감 규정은 적지 않아요.</li><li>비유: 발표 날 한 번 켜진 데모는 공연이고, 데이터와 기준선이 있으면 실험이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>수요일 오후는 추측, 목요일 9시는 로그</h3><span class="card-src">슬라이드 9–11</span></div>
+<div class="md"><p>학습 목표 [06:22]: 파이프가 어떻게 만들어지고 어디서 깨지는지, 무엇을 인덱싱하고 어떻게 검색하는지. 인덱싱과 검색의 속은 Z08·Z09예요. 이 강의는 숙제 1과 연결된다고만 나와요 [06:36].</p>
+<ul><li>질문: 이번 주 오피스아워 중 어디가 한산한가.</li><li>모델만: &quot;수요일 오후가 보통 한산하다.&quot; 유창하지만 뒤에 증거가 없어요.</li><li>검색을 붙이면 로그가 먼저 나와요. 화요일 4시 평균 대기 14명, 목요일 9시 3명. 답은 목요일 9시, 앞에 약 3명 [06:56].</li><li>차이는 유창함이 아니에요. 둘 다 유창해요. 차이는 <strong>증거</strong>이고, 두 번째 답은 사람이 확인할 수 있어요 [07:40].</li><li>그래서 모든 사실을 가중치에 외우게 하지 말고, 관련 내용을 그때 줘요. <strong>Dynamic</strong>: 문서를 더하거나 고치기 쉬워요. <strong>Interpretable</strong>: 인용을 달아 사람이 출처를 열 수 있어요 [08:10].</li><li>비유: 길 안내를 &quot;그 시간엔 보통 한산해&quot;로 하는 것과, 지난 3주 대기 로그를 보여주는 일의 차이예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>검색기 다음 독자</h3><span class="card-src">슬라이드 12, 13</span></div>
+<div class="md"><p>오픈도메인 QA는 답이 질문 옆에 붙어 있지 않아요. DrQA (Chen 등, 2017)의 예: &quot;1933년 바르샤바 주민 중 폴란드어를 말한 사람은 몇 명?&quot; 위키에서 문서를 찾고 독자가 <strong>833,500</strong>을 내요. 이 숫자는 슬라이드의 DrQA 예예요. 1933년 통계의 원출처를 이 강의가 검증하지는 않아요.</p>
+<ul><li>입력은 문서 집합과 질문, 출력은 답 문자열. 강사는 이것을 <strong>독해 문제의 앞단계</strong>라고 불러요.</li><li>Retriever \(f(D, Q)\)가 미리 정한 K개의 패시지를 골랐어요. 예는 K=100.</li><li>Reader \(g(Q, 패시지들)\)가 답을 써요. 검색기는 고정된 <strong>TF-IDF</strong>라 학습하지 않아요 [10:35]. 독자는 SQuAD로 학습한 모델이거나, 오늘날에는 제로샷 LLM일 수 있어요 [10:52].</li><li>비유: 도서관 사서가 책 100권을 골라 주면, 읽는 사람이 그 안에서 숫자를 찾는 일이에요. 사서는 옛 목록 카드(TF-IDF)일 수 있고, 읽는 사람은 지금 모델일 수 있어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>인덱스는 갈아끼우고, 질문 인코더와 생성기는 배운다</h3><span class="card-src">슬라이드 14–19</span></div>
+<div class="md"><p>Lewis 등의 RAG. 슬라이드 캡션은 <strong>2021</strong>, 논문은 NeurIPS <strong>2020</strong> (arXiv 2005.11401)이에요. 둘 다 적고 하나만 단정하지 않아요.</p>
+<ul><li>같은 그림에 입력이 세 갈래예요. 질의응답 &quot;middle ear&quot;의 정의, 사실 검증 &quot;오바마는 하와이에서 태어났다&quot;, Jeopardy풍 질문 생성 &quot;The Divine Comedy&quot;.</li><li>쿼리 인코더 q(x)와 문서 인덱스 d(z)를 <strong>MIPS</strong>(최대 내적 검색)로 맞춰 상위 문서 z를 골라요. 문서 막대는 초록·보라로 새로 그려요.</li><li>생성기 pθ가 문서에 대해 <strong>주변화</strong>해서 답을 내요. 위 점선은 q와 pθ로 역전파. <strong>문서 인덱스 자체는 비모수</strong>로 남아요. 갈아끼울 수 있어요 [12:02]–[12:37].</li><li>식: \(p(y|x) \approx \sum_{z \in top\text{-}K} p(z|x)\, p(y|x,z)\). 각 패시지의 답에, 검색기가 그 패시지를 얼마나 그럴듯하게 보는지를 곱해요.</li><li><strong>RAG-Sequence:</strong> 패시지 하나를 고르고 답 전체를 그것으로 생성. <strong>RAG-Token:</strong> 답의 토큰마다 패시지를 다시 고름. 이름 대조는 슬라이드에 있고, 자막이 또렷이 받아 적지는 않아요.</li><li>같이 학습하면 음의 주변 로그가능도 \(\sum_j -\log p(y_j|x_j)\)를 줄여요. 손실을 소리 내어 풀지는 않아요.</li><li>검색기 예고: \(p(z|x) \propto \exp(d(z)^\top q(x))\). 패시지와 질문이 <strong>서로 다른 BERT</strong>. 자세한 대조 손실은 Z09예요. 패시지 벡터는 미리 계산해 둘 수 있어요.</li><li>생성기 예: <strong>BART</strong>처럼 인코더–디코더면 x와 z를 이어 붙여요. 이름은 자막에서 짚지 않아요. 오늘날에는 그 이어 붙이기가 프롬프트예요 [약 17분].</li><li>비유: 책 한 권을 붙들고 답 전체를 쓰는 것이 Sequence, 문장마다 다른 책을 집어 드는 것이 Token. 서가(인덱스)는 학습 중에 얼어 있고, 질문 번역기와 답 쓰는 손만 배워요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>2020년 표는 방향, 오늘 절대 숫자는 옛것</h3><span class="card-src">슬라이드 20</span></div>
+<div class="md"><p>Exact Match. 강사는 예전 숫자이고 <strong>오늘 모델은 이 데이터에서 훨씬 높다</strong>고 먼저 선을 그어요 [17:41]. 칸을 하나씩 읽지는 않아요.</p>
+<ul><li>Closed book T5-11B의 NQ는 34.5. Open book에서 RAG-Sequence의 NQ는 <strong>44.5</strong>, CuratedTrec은 <strong>52.2</strong>. RAG-Token의 WebQuestions는 <strong>45.5</strong>. DPR의 TriviaQA 칸 <strong>57.9</strong>도 굵어요.</li><li>TriviaQA의 55.2/66.1, 56.8/68.0처럼 <strong>슬래시 두 숫자</strong>가 무슨 설정인지는 슬라이드가 적지 않아요. &quot;두 숫자&quot;라고만 말해요.</li><li>오른쪽 Jeopardy 사람 평가에서 RAG가 더 낫다는 비율은 사실성 <strong>42.7%</strong>, 구체성 <strong>37.4%</strong>예요. 이것은 <strong>EM이 아니에요</strong>. BART가 더 낫다는 쪽은 7.1%와 16.8%예요.</li><li>비유: 옛 시합의 점수판으로 &quot;검색을 붙이면 닫힌 책보다 높다&quot;는 방향은 읽고, 그 절대 점수로 오늘 모델을 등급 매기지는 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>세 가지 파이프, 얼린 모델은 그대로</h3><span class="card-src">슬라이드 21</span></div>
+<div class="md"><p>Gao 등, 2024. 바닥 인쇄 번호는 페이지보다 1 큰 경우가 많아요. 이 노트는 PDF 순서를 써요.</p>
+<ul><li><strong>Naive RAG:</strong> 한 번 찾아 프롬프트에 넣고, 눈송이처럼 <strong>얼린 LLM</strong>이 출력해요.</li><li><strong>Advanced RAG:</strong> 검색 앞에 Pre-Retrieval(라우팅, 다시 쓰기, 확장), 뒤에 Post-Retrieval(재순위, 요약, 퓨전). 앞뒤 상자가 주황이에요.</li><li><strong>Modular RAG:</strong> 칸이 레고예요. Routing, Search, Predict, Rewrite, Retrieve, Rerank, Read, Memory, Fusion 등. 패턴 예: Retrieve→Read, Rewrite→Retrieve→Rerank→Read, DSP는 Demonstrate→Search→Predict, ITER-RETGEN은 Retrieve→Read를 고리로.</li><li>말 [19:44]은 오른쪽 모듈러를 가리키고, 세 이름을 사전처럼 정의하지는 않아요. 위 읽기가 슬라이드와 맞아요.</li><li>비유: 나이브는 한 번 심부름, 어드밴스트는 심부름 전에 질문을 고치고 받은 뒤 순서를 다시 매김, 모듈러는 그 심부름 칸을 과제마다 다시 끼우는 일이에요. 답 쓰는 모델은 세 그림 모두 얼려 있을 수 있어요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지 RAG + Agents, Diyi Yang</td><td>이름만</td></tr><tr><td>2</td><td>공지</td><td>빼기</td></tr><tr><td>3, 9, 15</td><td>오늘 목차. 9장에 학습 목표</td><td>지도</td></tr><tr><td>4–8</td><td>프로젝트. 데모·데이터가 먼저만</td><td>핵심 1</td></tr><tr><td>10–11</td><td>오피스아워 질문, 동적·해석 가능</td><td>핵심 2</td></tr><tr><td>12–13</td><td>DrQA, K=100, TF-IDF, 독자</td><td>핵심 3</td></tr><tr><td>14</td><td>Lewis 도식. 연도 표기 둘</td><td>핵심 4</td></tr><tr><td>16–17</td><td>주변화, Sequence / Token, 손실</td><td>핵심 4</td></tr><tr><td>18–19</td><td>두 BERT와 MIPS, BART로 이어 붙이기</td><td>예고·핵심 4</td></tr><tr><td>20</td><td>EM 표와 Jeopardy 사람 평가</td><td>핵심 5</td></tr><tr><td>21</td><td>naive / advanced / modular</td><td>핵심 6</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/psLc-46GqY0?t=94" target="_blank" rel="noopener noreferrer">▶ 01:34</a> 우연히 한 번 된 데모는 점수가 낮다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=270" target="_blank" rel="noopener noreferrer">▶ 04:30</a> 데이터를 먼저 구하라. 결과가 무엇을 가르치는지가 원칙이다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=416" target="_blank" rel="noopener noreferrer">▶ 06:56</a> 수요일 오후는 추측이고, 로그가 있으면 목요일 9시다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=460" target="_blank" rel="noopener noreferrer">▶ 07:40</a> 둘 다 유창하다. 차이는 증거이고, 두 번째는 확인할 수 있다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=635" target="_blank" rel="noopener noreferrer">▶ 10:35</a> 검색기는 고정된 TF-IDF. 독자는 오늘날 제로샷 LLM일 수 있다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=740" target="_blank" rel="noopener noreferrer">▶ 12:20</a> 얼어 있는 쪽은 문서 인덱스다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=1061" target="_blank" rel="noopener noreferrer">▶ 17:41</a> 표의 숫자는 예전 것이고, 오늘 모델은 훨씬 높다.</li><li><a href="https://youtu.be/psLc-46GqY0?t=1184" target="_blank" rel="noopener noreferrer">▶ 19:44</a> 최근의 모듈러 RAG를 오른쪽 그림으로 가리킨다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>한국어</th><th>한 줄</th></tr></thead><tbody><tr><td>RAG</td><td>검색 보강 생성</td><td>문서를 찾아 생성 입력에 보태는 구조</td></tr><tr><td>Open-domain QA</td><td>오픈도메인 질의응답</td><td>답이 질문 옆에 없고 컬렉션에서 찾아야 함</td></tr><tr><td>Retriever</td><td>검색기</td><td>문서 집합에서 상위 K개를 고름</td></tr><tr><td>Reader / Generator</td><td>독자 / 생성기</td><td>질문과 패시지로 답을 씀</td></tr><tr><td>TF-IDF</td><td>티에프 아이디에프</td><td>학습하지 않는 희소 검색의 옛 점수</td></tr><tr><td>MIPS</td><td>최대 내적 검색</td><td>쿼리 벡터와 문서 벡터의 내적이 큰 것을 찾음</td></tr><tr><td>Nonparametric index</td><td>비모수 인덱스</td><td>학습으로 갈아끼우지 않고 남겨 둔 문서 저장소</td></tr><tr><td>Marginalize</td><td>주변화</td><td>상위 문서들의 답을 검색 확률로 가중해 합침</td></tr><tr><td>RAG-Sequence</td><td>시퀀스</td><td>문서 하나로 답 전체를 씀</td></tr><tr><td>RAG-Token</td><td>토큰</td><td>토큰마다 문서를 다시 고름</td></tr><tr><td>Frozen LLM</td><td>얼린 모델</td><td>가중치를 이 파이프에서 갱신하지 않는 생성기</td></tr><tr><td>Naive / Advanced / Modular</td><td>세 변종</td><td>한 번 찾기 / 앞뒤 교정 / 칸을 다시 조립</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 오피스아워 질문에서 모델만의 답과 검색을 붙인 답의 차이로 강의가 말한 것은?<br>(a) 검색 쪽이 문장이 더 길다 (b) 둘 다 유창하고, 차이는 증거와 확인 가능성이다 (c) 수요일 오후가 로그로 증명된다 (d) 목요일 9시는 사전 지식이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [07:40]. 화요일 4시 14명, 목요일 9시 3명은 검색된 로그예요. 수요일 오후는 그 로그가 없는 추측이에요.</p></div></details>
+<p><strong>2. (객관식)</strong> DrQA 그림에서 833,500의 역할은?<br>(a) 검증된 1933년 바르샤바 통계 (b) 슬라이드의 독자 출력 예 (c) K의 기본값 (d) Exact Match 점수</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 12장의 독자가 내놓은 숫자예요. 원통계를 이 강의가 검증하지는 않아요. K의 예는 100이에요.</p></div></details>
+<p><strong>3. (객관식)</strong> Lewis 도식에서 역전파 점선이 지나가지 않는 쪽은?<br>(a) 쿼리 인코더 (b) 생성기 (c) 문서 인덱스 (d) 질문 문장</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). [12:20]. q와 pθ는 배우고, 문서 인덱스는 비모수로 남아요. 그래서 문서를 갈아끼우기 쉬워요.</p></div></details>
+<p><strong>4. (객관식)</strong> RAG-Sequence와 RAG-Token의 차이는?<br>(a) Sequence는 토큰마다 문서를 바꾼다 (b) Token은 문서 하나로 답 전체를 쓴다 (c) Sequence는 문서 하나로 답 전체, Token은 토큰마다 문서를 다시 고른다 (d) 둘 다 인덱스를 매 토큰 학습한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 16장. 합 기호는 둘 다 상위 K에 대한 주변화예요. 문서를 붙드는 시점이 달라요.</p></div></details>
+<p><strong>5. (객관식)</strong> 슬라이드 20의 42.7%와 37.4%는?<br>(a) NQ의 Exact Match (b) Jeopardy 사람 평가의 사실성과 구체성에서 RAG가 더 낫다는 비율 (c) 슬래시의 분자와 분모 (d) 오늘 모델의 리더보드</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). EM이 아니에요. 강사는 왼쪽 표의 절대 숫자가 오늘 기준으로 옛것이라고 먼저 말해요. 슬래시 두 숫자의 설정은 슬라이드가 설명하지 않아요.</p></div></details>
+<p><strong>6. (객관식)</strong> Advanced RAG가 Naive보다 앞에 두는 일에 가까운 것은?<br>(a) 가중치를 매번 사전학습 (b) 질의 라우팅·다시 쓰기·확장 (c) 인덱스를 모수 신경망으로 교체 (d) 독자를 없앰</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 21장. 뒤에는 재순위, 요약, 퓨전이 붙어요. 생성 LLM은 눈송이처럼 얼려 있어요.</p></div></details>
+<p><strong>7. (서술)</strong> Lewis를 2021로 부를지 2020으로 부를지, 이 강의 자료 안에서 어떻게 적어야 하나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>슬라이드 14는 2021, 논문은 NeurIPS 2020(arXiv 2005.11401)이에요. 둘을 같이 적고 하나만 사실로 단정하지 않아요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 사내 봇이 &quot;그 정책은 보통 수요일에 바뀝니다&quot;라고 유창하게 말해요. 이 세션의 파이프로 무엇을 먼저 붙일지 두 줄로 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: 최신 정책 문서를 검색기에 넣고, 답 옆에 그 문서 인용을 붙이세요. 모델만의 추측과 로그가 있는 답을 나란히 두면, 유창함이 아니라 확인 가능성이 차이가 됩니다. 한 번 되는 데모 대신, 데이터부터 구하고 실패 사례를 남기세요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>3강의 중심 읽기: Lewis 등, &quot;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks&quot;, NeurIPS 2020, arXiv 2005.11401. 슬라이드는 2021로도 적어요. 왜: 주변화와 비모수 인덱스의 원래 그림. 어디부터: 질의응답·사실 검증·질문 생성이 한 도식에 있는 페이지.</li><li>DrQA가 궁금하면 Chen 등 2017의 검색기–독자 그림만. 833,500은 예로 읽고 통계 근거로 쓰지 마세요.</li><li>세 변종의 이름은 Gao 등 2024 슬라이드. 칸을 외우기보다, 얼린 모델 앞에 무엇을 붙이는지를 보세요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객 데모에서 답이 유창한 것과, 인용을 열어 볼 수 있는 것을 다른 칸으로 적으세요. 오피스아워 질문이 그 시험지예요. 추측 문장만 있으면 검색이 아직 없는 거예요.</li><li>지식 갱신은 가중치 재학습보다 인덱스 교체가 싸야 해요. Lewis 그림에서 얼어 있는 쪽이 문서 인덱스라는 말이 그 설계예요. 갱신이 어렵다면 비모수가 아니라 모수에 사실을 넣고 있는 겁니다.</li><li>Sequence는 근거 문서가 하나면 설명이 쉽고, Token은 답이 여러 문서에 나뉘면 유연해요. 대신 토큰마다 근거가 바뀌어 인용이 흩어집니다. 고객이 &quot;한 문서만 보여 달라&quot;면 Sequence에 가깝게 두세요.</li><li>파이프를 고를 때 모델을 먼저 바꾸지 마세요. naive로 한 번 넣어 보고, 질의가 빗나가면 advanced의 다시 쓰기, 칸이 과제마다 다르면 modular. 한 번 되는 데모는 점수가 낮다는 문장을 파일럿 기준에도 쓰세요. 데이터부터.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z08 &quot;무엇을 저장하고 어떻게 찾나&quot;에서는 벡터의 단위가 단어인지 청크인지 그래프 노드인지부터 봐요. 같은 마감 문장이 고정 길이·겹침·제목에서 어떻게 잘리는지, 그리고 수백만 개에서 찾으려는 HNSW가 왜 위층에서 내려오는지를 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z07"><span class="box" aria-hidden="true"></span><span><b>Z07 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z06-inference-context" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z06</span><span class="nv-t">추론은 두 속도, 문맥은 설계</span></a><a href="/t/cs329z/z08-chunking-hnsw" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z08</span><span class="nv-t">무엇을 저장하고 어떻게 찾나</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L03</span> RAG</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z07-rag-evidence" target="_top"><span class="mono">Z07</span><span class="tt">유창함 옆에 증거를 붙이다</span><span class="done-mark" data-done-mark="Z07" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z08-chunking-hnsw" target="_top"><span class="mono">Z08</span><span class="tt">무엇을 저장하고 어떻게 찾나</span><span class="done-mark" data-done-mark="Z08" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z09-retrievers-agentic-rag" target="_top"><span class="mono">Z09</span><span class="tt">점수, 그리고 검색을 행동으로</span><span class="done-mark" data-done-mark="Z09" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Lecture 3 (Diyi Yang), <a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture03.pdf</a> — PDF 페이지 1–21</li><li>강의 영상: <a href="https://youtu.be/psLc-46GqY0" target="_blank" rel="noopener noreferrer">https://youtu.be/psLc-46GqY0</a> (00:06–약 19:44, 인덱싱 시작 24:06 직전)</li><li>Lewis 등: <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2005.11401</a> . DrQA 저장소는 슬라이드 12의 github.com/facebookresearch/DrQA</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: Lewis 연도는 슬라이드 2021과 논문 2020이 같이 있어요. TriviaQA 슬래시 두 숫자의 설정은 슬라이드가 설명하지 않아요. Jeopardy 42.7%·37.4%는 사람 평가이지 EM이 아니에요. 833,500은 DrQA 예이고 1933년 통계의 원출처는 이 강의가 검증하지 않아요. 20장 절대 점수는 강사가 옛것이라고 말해요. 공지와 채점 세부는 의도적으로 빼었어요. BART 이름은 자막보다 슬라이드에 기대어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

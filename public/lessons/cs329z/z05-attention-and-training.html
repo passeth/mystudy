@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z05 — L02 LLMs for Builders. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z05 · 어텐션은 다시 보기, 선형은 요약 카드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z05">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z05 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>2주차</span><span>L02 LLMs for Builders</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z05</span>
+      <div>
+        <h1>어텐션은 다시 보기, 선형은 요약 카드</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 24–118</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/GjH5eOKvWNk" title="Z05 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 24–118장</span></a><a href="https://youtu.be/Vr1NzH8bT44?t=960" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>16:00부터 52:20 직전, 추론 섹션 전까지</span></a><a href="/slides/cs329z/z05/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>26장면 · 17분 23초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z 2강 &quot;LLMs for Builders&quot;의 가운데, 구조와 학습을 우리말로 정리한 노트예요. 진행은 Michael Ryan. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. Z04의 다음 토큰 확률표를, 어떤 뼈대가 내고 어떤 데이터와 보상으로 가르치는지를 봐요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>디코더 전용 트랜스포머에서 임베딩, 위치, 쿼리·키·값, 인과 마스크가 각각 무슨 일을 하는지 그림으로 말할 수 있다.</li><li>소프트맥스 어텐션의 순차 연산이 O(1)인데도 긴 문맥이 비싼 이유와, 선형 어텐션이 바늘 찾기에서 약한 이유를 구분할 수 있다.</li><li>실무 모델이 선형 층과 전역 층을 섞는 이유를, 상식 점수는 그대로고 검색 점수만 오르는 표로 설명할 수 있다.</li><li>사전학습, 미드트레이닝, 사후학습(지시 미세조정, 사람 선호, 검증 가능한 보상)이 무엇을 다르게 가르치는지 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>짧은 역사, 그리고 인코더를 잘라 낸다</h3><span class="card-src">슬라이드 24–27</span></div>
+<div class="md"><p>연표는 네 칸이에요. 엔그램(2010년대 이전, 횟수로 조건부 확률), 첫 신경망 언어 모델(2003), 순환 신경망(2010), LSTM(발명 1997, 언어 모델로 퍼진 해는 슬라이드 표기 2014). 강사는 이 슬라이드를 준비했지만 시간을 줄였고, 관심은 CS224N으로 넘긴 뒤 트랜스포머로 가요.</p>
+<ul><li>2017년 Vaswani 등의 &quot;Attention Is All You Need&quot;. 논문 그림은 인코더와 디코더가 나란히 있어요. 강의는 인코더를 잘라 내요. 요즘 많은 모델은 디코더 블록만 있고, 블록의 속은 같아요.</li><li>비유: 통역 부스 두 개(인코더·디코더)로 시작된 건물이, 지금은 말하는 부스 하나만 남겨 길게 이어 쓰는 구조가 됐어요.</li><li>26장의 혼합 그림 본문은 렌더에서 하얗게 비어요. 실물은 88–89장이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>디코더 전용 스택을 한 문장 위에 쌓는다</h3><span class="card-src">슬라이드 28–42, 빌드를 한 장면으로</span></div>
+<div class="md"><p>예문 &quot;The class was about&quot;. 점은 활성화, 블록은 가중치. 작은 세 점 벡터는 바이어스예요. 바이어스는 모든 토큰에 같은 고정값이고, 가중치는 처음에 무작위라 첫 실행은 엉망이에요 [23:00].</p>
+<ul><li><strong>임베딩.</strong> 표가 토큰을 벡터로 바꿔요. 표 학습은 깊게 안 해요.</li><li><strong>위치 임베딩.</strong> 구조만으로는 순서가 없어서, 1번·2번·3번·4번을 벡터에 섞어요.</li><li>네 벡터를 행렬로 쌓아요. 그다음 경고 카드 [19:04]. &quot;여기서 길을 잃으면 나머지 강의가 매우 헷갈린다.&quot;</li><li><strong>레이어 노름</strong>으로 평균·분산을 맞춘 뒤, WQ·WK·WV로 <strong>쿼리, 키, 값</strong>을 만들어요. 키는 전치. 한 축은 수열 길이, 다른 축은 은닉 차원.</li><li>QK^T는 n×n 점수예요. <strong>인과 마스크</strong>가 미래 칸을 가려요. &quot;about&quot;은 &quot;The&quot;를 볼 수 있지만 &quot;The&quot;는 &quot;about&quot;으로 자기 맵을 만들 수 없어요. 학습 때는 문장 전체를 알지만, 추론 때는 미래를 조건으로 두면 이미 정답을 본 예측이 돼요. 학습과 생성을 같게 하려는 장치예요.</li><li>점수를 차원으로 나눠 크기를 안정시키고(나중 프레임은 √d_k), 소프트맥스로 행의 합을 1로 만든 뒤 V를 곱하고, WO로 모델 차원에 다시 사영해요. <strong>잔차</strong>는 입력을 출력에 더해 기울기가 흐르게 해요.</li><li>비유: 질의는 &quot;내가 무엇을 찾나&quot;, 키는 &quot;각 칸의 이름표&quot;, 값은 &quot;그 칸에서 꺼낼 내용&quot;이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>마스크가 있는데 왜 위치인가</h3><span class="card-src">슬라이드 30, 37, 질의 [24:00]</span></div>
+<div class="md"><p>학생이 물어요. 인과 마스크가 행렬 순서로 이미 순서를 주는데, 왜 위치 임베딩이 더 필요한가.</p>
+<ul><li>Michael: 곱은 매번 같은 자리에서 일어나고, 위치 임베딩이 없으면 &quot;was&quot;가 &quot;class&quot;보다 앞이라는 것을 모른다.</li><li>구조를 더 설명하는 사람(자막에 이름 없음): 순서 정보가 들어가는 곳이 사실상 거기 한 곳인데 신호가 약하고, 모델이 스스로 &quot;앞은 1, 나는 2&quot;를 세는 귀납을 잘 안 한다. 숫자를 알려 주는 편이 낫다.</li><li>비유: 마스크는 미래 좌석을 가리는 일이고, 위치 임베딩은 표에 좌석 번호를 인쇄하는 일이에요. 가렸다고 번호가 생기지는 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>여러 독서, 그리고 마지막 벡터가 다음 토큰</h3><span class="card-src">슬라이드 43–60</span></div>
+<div class="md"><p>멀티헤드는 가중치 행렬을 여러 벌 두고, 같은 수열의 다른 표현을 만든 뒤 이어 붙이고, 더 큰 WO로 원래 크기로 돌아와요. 스케일은 √d_k로 적혀요.</p>
+<ul><li>그 출력에 두 번째 레이어 노름, 잔차, <strong>피드포워드</strong>(강의는 행렬 곱 하나라고 말해요), 다시 잔차. 이 묶음이 트랜스포머 블록이고, × N으로 쌓아요.</li><li>마지막 레이어 노름과 <strong>LM 헤드</strong>가 은닉 차원에서 어휘 크기로 나가고, 소프트맥스가 붙어요. 맨 끝 벡터가 &quot;The class was about&quot;의 다음 토큰이에요. Z04의 확률표가 여기서 나와요.</li><li>비유: 멀티헤드는 같은 문장을 문법책, 지시사항, 고유명사 돋보기로 동시에 읽는 일이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>한 번에 처리되는데, 왜 긴 문맥은 비싼가</h3><span class="card-src">슬라이드 61, 62</span></div>
+<div class="md"><p>Vaswani 표 1. 셀프 어텐션은 층당 복잡도 O(n²·d), 순차 연산 O(1), 경로 O(1). 순환은 O(n·d²), 순차 O(n), 경로 O(n).</p>
+<ul><li>O(1)은 차례의 수예요. 토큰 천 개를 천 번 반복하지 않고 한 번의 행렬 곱으로 처리해서 GPU에 커요. 그 행렬이 n×n이라 <strong>칸 수는 제곱</strong>이에요. 계산의 차례와 계산의 양은 다른 축이에요.</li><li>같은 논문의 번역 표에서 Transformer base 행이 강조돼요. EN-DE BLEU 27.3, EN-FR 38.1, 비용 3.3×10¹⁸. 당시에는 더 낫고 더 쌌다는 제목이에요. 강의는 Big을 대략 2억 파라미터로 기억하라고 말해요. <strong>2억은 슬라이드 숫자가 아니라 말</strong>이고, 오늘날 기준으로는 아주 작다고 해요.</li><li>비유: 반 전체가 동시에 쪽지를 교환하면 순서는 한 박자지만, 쪽지 수는 사람 수의 제곱이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>선형 어텐션은 요약 카드다</h3><span class="card-src">슬라이드 63–85</span></div>
+<div class="md"><p>소프트맥스를 빼면 행렬 곱의 결합을 바꿀 수 있어요. QK 대신 KV를 먼저 곱하면 상태가 수열 길이가 아니라 은닉 차원 크기가 돼요. 말의 예는 4×4가 3×3이 되는 그림이고, 차원 3은 그림용이에요.</p>
+<ul><li>상태는 S1에서 토큰이 더해질 때마다 S2, S3, S4로 <strong>같은 크기</strong>를 유지해요. 필요 없는 활성화를 지우고 상태를 저장하는 업데이트 규칙이 붙어요. 메모리는 상수예요.</li><li>시간·메모리 곡선(Katharopoulos 외, ICML 2020): 선형은 길이에 따라 완만하고, 소프트맥스는 제곱으로 가팔라요. 눈금의 정확한 밀리초는 다시 읽지 않았어요.</li><li><strong>대가.</strong> RULER 그림. 에세이 안에 특별한 숫자(예의 하나 12345)를 넣고 나중에 물어요. 표준 어텐션은 그 위치로 다시 볼 수 있고, 선형은 압축된 상태에 남아 있어야 해요. 차트에서 표준 쪽은 길게 버티다 오른쪽 끝에서 떨어지고, 선형 쪽 모델은 더 일찍 떨어져요. 정확도의 눈금 숫자는 대략 읽기라 이 노트는 적지 않아요.</li><li>문맥 길이 메모: 트랜스포머도 선형도, 위치 임베딩 방식을 빼면 길이를 엄격히 강제하지는 않아요. 실제로는 그 임베딩을 쓰도록 학습해야 해서, <strong>학습한 길이</strong>로 제한돼요.</li><li>비유: 소프트맥스는 공책 전 페이지를 다시 펼치는 일이고, 선형은 요약 카드 한 장을 매 토큰 고치는 일이에요. 카드에 안 적힌 마법 숫자는 나중에 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>실무는 섞는다</h3><span class="card-src">슬라이드 86–91</span></div>
+<div class="md"><p>두 열. 풀 소프트맥스: 문맥 O(n²), 모든 토큰이 앞을 전부 볼 수 있어 긴 문맥에 도움, KV 캐시 메모리는 O(n). 선형: 문맥 O(n), 새 토큰은 압축된 상태와만 섞여 긴 문맥이 더 어렵고, 상태 메모리는 상수. KV 캐시의 실물은 Z06이에요.</p>
+<ul><li>DeltaNet 표. Wiki ppl은 낮을수록 좋고, 상식·검색은 높을수록 좋아요.
+<ul><li>DeltaNet: ppl 28.24, 상식 42.1, 검색 22.7</li><li>슬라이딩을 더하면: 27.06, 42.1, 30.2</li><li>전역을 더하면: 27.51, 42.1, 32.7</li></ul></li><li>문맥을 안 뒤져도 되는 상식은 그대로고, 문맥에서 꺼내는 검색만 올라요. 대부분의 층은 선형, 가끔 전역 또는 슬라이딩 창.</li><li>슬라이드 90은 하이브리드 블록이 실제로 쌓인 예시예요. 선형 어텐션, 피드포워드, 멀티헤드가 보여요. 제품·논문이 슬라이드 밖에서 실재하는지는 확인하지 않았어요. 이 노트는 &quot;이런 블록이 섞인다&quot;는 그림으로만 써요.</li><li>에이전트에 중요한 이유: 아주 긴 문맥, 추론 효율이 설계 조건, 강점과 약점에 맞춰 하네스를 짤 수 있어요.</li><li>비유: 평소에는 요약 카드로 빨리 읽고, 계약서의 숫자처럼 다시 봐야 하는 층만 공책을 펼쳐요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>손실은 정답 토큰의 로그</h3><span class="card-src">슬라이드 92–100</span></div>
+<div class="md"><p>같은 문장 &quot;The class was about how agents work…&quot;. 모델은 how에 0.0124만 줬어요. 손실 = −log(0.0124) = 1.907. 정답 확률을 더 크게 주면 손실은 작아져요. 손실은 작을수록 좋아요.</p>
+<ul><li>교차 엔트로피: 어휘의 모든 토큰에 대해, 데이터의 다음 토큰이면 1 아니면 0인 지시값과, 모델의 로그 확률을 써요.</li><li>비유: 정답 칸에 질량을 더 실을수록 감점이 줄어요. 일등 칸이 아니어도, 정답 칸의 점수가 오르면 학습은 성공이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>사전학습은 대부분을 버리고 1.4%를 남긴다</h3><span class="card-src">슬라이드 101–107</span></div>
+<div class="md"><p>파이프: HTML → 본문 추출 → 언어 식별 → 규칙 필터 → 품질 필터 → 중복 제거 → 최종 학습 데이터. 추출 예로 Resiliparse, Trafilatura. 기호가 글자보다 너무 많거나 같은 구절이 반복되면 버려요. 같은 페이지를 여러 에폭 도는 것은 대체로 나쁘고, 예외는 있다고만 해요.</p>
+<ul><li>DCLM(DataComp-LM) 생키. 연사가 강조한 최종 비율은 <strong>1.4%</strong>. 중간 띠의 비율은 서로 분모가 명확하지 않아 합을 다시 계산하지 않아요.</li><li>수학 특화 데이터(Nemotron-CC-Math)도 날것 → 텍스트 → 중복 제거의 줄은 비슷하고 필터가 더 있어요. 문서 수·토큰 수는 슬라이드에 101.15M 문서, 133.26B 토큰으로 적혀 있어요.</li><li>필터를 통과해도 주제는 흩어져요. 애니 포럼, 타르트와 파이, 포트란 함수 문서가 같은 더미에 있어요. The Pile은 인터넷 말고 학술·산문·대화도 모아요. 책이 저작권으로 빠졌을 수 있다는 말은 단정이 아니에요.</li><li>데이터 혼합(Olmix)은 작은 프록시로 &quot;이 혼합이 원하는 일에 유용한가&quot;를 예측해요. &quot;인터넷 30%, 깃허브 20%&quot;는 말의 예예요.</li><li>비유: 도서관 폐지 더미에서 읽을 페이지를 고르는 일과 비슷해요. 대부분을 버리고도 남은 더미의 주제는 여전히 잡탕이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">10</span><h3>미드트레이닝, 사후학습, 검증 가능한 보상</h3><span class="card-src">슬라이드 108–118</span></div>
+<div class="md"><ul><li><strong>미드트레이닝</strong>은 혼합을 목표 분야(수학, 코드) 쪽으로 옮겨요. cooldown 혼합에서 비즈니스 소프트웨어를 조금 더 준다는 말은 히트맵의 해석이고, 칸의 가중 숫자는 슬라이드에 없어요. 손실 지형 스케치에서 표준 미세조정은 곧장 가고, 미드트레이닝은 중간 점을 거쳐요. 그림은 schematic이에요.</li><li>Finetuner's Fallacy: 목표 분야 데이터를 사전학습에 섞으면 그 분야 일반화가 나아지고 미세조정 중 망각이 덜해 보여요. 곡선의 마커 좌표는 눈금 읽기라 적지 않아요.</li><li><strong>지시 미세조정(SFT).</strong> 좁은 지시–답으로 챗 조수처럼 말하게 해요. 예: 질소의 끓는점 −320.4°F. 생각의 사슬 예: 사과 23−20+6=9. 본 적 없는 과제(&quot;힌튼이 워싱턴과 대화할 수 있나&quot;)로 일반화. 힌튼은 1947년생, 워싱턴은 1799년 사망, 답은 no.</li><li><strong>사람 선호.</strong> InstructGPT 세 단. 시연으로 SFT, 사람이 답을 줄 세워 보상 모델, 그 보상으로 PPO. 문제: 주석이 불안정하고(몇 주 뒤 같은 쌍의 선택이 바뀜), 사람마다 선호가 다르고, 아부와 권위 있는 말투가 보상이 될 수 있고, 주석 노동이 나쁠 수 있어요.</li><li><strong>RLVR.</strong> 사람 취향 대신 테스트, Lean 증명, 정확 일치, 시스템 상태처럼 검사 가능한 보상. 코드와 수학에 특히 좋고, 검증기 설계는 조심해야 해요. GRPO는 한 질문의 출력 집단으로 이점을 계산해요. PPO와의 수식 차이는 이 강의가 미뤄요.</li><li><strong>SWE-Smith.</strong> 실제 저장소를 에이전트가 설치해 보고, 버그를 심거나 PR을 되돌린 과제를 만들어요. 테스트가 통과하면 성공. 표의 굵은 열린 모델은 SWE-agent-LM-32B, 학습 5k, Lite 30.7 / Verified 40.2. 굵은 닫힌 칸의 하나는 Claude 3.7 Sonnet + SWE-agent, 48.0 / 58.2. 강사가 말한 &quot;약 9%에서 40%&quot;의 9%는 표에 없어서 <strong>쓰지 않아요</strong>.</li><li>뒤 질문. 긴 문맥 확장은 일정 길이 뒤에 더 긴 문서로 위치 임베딩을 학습하는 단계. 긴 지평은 에이전트 환경이 많고 코드가 가장 흔해요. 미드트레이닝은 사전과 사후의 분위기 구분이자 데이터 분포의 문제라고 강사가 인정해요. &quot;오픈 사전학습이 36조 토큰을 넘기지 않는다&quot;는 말에만 있어 이 노트는 숫자로 적지 않아요.</li><li>비유: 사전학습은 세상을 대충 읽히고, 미드트레이닝은 전공 서가로 옮기고, 사후학습은 말투·취향·채점기를 붙이는 일이에요. 채점기가 있으면 취향 모델 없이도 보상을 줄 수 있어요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>24–25</td><td>구조 섹션, 엔그램부터 LSTM까지</td><td>핵심 1</td></tr><tr><td>26</td><td>트랜스포머 제목. 도식 본문은 비어 있음</td><td>넘어감. 실물은 88장</td></tr><tr><td>27</td><td>2017 인코더-디코더. 인코더를 자름</td><td>핵심 1</td></tr><tr><td>28–60</td><td>디코더 전용 빌드. 임베딩부터 LM 헤드</td><td>핵심 2–4</td></tr><tr><td>61</td><td>어텐션 O(n²·d), 순차 O(1)</td><td>핵심 5</td></tr><tr><td>62</td><td>2017 번역 표. base가 강조</td><td>핵심 5</td></tr><tr><td>63–82</td><td>선형 어텐션. 소프트맥스 제거, 상태 S</td><td>핵심 6</td></tr><tr><td>83</td><td>시간·메모리가 길이에 선형</td><td>핵심 6</td></tr><tr><td>84</td><td>RULER. 바늘은 다시 보기가 이김</td><td>핵심 6</td></tr><tr><td>85</td><td>문맥 길이는 학습한 위치 임베딩</td><td>핵심 6</td></tr><tr><td>86–87</td><td>풀 소프트맥스 대 선형 두 열</td><td>핵심 7</td></tr><tr><td>88–89</td><td>혼합. 상식 42.1은 그대로, 검색은 상승</td><td>핵심 7</td></tr><tr><td>90</td><td>하이브리드 스택 예시</td><td>핵심 7 (실재 미확인)</td></tr><tr><td>91</td><td>에이전트에는 긴 문맥과 추론 비용</td><td>핵심 7</td></tr><tr><td>92–100</td><td>손실. how 0.0124, −log = 1.907</td><td>핵심 8</td></tr><tr><td>101–107</td><td>사전학습 파이프, DCLM 1.4%, 혼합</td><td>핵심 9</td></tr><tr><td>108–111</td><td>미드트레이닝, 분야 혼합</td><td>핵심 10</td></tr><tr><td>112–115</td><td>SFT, 사람 선호, 아부</td><td>핵심 10</td></tr><tr><td>116</td><td>RLVR, GRPO 그림</td><td>핵심 10</td></tr><tr><td>117–118</td><td>SWE-Smith 파이프와 표</td><td>핵심 10</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/Vr1NzH8bT44?t=1061" target="_blank" rel="noopener noreferrer">▶ 17:41</a> 인코더는 잘라 낸다. 요즘 많은 모델은 디코더만 있고, 블록은 같다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=1144" target="_blank" rel="noopener noreferrer">▶ 19:04</a> 여기서 길을 잃으면 나머지가 매우 헷갈린다. 레이어 노름과 Q, K, V가 핵심이다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=1403" target="_blank" rel="noopener noreferrer">▶ 23:23</a> 인과 마스크는 학습과 생성을 같게 하려는 장치다. 미래를 조건으로 두면 컨닝이다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=1480" target="_blank" rel="noopener noreferrer">▶ 24:40</a> 숫자를 알려 주지 않으면 모델은 순서를 잘 세지 않는다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=1715" target="_blank" rel="noopener noreferrer">▶ 28:35</a> 수열 전체 처리의 차례는 O(1)이다. 제곱은 긴 문맥을 비싸게 만든다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=1940" target="_blank" rel="noopener noreferrer">▶ 32:20</a> 선형은 마법 숫자를 압축 행렬에 기억해야 하고, 표준은 물을 때 그 위치로 다시 본다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2080" target="_blank" rel="noopener noreferrer">▶ 34:40</a> 검색 점수는 오르고, 상식 42.1은 그대로다. 구조만 바꾼 결과다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2120" target="_blank" rel="noopener noreferrer">▶ 35:20</a> 긴 문맥에 선형만 쓸지, 전역이 섞인 모델을 쓸지 고르는 어휘가 생긴다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2220" target="_blank" rel="noopener noreferrer">▶ 37:00</a> 정답은 how다. 확률을 더 크게 줬으면 손실이 더 작다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2400" target="_blank" rel="noopener noreferrer">▶ 40:00</a> DCLM은 처리한 내용의 1.4%만 남긴다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2740" target="_blank" rel="noopener noreferrer">▶ 45:40</a> 사람을 좋게 말하는 답이 보상이 되면 모델이 아부한다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2814" target="_blank" rel="noopener noreferrer">▶ 46:54</a> 사람 보상 대신, 테스트가 맞다 틀리다를 말한다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=2900" target="_blank" rel="noopener noreferrer">▶ 48:20</a> 표의 40.2는 SWE-agent-LM-32B Verified와 맞닿는다. &quot;9%&quot;와 &quot;Qwen 2.5&quot;는 표에 그대로 있지 않아 본문에서 뺐다.</li><li><a href="https://youtu.be/Vr1NzH8bT44?t=3080" target="_blank" rel="noopener noreferrer">▶ 51:20</a> 미드트레이닝은 분위기 구분이다. 본질은 데이터 분포다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>디코더 전용</td><td>인과 마스크가 있는 디코더 블록만 쌓는 요즘의 흔한 LLM 뼈대</td></tr><tr><td>위치 임베딩</td><td>순서 번호를 벡터에 섞는 항. 없으면 토큰 순서를 잘 모른다</td></tr><tr><td>쿼리·키·값</td><td>무엇을 찾나, 칸의 이름표, 꺼낼 내용</td></tr><tr><td>인과 마스크</td><td>미래 토큰을 못 보게 해 학습과 생성을 같게 하는 마스크</td></tr><tr><td>멀티헤드</td><td>여러 QKV로 같은 수열을 다르게 읽고 이어 붙임</td></tr><tr><td>잔차</td><td>블록 입력을 출력에 더하는 지름길</td></tr><tr><td>LM 헤드</td><td>은닉 차원에서 어휘 크기로 나가는 마지막 사영</td></tr><tr><td>셀프 어텐션 복잡도</td><td>층당 O(n²·d), 순차 연산 O(1)</td></tr><tr><td>선형 어텐션</td><td>소프트맥스를 빼고 KV를 고정 크기 상태로 압축</td></tr><tr><td>상태 S</td><td>선형 어텐션이 토큰 사이에 들고 가는 고정 크기 행렬</td></tr><tr><td>교차 엔트로피</td><td>정답 토큰의 로그 확률로 매기는 다음 토큰 손실</td></tr><tr><td>사전학습 / 미드트레이닝 / 사후학습</td><td>웹을 걸러 다음 토큰 / 분야로 혼합을 옮김 / 지시·선호·검증 보상</td></tr><tr><td>RLHF</td><td>사람 선호로 보상 모델을 만들고 정책 최적화</td></tr><tr><td>RLVR</td><td>테스트처럼 검사 가능한 보상으로 하는 강화학습</td></tr><tr><td>SWE-Smith</td><td>저장소에 버그를 심어 코딩 에이전트 과제를 만드는 파이프</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 인과 마스크와 위치 임베딩의 차이로 옳은 것은?<br>(a) 둘 다 미래 칸을 0으로 만든다 (b) 마스크는 미래를 가리고, 위치 임베딩은 순서 번호를 벡터에 섞는다 (c) 위치 임베딩이 있으면 마스크는 필요 없다 (d) 마스크가 좌석 번호를 인쇄한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). [24:00] 전후. 마스크는 &quot;미래 칸을 보지 마&quot;이고, 위치는 &quot;나는 3번째&quot;라는 숫자를 내용으로 넣어요. 곱만으로는 그 번호를 잘 세지 못한다는 게 강의의 답이에요.</p></div></details>
+<p><strong>2. (객관식)</strong> 셀프 어텐션에 대해 Vaswani 표가 말하는 조합은?<br>(a) 순차 O(n), 복잡도 O(n·d²) (b) 순차 O(1), 복잡도 O(n²·d) (c) 순차 O(1), 복잡도 O(1) (d) 순차 O(n²), 복잡도 O(n)</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 61장. O(1)은 차례의 수고, O(n²·d)는 칸의 비용이에요. 순환은 (a)에 가까워요.</p></div></details>
+<p><strong>3. (객관식)</strong> 선형 어텐션이 긴 문맥의 바늘 찾기에서 약한 이유로 강의가 드는 것은?<br>(a) 소프트맥스가 더 느려서 (b) 앞 토큰을 다시 보지 못하고 고정 크기 상태에만 의존해서 (c) 위치 임베딩을 빼서 (d) 어휘가 128k라서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 84장과 87장. 표준 어텐션은 물을 때 그 위치로 다시 attend할 수 있어요. 128k는 Z04의 말의 예이고 이 이유와 무관해요.</p></div></details>
+<p><strong>4. (객관식)</strong> DeltaNet 표에서 슬라이딩이나 전역을 더해도 거의 안 변하는 열은?<br>(a) Avg. Retrieval (b) Wiki ppl (c) Avg. Common-sense 42.1 (d) KV 캐시 크기</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 검색은 22.7에서 30.2, 32.7로 오르고 상식은 42.1 그대로예요. 문맥을 안 뒤져도 되는 질문은 구조 혼합의 혜택이 작아요.</p></div></details>
+<p><strong>5. (객관식)</strong> 손실 −log(0.0124) = 1.907에서, how에 더 큰 확률을 주면?<br>(a) 손실이 커진다 (b) 손실이 작아진다 (c) greedy의 선택이 자동으로 how가 된다 (d) 온도가 학습된다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 확률이 1에 가까울수록 −log가 줄어요. (c)는 다른 칸이 여전히 더 크면 greedy는 바뀌지 않아요. 손실과 디코딩 최댓값은 다른 질문이에요.</p></div></details>
+<p><strong>6. (객관식)</strong> DCLM 그림에서 연사가 강조한 최종 학습 데이터 비율은?<br>(a) 50.8% (b) 19.9% (c) 1.4% (d) 30%</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). [40:00]. 30%는 혼합에 대한 말의 예예요. 중간 띠 숫자는 분모가 불명확해 정답으로 쓰지 않아요.</p></div></details>
+<p><strong>7. (서술)</strong> RLHF의 보상과 RLVR의 보상이 어떻게 다른지, 아부가 어느 쪽에 더 잘 붙는지도 한 문장으로 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>RLHF는 사람이 줄을 세운 선호를 보상 모델이 예측하고, RLVR은 테스트·정확 일치처럼 검사 가능한 맞다/틀리다를 보상으로 써요. 아부는 &quot;나를 좋게 말하는 답&quot;을 사람이 고를 때 보상이 되는 쪽이라 사람 선호에 더 붙어요. 114–116장.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 긴 계약서에서 조항 번호만 찾아 인용하는 에이전트에, 선형 어텐션만 있는 모델을 쓸지 말지 이 세션으로 판단해 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: 조항 번호는 RULER의 바늘과 같아요. 선형만 있으면 고정 크기 상태에 그 번호가 남아 있어야 해서 긴 문서에서 약해요. 전역 또는 슬라이딩이 가끔 섞인 모델이 검색 열을 올린 89장과 맞아요. 상식 문답만 하는 봇이라면 차이가 작을 수 있어요. 제품 이름의 실재 여부는 슬라이드 밖으로 확인하지 않았으니, 구조(전역이 섞였는가)로 고르세요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li><strong>Vaswani et al., Attention Is All You Need, NeurIPS 2017.</strong> <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a>
+<ul><li>왜: 61–62장 표의 원문. 순차 O(1)과 길이 제곱이 한 표에 있어요.</li><li>어디부터: 그림 1과 Table 1만. 강의의 디코더 전용 스택은 인코더를 자른 수업용 빌드라 논문 그림 전체와 같지 않아요.</li></ul></li><li><strong>Katharopoulos et al., Transformers are RNNs, ICML 2020.</strong> <a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2006.16236</a>
+<ul><li>왜: 소프트맥스를 바꾸면 상태가 고정 크기가 되는 이유. 83장 곡선의 논문.</li><li>어디부터: 초록과 상태 업데이트 식. 긴 문맥에서 바늘을 잃는 문제는 이 논문의 결론이 아니라 강의의 RULER예요.</li></ul></li><li>Anthropic의 컨텍스트 엔지니어링 글은 Z06에서 안내해요. SWE-Smith 논문(arXiv 2504.21798)은 코딩 에이전트 데이터를 직접 만들 때 표와 파이프를 대조하면 좋아요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>모델 카드에서 &quot;컨텍스트 128k&quot;만 보지 말고, 전역 어텐션이 섞였는지, 위치 임베딩을 그 길이까지 학습했는지를 물어 보세요. 바늘 찾기(조항 번호, 에러 코드, 인용)가 과제의 본업이면 선형만으로는 약해요.</li><li>긴 문맥이 비싼 이유는 모델이 게을러서가 아니라 n×n이에요. 파일럿 견적에 &quot;문서를 전부 넣으면 제곱&quot;을 적고, 검색으로 줄이는 선택(Z07 이후)을 같은 표에 두세요.</li><li>사후학습 보상은 취향과 채점을 섞지 마세요. 아부가 문제인 고객 응대는 사람 선호만으로 밀면 악화될 수 있고, 테스트가 있는 코드는 RLVR 쪽이 강의의 권유예요.</li><li>합성 버그로 코딩 에이전트를 가르칠 때는 SWE-Smith처럼 &quot;환경이 설치되고 테스트가 검사하는가&quot;가 먼저예요. 강사의 9% 회상은 표에 없으니, 표의 30.7 / 40.2처럼 인쇄된 칸만 인용하세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z06 &quot;추론은 두 속도, 문맥은 설계&quot;에서는 프롬프트를 한 번에 처리하는 프리필과 한 토큰씩 내는 디코드의 병목이 다르다는 것, 추론 때 토큰을 더 써서 점수를 올리는 법, 그리고 형식 계약과 문맥을 무엇으로 채울지를 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z05"><span class="box" aria-hidden="true"></span><span><b>Z05 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z04-next-token-decoding" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z04</span><span class="nv-t">언어 모델은 다음 토큰의 확률표다</span></a><a href="/t/cs329z/z06-inference-context" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z06</span><span class="nv-t">추론은 두 속도, 문맥은 설계</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L02</span> LLMs for Builders</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z04-next-token-decoding" target="_top"><span class="mono">Z04</span><span class="tt">언어 모델은 다음 토큰의 확률표다</span><span class="done-mark" data-done-mark="Z04" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z05-attention-and-training" target="_top"><span class="mono">Z05</span><span class="tt">어텐션은 다시 보기, 선형은 요약 카드</span><span class="done-mark" data-done-mark="Z05" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z06-inference-context" target="_top"><span class="mono">Z06</span><span class="tt">추론은 두 속도, 문맥은 설계</span><span class="done-mark" data-done-mark="Z06" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture02.pdf</a> — 슬라이드 24–118</li><li>강의 영상: <a href="https://youtu.be/Vr1NzH8bT44" target="_blank" rel="noopener noreferrer">https://youtu.be/Vr1NzH8bT44</a> (16:00–52:20)</li><li>논문: <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/1706.03762</a> , <a href="https://arxiv.org/abs/2006.16236" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2006.16236</a> , InstructGPT <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2203.02155</a> , SWE-smith <a href="https://arxiv.org/abs/2504.21798" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2504.21798</a> , DCLM <a href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.11794</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 슬라이드 90의 하이브리드 모델·아카이브 번호, Olmix·Finetuner's Fallacy 논문이 슬라이드 밖에서 실재하는지는 확인하지 않았어요. RULER·83장 곡선의 중간 눈금, 110장 마커 좌표는 적지 않았어요. Big 약 2억 파라미터와 인터넷 30%·깃허브 20%는 말의 예예요. &quot;9%에서 40%&quot;, &quot;36조 토큰&quot;은 말뿐이라 뺐어요. DCLM 중간 띠는 분모가 불명확해 최종 1.4%만 썼어요. 26·86장 도식 본문은 렌더에서 비어 있어 88–89장을 봤어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
