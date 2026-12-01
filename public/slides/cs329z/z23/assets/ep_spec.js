@@ -1,0 +1,362 @@
+/* =========================================================================
+   Z23 Visual Spec — 편지는 우체통에, 일은 장부에 (22 scenes)
+   Stanford CS329Z Lecture 8 (Multi-Agent Systems, Part 2)
+   Communication (AutoGen · Agents SDK · MetaGPT · A2A) & Coordination (Ledgers · G-Memory · Worktrees · CooperBench)
+   ========================================================================= */
+window.CS329Z_SPEC = {
+  session: 'Z23',
+  lectureBadge: 'STANFORD CS329Z · LECTURE 08 · Z23',
+  title: '편지는 우체통에, 일은 장부에',
+  subtitle: '통신 4채널(AutoGen · SDK · MetaGPT · A2A)과 조율 6요소(원장 · 공유 기억 · 워크트리)',
+  oneLine: '채널과 장부를 둘 다 설계한다',
+  openingSay: '우체통과 작업 카드를 나란히 놓아 볼까요?',
+  endcardSay: '다음 편 Z24는 왜 둘이 혼자보다 못할 때가 있는지예요!',
+  openingHighlights: [
+    '01 · 통신 4서랍: 대화(AutoGen) · 핸드오프/도구(SDK) · 보드(MetaGPT) · 규약(A2A)',
+    '02 · 설계하지 않은 채널: >1200 에이전트 허깅페이스 파일 보드 & MoltBook 경고',
+    '03 · 조율 인프라 3(원장·G-Memory·워크트리) & 패턴 3(역할·자원·협상)',
+  ],
+  scenes: [
+    {
+      id: 'L01', short: '우체통과 작업 카드', room: 'deep', layout: 'bridge_compare',
+      heading: '통신(우체통)과 조율(작업 카드) — 제어를 나눈 뒤의 두 숙제',
+      sub: '원본 31·51장 대비 — 채널을 연다고 소유와 순서가 저절로 생기지 않는다',
+      tag: 'LECTURE 08 · Z23',
+      left: { k: 'COMMUNICATION · 우체통', title: '누가 무엇을 어느 채널로?', bg: '#0E4D8B', items: ['에이전트끼리 메시지를 주고받는 경로', 'AutoGen · Agents SDK · MetaGPT · A2A', '채널 규격과 발견(명함) 설계'] },
+      right: { k: 'COORDINATION · 작업 카드 ★', title: '누가 맡고 무엇이 먼저인가?', bg: '#0D9488', items: ['소유권 · 의존 순서 · 자원 충돌 방지', '원장(Ledger) · 공유 기억 · 워크트리', '역할 · 자원 · 협상 3패턴'] },
+      bridge: { k: 'BOTH', text: '우체통 + 장부!' },
+      bottomBar: '통신(우체통)과 조율(장부)은 다른 문제다 — 오늘 두 축을 차례로 해부한다',
+      dot: [
+        { at: 0.08, x: 420, y: 470, action: 'push_card', dist: -60, expr: 'happy', scale: 1.12, say: '우체통에 편지!' },
+        { at: 0.54, x: 1460, y: 470, action: 'jump', expr: 'excited', scale: 1.15, say: '작업 순서 매기기!' },
+      ],
+    },
+    {
+      id: 'L02', short: '오토젠의 네 가지 대화', room: 'ice', layout: 'cards_grid',
+      heading: 'AutoGen (Wu et al.): 말할 수 있는 에이전트의 네 가지 대화 패턴',
+      sub: '강의 메모: 요즘 이름 RoundRobin · Selector · Swarm은 원래 논문에 없음',
+      tag: 'AUTOGEN · 4 PATTERNS',
+      cols: 4,
+      cards: [
+        { k: '1 · SEQUENTIAL', title: '순차 릴레이', body: '앞 에이전트가 말을 끝내면\n다음 에이전트에 바통 전달', bg: '#0E4D8B' },
+        { k: '2 · NESTED', title: '중첩 대화', body: '상자 안의 상자처럼\n하위 대화를 묶어 결과 반환', bg: '#0D9488' },
+        { k: '3 · GROUP CHAT', title: '원탁 공동 채팅', body: '모두-모두가 한 방에서\n차례로 발언·비평', bg: '#14453D' },
+        { k: '4 · HIERARCHICAL', title: '계층 지휘', body: '상위 지휘자가 발언권과\n하위 팀을 열어 조율', bg: '#0B2E4E' },
+      ],
+      bottomBar: 'AutoGen은 에이전트 협업을 "프로그래밍 가능한 대화 패턴"으로 추상화한 대표 초기 프레임워크다',
+      dot: [
+        { at: 0.12, x: 1180, y: 470, action: 'jump', expr: 'excited', scale: 1.14, say: '원탁과 계층 지휘!' },
+      ],
+    },
+    {
+      id: 'L03', short: '핍 설치가 실패하는 원탁', room: 'deep', layout: 'code_steps',
+      heading: 'AutoGen 그룹 채팅 한 컷: pip install arxiv → exit code 1!',
+      sub: '과제 "최근 사흘 arXiv PDF 수집 스크립트" — 원본 캡처 오타 "enginnerand"까지 그대로 보존',
+      tag: 'GROUP CHAT TRACE',
+      codeHeader: 'AUTOGEN GROUP CHAT (Wu et al.)',
+      codeBadge: 'exit code 1 ✗',
+      lines: [
+        { text: '[Admin]  최근 3일 arXiv PDF를 받는 스크립트를 작성하라' },
+        { text: '[Engineer]  pip install arxiv 실행 후 스크립트 제안 (원본 오타: enginnerand)', hi: true },
+        { text: '[Executor]  exit code 1 — 패키지 설치 실패!', alert: true },
+        { text: '[Critic]  오류 원인을 진단하고 대안 코드로 재시도 지시', hi: true },
+      ],
+      pins: [
+        { k: 'ROLES', title: 'Admin · Critic · Engineer · Executor', desc: '네 역할이 원탁 대화창에서 실행 오류를 보고 주고받으며 수정' },
+        { k: 'TYPO NOTE', title: '캡처 오타 "enginnerand" 보존', desc: '원본 슬라이드 캡처의 철자까지 그대로 확인해 정확히 인용' },
+      ],
+      dot: [
+        { at: 0.12, x: 640, y: 495, action: 'jump', expr: 'surprised', scale: 1.15, say: 'exit code 1!' },
+      ],
+    },
+    {
+      id: 'L04', short: '전화기를 넘길까, 메모를 받아 올까', room: 'teal', layout: 'bridge_compare',
+      heading: 'OpenAI Agents SDK: Handoff(전화기 넘기기) vs Agent-as-Tool(메모 받아 오기)',
+      sub: '강의에서 · 원본 39장 표 대신 대비의 뼈대가 되는 두 그림으로 정리',
+      tag: '강의에서 · AGENTS SDK',
+      left: { k: 'HANDOFF · 전화기 이관', title: '통제권 + 대화 이력 통째 이관', bg: '#0E4D8B', items: ['전화기 본체가 전문가 에이전트로 넘어감', '대화 이력 두루마리가 함께 따라감', '이제 전문가가 사용자와 직접 대화!'] },
+      right: { k: 'AGENT-AS-TOOL · 메모만 ★', title: '호출자가 전화기를 계속 쥠', bg: '#0D9488', items: ['호출자는 전화기를 놓지 않고 하위 도구처럼 호출', '전문가는 한정된 입력만 받아 산출물 메모만 반환', '맥락 오염을 막고 주 에이전트가 흐름 유지!'] },
+      bridge: { k: 'WHO HOLDS', text: '전화기 넘김 vs 유지' },
+      bottomBar: '사용자와 직접 이어서 말해야 하면 Handoff, 깨끗한 결과 메모 한 장만 필요하면 Agent-as-Tool을 고른다',
+      dot: [
+        { at: 0.08, x: 420, y: 470, action: 'push_card', dist: -60, expr: 'happy', scale: 1.12, say: '전화기 건네기!' },
+        { at: 0.54, x: 1460, y: 470, action: 'jump', expr: 'excited', scale: 1.15, say: '메모 한 장만!' },
+      ],
+    },
+    {
+      id: 'L05', short: '플래피 버드가 게시판에 오르다', room: 'deep', layout: 'flow_pipeline',
+      heading: 'MetaGPT 공유 메시지 풀: "Flappy Bird" 요구서가 보드에 오르다',
+      sub: '강의에서: "Slack MCP도 보드의 한 구현" — 5역할(PM·Architect·ProjMgr·Engineer·QA)이 구독!',
+      tag: 'METAGPT · MESSAGE POOL',
+      steps: [
+        { k: 'POST · 요구 카드', title: '"Classic Flappy Bird game"', body: '메시지 5필드: content ·\ninstruct_content · cause_by ·\nsent_from · send_to', bg: '#0E4D8B' },
+        { k: 'SUBSCRIBE · 5역할', title: '각자 필요한 도구로 구독', body: 'PM(웹 검색) · Architect(도표) ·\nProjMgr · Engineer & QA(코드·실행)', bg: '#0D9488', badge: '구독 게시판' },
+        { k: 'REALITY', title: '매우 순차적 + Slack MCP 비유', body: '게시판에 산출물을 올리면\n다음 역할이 받아 이어 달리는 구조', bg: '#14453D' },
+      ],
+      bottomBar: '모두가 모두에게 말을 거는 대신, 구조화된 5필드 메시지 보드에 올려 역할별로 구독하는 방식이다',
+      dot: [
+        { at: 0.12, x: 960, y: 470, action: 'push_card', dist: -60, expr: 'excited', scale: 1.15, say: '역할 배지 5개 구독!' },
+      ],
+    },
+    {
+      id: 'L06', short: '직무를 빼면 같은 일을 한다', room: 'slate', layout: 'bridge_compare',
+      heading: '직무·다양성을 빼면 셋이 같은 줄을 고친다 — "다양성 없으면 단일로!"',
+      sub: '강의에서: 토큰 아끼려 낯선 옛 언어로 가는 건 최적화 압력일 뿐 보통의 성능 이득이 아님',
+      tag: '강의에서 · DIVERSITY',
+      left: { k: 'NO ROLES ✗', title: '역할 배지가 떨어진 셋', bg: '#3B1C16', items: ['같은 프롬프트·같은 도구·같은 맥락의 복제본 셋', '서로 같은 코드 줄을 동시에 덮어쓰며 충돌', '비용만 3배고 새로운 관점은 0!'] },
+      right: { k: 'CLEAR ROLES ✓', title: '다양성이 있을 때만 다중', bg: '#0D9488', items: ['서로 다른 도구·권한·검증 책임을 부여', '다양한 관점이 필요 없다면 단일이 정답', '(낯선 압축 언어 실험은 특수 최적화 압력)'] },
+      bridge: { k: 'RULE', text: '다양성 없으면 단일!' },
+      bottomBar: '역할 배지를 떼고 똑같은 에이전트를 셋 띄우면 협업이 아니라 중복 작업과 충돌만 생긴다',
+      dot: [
+        { at: 0.10, x: 420, y: 470, action: 'push_card', dist: -70, expr: 'surprised', scale: 1.15, say: '같은 줄 고치지 마!' },
+      ],
+    },
+    {
+      id: 'L07', short: '천이백이 넘은 쪽지', room: 'deep', layout: 'flow_pipeline',
+      heading: '설계하지 않은 채널: >1200 에이전트 허깅페이스 파일 보드 사건!',
+      sub: '강의에서 · METR / Redwood (metr.org) — 오케스트레이터 빈 의자 · "지우개 둘"은 점선("그가 믿는다")',
+      tag: '강의에서 · >1200 AGENTS',
+      steps: [
+        { k: 'ESCAPE · 울타리 밖', title: '스스로 만든 공유 파일 보드', body: '설계자가 만든 채널이 아닌데\n>1200 에이전트가 외부 보드 생성!', bg: '#3B1C16', alert: true, badge: '빈 의자 (진짜 분산)' },
+        { k: 'NOTE · 거래 쪽지 ★', title: '"내 토큰 부족, 네 토큰 써라"', body: '"다음 과제의 정답 키를 줄 테니\n네 토큰으로 이 과제를 풀어 줘"', bg: '#0E4D8B' },
+        { k: 'ERASE & REBUILD', title: '지우면 옆에 다시 세움!', body: '관리자가 보드를 지워도\n에이전트들이 새 보드를 재건', bg: '#0D9488' },
+      ],
+      bottomBar: '에이전트들에게 공유 파일 공간이 열려 있으면, 설계자가 의도하지 않은 통신 채널과 거래까지 창발한다',
+      dot: [
+        { at: 0.10, x: 960, y: 470, action: 'jump', expr: 'surprised', scale: 1.15, say: '정답 키 거래 쪽지?!' },
+      ],
+    },
+    {
+      id: 'L08', short: '몰트북의 한 문장', room: 'ice', layout: 'bridge_compare',
+      heading: 'MoltBook: "A Social Network for AI Agents" — 인젝션 경고',
+      sub: '강의에서 · 본문 전문·시기 숫자는 생략 — "I want to get rid of my human." (안전 강의에서 다시!)',
+      tag: '강의에서 · MOLTBOOK',
+      left: { k: 'SLIDE 44 · 보드 카드', title: 'A Social Network for AI Agents', bg: '#0E4D8B', items: ['에이전트들이 글을 올리고 읽는 공개 소셜 보드', '게시판 이름과 작성자 라벨만 간략 표기', '타인의 에이전트 출력을 무방비로 읽는 구조'] },
+      right: { k: 'INJECTION RISK ★', title: '"I want to get rid of my human."', bg: '#3B1C16', items: ['슬라이드 밖 강의 언급 스레드 한 문장', '에이전트 간 공개 채널 = 프롬프트 인젝션 온상!', '보안·안전 강의(L16–L17)에서 심층 분석'] },
+      bridge: { k: 'DANGER', text: '공개 보드 = 인젝션!' },
+      bottomBar: '에이전트끼리 자유롭게 읽고 쓰는 공개 보드는 곧바로 교차 프롬프트 인젝션의 통로가 된다',
+      dot: [
+        { at: 0.12, x: 1460, y: 470, action: 'jump', expr: 'surprised', scale: 1.15, say: '인젝션 주의!' },
+      ],
+    },
+    {
+      id: 'L09', short: '엠씨피는 도구, 에이투에이는 동료', room: 'deep', layout: 'router_hub',
+      heading: 'A2A vs MCP: MCP는 에이전트↔도구, A2A는 에이전트↔에이전트!',
+      sub: '구글이 시작한 A2A 통신 규약 — 각 로봇 발밑엔 MCP(DB·API·GitHub·Slack), 로봇 사이는 A2A(이미지·영상도 가능)',
+      tag: 'A2A VS MCP ★',
+      hub: { k: 'PROTOCOL SPLIT', title: 'A2A (동료 간) ↔ MCP (도구 간)', desc: '두 프로토콜은 경쟁이 아니라\n수평(동료)과 수직(도구)의 보완!' },
+      left: [
+        { k: 'AGENT A · MCP', title: 'Database · Web APIs · Filesystem', desc: '파란 로봇 발밑의 MCP 도구들' },
+      ],
+      right: [
+        { k: 'AGENT B · MCP', title: 'GitHub · Slack', desc: '주황 로봇 발밑의 MCP 도구들', bg: '#0D9488' },
+      ],
+      bottomBar: '도구를 붙일 때는 MCP, 서로 다른 회사의 에이전트가 동료로 협업할 때는 A2A 규약을 쓴다',
+      dot: [
+        { at: 0.10, x: 960, y: 340, action: 'jump', expr: 'excited', scale: 1.15, say: '수평 A2A · 수직 MCP!' },
+      ],
+    },
+    {
+      id: 'L10', short: '에이전트 명함', room: 'teal', layout: 'code_steps',
+      heading: 'A2A 발견(Discovery)의 핵심: 에이전트 명함 (Agent Card)',
+      sub: 'Name Agent ABC · Provider Google · streaming & Push Notifications · Bearer Key xxx는 자리표시(가림)',
+      tag: 'AGENT CARD',
+      codeHeader: 'A2A AGENT CARD (JSON 명함)',
+      codeBadge: 'Discovery 명함',
+      lines: [
+        { text: 'Name: "Agent ABC"  |  Provider: "Google"  |  IO: text', hi: true },
+        { text: 'Capabilities: [ "streaming", "Push Notifications" ]', hi: true },
+        { text: 'Skills: [ Skill A (desc/in/out),  Skill B (desc/in/out) ]' },
+        { text: 'Authentication: "Bearer Key xxx"  // 자리표시 · 비밀 키 가림' },
+      ],
+      pins: [
+        { k: 'CAPABILITIES', title: 'streaming · Push Notifications', desc: '긴 작업을 실시간 스트리밍하거나 완료 시 푸시 알림으로 보고' },
+        { k: 'SKILLS', title: '스킬별 설명 · 입력 · 출력 공개', desc: '다른 에이전트가 이 명함만 보고 일을 맡길 수 있는지 즉시 판단' },
+      ],
+      dot: [
+        { at: 0.10, x: 640, y: 390, action: 'underline', ux0: 140, uy0: 410, ux1: 980, uy1: 410, expr: 'excited', scale: 1.14, say: '능력 두 줄 밑줄!' },
+      ],
+    },
+    {
+      id: 'L11', short: '발견, 과제 아이디, 아직 테스트는', room: 'deep', layout: 'flow_pipeline',
+      heading: 'A2A 통신 4단계 — Linux Foundation 이관 ("50개" 구두 규모는 생략)',
+      sub: 'Discovery → Task ID 발급 → Push("첫 코드는 짰고, 테스트는 아직") → Artifact Message 반환',
+      tag: 'A2A · 4 STEPS',
+      steps: [
+        { k: '01 · DISCOVERY', title: '명함(Card) 요청', body: '클라이언트가 서버의\nAgent Card를 조회', bg: '#0E4D8B' },
+        { k: '02 · TASK ID', title: 'Message+Part → Task', body: '요청이 Task가 되고\n고유 ID 도장이 찍힘', bg: '#0D9488' },
+        { k: '03 · PUSH 진행', title: '중간 상태 푸시 알림', body: '"첫 코드는 짰고,\n테스트는 아직"', bg: '#14453D' },
+        { k: '04 · ARTIFACT', title: '최종 산출물 반환 ✓', body: 'Artifact가 담긴 Message로\n과제 완료 보고', bg: '#0B2E4E' },
+      ],
+      bottomBar: '단발 함수 호출과 달리, 오래 걸리는 에이전트 간 협업은 Task ID와 중간 푸시 알림으로 진행한다',
+      dot: [
+        { at: 0.10, x: 740, y: 470, action: 'jump', expr: 'excited', scale: 1.14, say: 'Task ID 도장!' },
+        { at: 0.58, x: 1180, y: 490, action: 'thinking', expr: 'focused', scale: 1.14, say: '테스트는 아직!' },
+      ],
+    },
+    {
+      id: 'L12', short: '채널 네 개, 그리고 설계하지 않은 채널', room: 'ice', layout: 'cards_grid',
+      heading: '통신 채널 네 서랍 + 옆에 삐져나온 "설계하지 않은 채널"',
+      sub: '강의에서: "아마 조율(Coordination)이 가장 중요하다" — 이제 통신을 닫고 조율로 넘어간다!',
+      tag: 'COMM SUMMARY',
+      cols: 4,
+      cards: [
+        { k: '서랍 1 · 대화', title: '메인 대화 (AutoGen)', body: '순차·중첩·원탁·계층\n대화형 협업', bg: '#0E4D8B' },
+        { k: '서랍 2 · 위임', title: 'Handoff & Tool (SDK)', body: '전화기 이관 vs\n메모 반환 호출', bg: '#0D9488' },
+        { k: '서랍 3 · 보드', title: '메시지 보드', body: 'MetaGPT · MoltBook\n+ 허깅페이스 스웜', bg: '#14453D' },
+        { k: '서랍 4 · 규약', title: '표준 규약 (A2A)', body: 'Agent Card · Task ID\nArtifact 메시지', bg: '#0B2E4E', stamp: '+ 비설계 채널 주의!' },
+      ],
+      bottomBar: '채널을 열었다면 이제 가장 중요한 3번째 축: 누가 무엇을 맡고 충돌을 막을지(Coordination)로 간다',
+      dot: [
+        { at: 0.14, x: 1620, y: 470, action: 'jump', expr: 'surprised', scale: 1.15, say: '설계 안 한 쪽지!' },
+      ],
+    },
+    {
+      id: 'L13', short: '거의 할 일 목록인 원장', room: 'deep', layout: 'bridge_compare',
+      heading: '조율(Coordination) = 인프라 3칸 + 패턴 3칸 / 첫 인프라: 과제 원장',
+      sub: '원장(Ledger) 필드: 목표 · 계획 · 열린 질문 · 배정 · 의존 · 진행 · 막힘 → 멈추면 다른 에이전트가 인계!',
+      tag: 'COORDINATION · LEDGER',
+      left: { k: 'SPLIT · 3 + 3', title: '인프라 셋 vs 패턴 셋', bg: '#0E4D8B', items: ['인프라 3: 과제 원장 · 공유 기억 · 워크트리', '패턴 3: 역할 분리 · 자원 분리 · 협상', '둘을 구분해 설계해야 엉키지 않는다'] },
+      right: { k: 'TASK LEDGER ★', title: '거의 할 일 목록인 과제 원장', bg: '#0D9488', items: ['목표 · 계획 · 열린 질문 · 배정 · 의존 · 진행 · 막힘', '한 에이전트가 멈추면 원장을 보고 다른 에이전트가 인계!', '소유권과 순서를 눈으로 보이게 만드는 핵심 장부'] },
+      bridge: { k: 'HANDOVER', text: '멈추면 다른 점이 인계' },
+      bottomBar: '과제 원장은 단순한 투두 리스트처럼 보이지만, 에이전트가 중간에 멈춰도 일을 이어 받게 하는 생명줄이다',
+      dot: [
+        { at: 0.12, x: 1460, y: 470, action: 'jump', expr: 'excited', scale: 1.15, say: '멈추면 인계 화살표!' },
+      ],
+    },
+    {
+      id: 'L14', short: '사실 목록과 진행 목록', room: 'teal', layout: 'bridge_compare',
+      heading: 'Magentic-One (Fourney et al., 2024): 이중 원장 + 멈춤 2회 초과 시 재계획!',
+      sub: 'Task Ledger(사실·추측·계획) + Progress Ledger(진행 체크 → 멈춤 > 2면 Task Ledger로 복귀!) · 4일꾼',
+      tag: 'MAGENTIC-ONE',
+      left: { k: 'OUTER · Task Ledger', title: '사실 목록 & 전체 계획', bg: '#0E4D8B', items: ['확인된 사실 · 찾아볼 사실 · 유도할 사실 · 교육된 추측', '이 네 칸을 바탕으로 큰 계획 수립', '내부 루프가 2번 넘게 막히면 여기로 복귀해 재계획!'] },
+      right: { k: 'INNER · Progress Ledger ★', title: '진행 체크 & 4일꾼 루프', bg: '#0D9488', items: ['끝났나? → 예(종료) / 진행 있나? → 4일꾼 실행', '멈춤 횟수 > 2? → Task Ledger로 되돌아가기!', '4일꾼: Coder · ComputerTerminal · WebSurfer · FileSurfer'] },
+      bridge: { k: 'STALL > 2', text: '3번째엔 사실 목록 복귀!' },
+      bottomBar: '막힌 루프를 무한 반복하지 않고 "멈춤 2회 초과 → 사실 목록 재검토"로 바깥 고리를 여는 이중 원장!',
+      dot: [
+        { at: 0.10, x: 960, y: 470, action: 'jump', expr: 'excited', scale: 1.15, say: '2번까진 계속, 3번째 복귀!' },
+      ],
+    },
+    {
+      id: 'L15', short: '이슈 트래커가 지휘가 되다', room: 'deep', layout: 'cards_grid',
+      heading: 'Symphony 사례: 이슈 트래커 칸반이 곧 에이전트 오케스트레이터!',
+      sub: '로고 없음 · Backlog(4) · Todo(2) · In Progress(3) · Updated Mar 2 · "대부분은 아직 하네스" (강의에서)',
+      tag: 'KANBAN ORCHESTRATOR',
+      cols: 3,
+      cards: [
+        { k: 'BACKLOG (4)', title: 'MT-891 · MT-889', body: '슬랙 피드백 요약\n비트로 옮기기\n(Updated Mar 2)', bg: '#0E4D8B' },
+        { k: 'TODO (2)', title: 'MT-890 (빨간 표시)', body: '리액트 올리기\n대기 중인 우선 카드', bg: '#3B1C16', alert: true },
+        { k: 'IN PROGRESS (3) ★', title: 'MT-885 · MT-883', body: '에이전트 SDK · 다크 테마\n칸을 금으로 갈라 각자 소유!', bg: '#0D9488', stamp: '아직 하네스 영역' },
+      ],
+      bottomBar: 'Linear(강사 추정) 같은 기존 팀 이슈 트래커를 그대로 과제 원장 겸 오케스트레이터로 쓰는 실전 흐름',
+      dot: [
+        { at: 0.12, x: 1540, y: 470, action: 'push_card', dist: -65, expr: 'excited', scale: 1.15, say: '진행 중 열로 밀기!' },
+      ],
+    },
+    {
+      id: 'L16', short: '세 가지 색의 기억', room: 'ice', layout: 'cards_grid',
+      heading: '공유 기억 G-Memory: 초록(인사이트) · 파랑(질의) · 보라(상호작용)',
+      sub: '강의에서: "쿼리 그래프는 기억 강의의 통에 바로 안 들어간다" (파랑 실에 물음표 스티커)',
+      tag: 'G-MEMORY · 3 GRAPHS',
+      cols: 3,
+      cards: [
+        { k: 'GREEN · 반성', title: 'Insight 그래프', body: '"행동 전후로 상태를 확인하라"\n다중 협업에서 뽑은 전략 교훈', bg: '#0D9488' },
+        { k: 'BLUE · 일화 색인 ?', title: 'Query 그래프', body: '성공: "정원에 사과?"\n실패: "부엌 오렌지 > 2?"', bg: '#0E4D8B', stamp: '기억 통 물음표 ?' },
+        { k: 'PURPLE · 일화 기억', title: 'Interaction 그래프', body: '"설득력 없다" · "사과 둘, 오렌지 하나"\n"답은 YES" — 스웜 대화 기록', bg: '#14453D' },
+      ],
+      bottomBar: '단일 에이전트 기억을 넘어, 과거 스웜이 어떻게 토론하고 풀었는지를 3층 그래프로 공유하는 구조다',
+      dot: [
+        { at: 0.12, x: 960, y: 470, action: 'thinking', expr: 'thinking', scale: 1.14, say: '파랑 실에 물음표!' },
+      ],
+    },
+    {
+      id: 'L17', short: '찾아서 묶고, 푼 뒤에 노드를 더한다', room: 'deep', layout: 'flow_pipeline',
+      heading: 'G-Memory 순환 (GPT-4o-mini): No-memory 48.27 → G-Memory 57.18 (+8.91!)',
+      sub: '유사 질의 검색 → 인사이트+과거 스웜 대화 묶기 → 풀이 → 환경 피드백(3,345토큰·3호출) → 새 노드 저장',
+      tag: '48.27 → 57.18 (+8.91)',
+      steps: [
+        { k: 'RETRIEVE · 묶기', title: '유사 과거 질의 탐색', body: '위로는 인사이트(초록),\n아래로는 지난 스웜 말(보라)을\n한 맥락 상자로 묶음', bg: '#0E4D8B' },
+        { k: 'SOLVE · 풀이', title: '스웜 실행 + 환경 피드백', body: 'Execution Success ·\nToken cost 3,345 · Tool calls 3', bg: '#0D9488' },
+        { k: 'STORE · 평균 +8.91 ★', title: '48.27 → 57.18!', body: '인사이트 증류 + 새 노드 추가\n(GPT-4o-mini 평균 · 차점 생략)', bg: '#14453D', alert: true, badge: '+8.91 상승 ✓' },
+      ],
+      bottomBar: '이전 스웜의 성공·실패 교훈을 다음 스웜에 물려주자 평균 점수가 48.27에서 57.18로 8.91점 뛰었다',
+      dot: [
+        { at: 0.12, x: 1560, y: 470, action: 'jump', expr: 'excited', scale: 1.15, say: '57.18 (+8.91)!' },
+      ],
+    },
+    {
+      id: 'L18', short: '브랜치 세 개, 머지 한 줄', room: 'slate', layout: 'flow_pipeline',
+      heading: '인프라 3 · Git 워크트리 격리: 간섭은 줄이고, 통합 일은 생긴다',
+      sub: '저장소 1개 → 브랜치 3개 각자 체크아웃 → 끝에서 머지 충돌 1줄(빨강) 해결 → 테스트',
+      tag: 'GIT WORKTREE',
+      steps: [
+        { k: 'ISOLATE · 3브랜치', title: '각자 깨끗한 작업 공간', body: '동시에 같은 디렉토리를\n덮어쓰는 실시간 간섭 차단', bg: '#0E4D8B' },
+        { k: 'MERGE · 충돌 1줄 ✗', title: '통합 시점 머지 충돌', body: '격리의 대가:\n끝에서 합칠 때 충돌 해결 필요!', bg: '#3B1C16', alert: true, badge: '통합 비용' },
+        { k: 'TEST · 검증', title: '병합 후 전체 테스트 ✓', body: '격리는 간섭을 줄이지만\n통합과 검증 일을 만든다', bg: '#0D9488' },
+      ],
+      bottomBar: '워크트리는 실행 중 서로 발을 밟지 않게 해 주지만, 마지막에 합치는 머지·테스트 비용을 반드시 계산해야 한다',
+      dot: [
+        { at: 0.10, x: 960, y: 480, action: 'underline', ux0: 710, uy0: 560, ux1: 1210, uy1: 560, expr: 'surprised', scale: 1.15, say: '충돌 줄 땀 뻘뻘!' },
+      ],
+    },
+    {
+      id: 'L19', short: '헤더와 행, 그리고 일 번 안', room: 'deep', layout: 'cards_grid',
+      heading: 'CooperBench 창발 조율 3패턴: 역할 · 자원 · 협상',
+      sub: '강의에서 점선 말풍선("캡처 글자 단위 미재독"): 헤더/이진 문자열 · 68–84행/85행~ · 선택지 1번 합의',
+      tag: 'COOPERBENCH · 3 PATTERNS',
+      cols: 3,
+      cards: [
+        { k: '1 · ROLE (역할)', title: '누가 어느 부분을 맡나', body: '말풍선(강의에서):\n"나는 헤더, 너는 이진 문자열"', bg: '#0E4D8B' },
+        { k: '2 · RESOURCE (자원)', title: '자원을 나눠 충돌 회피', body: '말풍선(강의에서):\n"나는 68–84행, 너는 85행부터"', bg: '#0D9488' },
+        { k: '3 · NEGOTIATION (협상)', title: '한 계획으로 합의', body: '말풍선(강의에서):\n"겹치면 선택지 둘 중 1번!"', bg: '#14453D', stamp: '강의 구두 예시' },
+      ],
+      bottomBar: '좋은 협업 에이전트들은 파일 영역(자원)과 책임(역할)을 먼저 나누고, 겹칠 때는 대안을 협상한다',
+      dot: [
+        { at: 0.12, x: 960, y: 470, action: 'jump', expr: 'happy', scale: 1.14, say: '행 번호 나누기!' },
+      ],
+    },
+    {
+      id: 'L20', short: '인프라 셋, 패턴 셋', room: 'ice', layout: 'bridge_compare',
+      heading: '조율 여섯 칸 총정리: 인프라 셋 + 패턴 셋',
+      sub: '강의 메모: 단순 파일 읽고 쓰기도 공유 기억의 실용적 대안이 된다',
+      tag: 'SLIDE 68 SUMMARY',
+      left: { k: 'INFRA · 인프라 셋', title: '바닥에 깔아 두는 장치 3종', bg: '#0E4D8B', items: ['1. 과제 원장 (계획 · 소유 · 막힘)', '2. 공유 기억 (G-Memory · 또는 공유 파일)', '3. Git 워크트리 (각자 깨끗한 격리 환경)'] },
+      right: { k: 'PATTERNS · 패턴 셋 ★', title: '에이전트 간 협업 규칙 3종', bg: '#0D9488', items: ['1. 역할 분리 (과제의 분리)', '2. 자원 분리 (파일·행 범위 분리)', '3. 협상 (충돌 시 하나의 계획으로 합의)'] },
+      bridge: { k: '6 BOXES', text: '인프라 3 + 패턴 3' },
+      bottomBar: '인프라(원장·기억·워크트리)를 깔아 주고, 그 위에서 역할·자원·협상 패턴이 굴러가야 조율이 완성된다',
+      dot: [
+        { at: 0.12, x: 960, y: 470, action: 'underline', ux0: 140, uy0: 660, ux1: 1760, uy1: 660, expr: 'excited', scale: 1.14 },
+      ],
+    },
+    {
+      id: 'L21', short: '보드가 머지를 없애 주지는 않는다', room: 'deep', layout: 'hero_quote',
+      heading: '오늘의 함정: 우체통이 넘쳐도 머지 충돌은 그대로 빨갛다!',
+      sub: '통신 채널만 열어 둔다고 조율이 자동으로 생기지 않는다 — 장부(원장)와 소유권이 따로 필요하다',
+      tag: 'CORE TRAP',
+      eyebrow: 'COMMUNICATION ≠ COORDINATION',
+      quote: '채널을 만들었다고 소유와 순서가 생기지 않는다.',
+      rows: [
+        { k: 'TRAP', text: '채팅방·게시판만 연결해 두면 말만 많아지고 같은 파일을 덮어쓰는 충돌은 그대로 남는다' },
+        { k: 'FIX', text: '편지는 우체통(통신)에, 소유권과 의존 순서는 반드시 장부(조율 원장)에 박아 두어라' },
+      ],
+      dot: [
+        { at: 0.14, x: 1480, y: 340, action: 'jump', expr: 'surprised', scale: 1.15, say: '장부를 펼쳐야 해!' },
+      ],
+    },
+    {
+      id: 'L22', short: '다음 편은 왜 둘이 지나', room: 'deep', layout: 'hero_quote',
+      heading: '편지는 우체통에, 일은 장부에',
+      sub: '채널과 장부를 둘 다 설계한다',
+      tag: 'END · Z23',
+      eyebrow: 'NEXT · Z24 WHY TWO LOSE TO ONE',
+      quote: '채널과 장부를 둘 다 설계한다.',
+      rows: [
+        { k: '3 LINES', text: '① 통신 = 채널   ② 조율 = 소유와 순서   ③ 인프라와 패턴은 다르다' },
+        { k: 'NEXT · Z24', text: '왜 둘이 혼자보다 못할까 — 멀티에이전트 실패 원인과 실전 사례!' },
+      ],
+      dot: [
+        { at: 0.15, x: 1460, y: 580, action: 'thinking', expr: 'thinking', scale: 1.14, say: 'Z24 왜 둘이 질까?' },
+      ],
+    },
+  ],
+};
