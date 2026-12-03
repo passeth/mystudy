@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z38 — L13 Evaluation &amp; Benchmark Design. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z38 · 과제 하나와 돌리는 법 하나</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z38">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z38 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>7주차</span><span>L13 Evaluation &amp; Benchmark Design</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z38</span>
+      <div>
+        <h1>과제 하나와 돌리는 법 하나</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 29–50</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/7WawZDeVAm0" title="Z38 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture13.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 29–50장</span></a><a href="https://youtu.be/_iVIugwpiUI?t=2170" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>36:10 코드 리뷰 예와 두 부품부터, 좋은 벤치 절이 열리는 73:20 직전까지</span></a><a href="/slides/cs329z/z38/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>26장면 · 19분 16초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 평가 강의의 한가운데예요. 에이전트 벤치를 과제 정식화와 평가 프로토콜로 나누고, 열두 사례가 서로 다른 채점을 어떻게 쓰는지 정리해요. 비공식 학습 자료예요. 사실의 기준은 원본 슬라이드예요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>에이전트 벤치가 시험 벤치와 다른 점 셋, 입력·턴·산출을 말할 수 있다.</li><li>과제 정식화(문제 진술, 환경, 검증)와 평가 프로토콜(시도, 종료, 온도, 하네스, 인터넷, 비용)을 다른 문서로 적을 수 있다.</li><li>열두 사례에서 채점이 게임 점수, 부분 점수, 유닛 테스트, 사이트 상태, DB, 화면, Elo, 정답 일치, 순자산, SOTA 정규화로 다르다는 것을 예시로 들 수 있다.</li><li>리더보드에 인쇄된 미래형 모델 이름을 &quot;슬라이드 표기&quot;로 읽고, 제품의 실재와 분리할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>한 줄이 왕복이 된다</h3><span class="card-src">슬라이드 30, 31</span></div>
+<div class="md"><p>에이전트 벤치마크는, 시스템이 환경 안에서 여러 단계로 행동해 과제를 이루게 하고, 이룬 것을 채점해요.<br>시험 벤치와의 차이 셋.</p>
+<div class="table-scroll"><table><thead><tr><th></th><th>시험·대화의 한 줄</th><th>에이전트 벤치</th></tr></thead><tbody><tr><td>Input</td><td>프롬프트</td><td>과제 + 행동할 환경</td></tr><tr><td>Interaction</td><td>응답 한 번</td><td>행동과 관찰의 많은 턴</td></tr><tr><td>Output</td><td>텍스트</td><td>궤적 + 바뀐 환경</td></tr></tbody></table></div>
+<p>그림은 둘이에요.</p>
+<ul><li>왼쪽: Prompt → LM → Response → Grader → Score. 식은 지난 편의 <code>response = LM(prompt)</code>.</li><li>오른쪽: Task → Agent. 에이전트 상자 안은 LM과 scaffold(tools, prompts, memory). Environment와 여러 턴. Final State는 실선, Trajectory는 점선. 둘 다 Verifier로 가 Score가 돼요.</li><li>스캐폴드는 모델 밖에 있어요. 점수는 문장만이 아니라 마지막 상태와 궤적에서 나와요.</li><li>[46:43] 근처 강의는 &quot;Kilian&quot;의 인기 스캐폴드를 말해요. <strong>성만 자막에 분명해요. SWE-agent로 단정하지 않아요.</strong></li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>두 서랍</h3><span class="card-src">슬라이드 32, 33</span></div>
+<div class="md"><ol><li><strong>Task formulation.</strong> 풀고 싶은 과제를 정의한다.</li><li><strong>Evaluation protocol.</strong> 그 과제 자체에 묶이지 않는, 시스템을 어떻게 돌릴지의 파라미터.<br>[36:10] 코드 리뷰를 예로, 프롬프트와 자산과 검증기를 나눠요. 프로토콜은 사과 대 사과가 되게 고정할 것.<br>역사, 강의에서.</li></ol>
+<ul><li>원래 SWE-bench는 에이전트가 아니었어요. BM25로 파일을 찾고 LM이 고치는 워크플로였고, 학생 과제도 그 형태였어요.</li><li>곧 SWE-agent, Cognition의 Devin, OpenHands가 터미널 에이전트가 되어, 테스트를 스스로 돌리는 행동을 고르게 됐어요.</li><li>자막의 &quot;reagent paper&quot;는 SWE-agent로 읽어요.</li><li>가격 비유(어떤 모델은 백만 토큰에 얼마)는 <strong>말뿐이고 9절의 의심 수치라 적지 않아요.</strong> 프로토콜의 예로 남는 것은 온도, 턴 상한 대 비용 상한이에요.<br>코스 페이지의 4튜플이라는 문구는 <strong>이 슬라이드에 없어요.</strong> 종료 조건은 37장 프로토콜 불릿 안이고, 마지막 요약(Z39)은 문제 진술·환경·지표 셋이에요. 네 단어를 슬라이드 상자로 그리지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>문장이 얼마나 열려 있나</h3><span class="card-src">슬라이드 34</span></div>
+<div class="md"><p>문제 진술의 스펙트럼. 왼쪽은 완전히 명세된 지시, 오른쪽은 열린 목표.</p>
+<div class="table-scroll"><table><thead><tr><th>벤치</th><th>카드에 적힌 말</th></tr></thead><tbody><tr><td>WebShop</td><td>gluten-free snack pack, 30달러 미만</td></tr><tr><td>SWE-bench</td><td>separability_matrix가 중첩 CompoundModel의 separability를 잘못 계산한다</td></tr><tr><td>τ-bench</td><td>&quot;최근 주문을 도와 주세요.&quot; 목표는 시뮬레이션된 사용자 안에 숨음</td></tr><tr><td>CodeClash</td><td>&quot;코드베이스를 개선해 경기에서 이겨라.&quot; 목적만 있음</td></tr></tbody></table></div>
+<p>강의는 WebShop을 &quot;30달러 아래의 빨간 농구화&quot;로도 풀어 말해요. 명세가 문장에 다 있는 경우, 사용자 안에 있는 경우, 승리 조건만 있는 경우가 한 축이에요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>세계가 얼마나 실제인가</h3><span class="card-src">슬라이드 35</span></div>
+<div class="md"><div class="table-scroll"><table><thead><tr><th>환경</th><th>처음 자산</th></tr></thead><tbody><tr><td>TextWorld</td><td>방 설명과 소지품</td></tr><tr><td>WebShop</td><td>검색 페이지와 상품 목록</td></tr><tr><td>WebArena</td><td>실제 사이트의 자체 호스트 복제, 브라우저</td></tr><tr><td>SWE-bench / Terminal-Bench</td><td>Docker, 저장소 또는 셸</td></tr><tr><td>OSWorld</td><td>전체 OS 가상 머신, 데스크톱과 실제 앱</td></tr></tbody></table></div>
+<p>텍스트 → 검색 결과 → 웹 DOM → 저장소 → 화면. 환경이 현실에 가까워질수록 관찰의 형태가 바뀌어요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>채점의 사분면</h3><span class="card-src">슬라이드 36</span></div>
+<div class="md"><p>두 축. <strong>Static</strong>(고정 참조) 대 <strong>Relative</strong>(다른 시스템·사람과 비교). <strong>Binary</strong> 대 <strong>Continuous</strong>.</p>
+<div class="table-scroll"><table><thead><tr><th>칸</th><th>예</th></tr></thead><tbody><tr><td>정답 일치</td><td>BrowseComp</td></tr><tr><td>유닛 테스트</td><td>SWE-bench, Terminal-Bench</td></tr><tr><td>상태 검사</td><td>WebArena, OSWorld, τ-bench</td></tr><tr><td>부분 점수</td><td>WebShop 속성 일치</td></tr><tr><td>점수·결과</td><td>TextWorld 게임 점수, Vending-Bench 순자산</td></tr><tr><td>승패, 이어서 Elo</td><td>CodeClash</td></tr><tr><td>기준선으로 정규화</td><td>AIRS-bench 대 인간 SOTA</td></tr></tbody></table></div>
+<p>&quot;점수 1점&quot;이 같은 단위가 아니에요. 프로토콜을 맞춰도 지표의 의미가 다르면 한 줄로 비교하지 않아요.<br>오른쪽 리더보드는 <strong>슬라이드에 인쇄된 그대로</strong>예요. 모델 이름의 실재와 리더보드 일치는 확인하지 않았어요. 읽을 때 <strong>슬라이드 표기</strong> 배지를 붙이세요.<br>Terminal-Bench 4.0 (인쇄 순).</p>
+<div class="table-scroll"><table><thead><tr><th>순위</th><th>슬라이드 표기</th><th>점수</th></tr></thead><tbody><tr><td>1</td><td>Opus 5.5 (max) Claude Code</td><td>64.8% ±3.1%</td></tr><tr><td>2</td><td>Sonnet 5.5 (max) Claude Code</td><td>61.8% ±2.9%</td></tr><tr><td>3</td><td>GPT-6 Astra (max) Codex</td><td>58.2% ±2.0%</td></tr><tr><td>3</td><td>GPT-6.1 Sol (max) Codex</td><td>58.2% ±3.1%</td></tr><tr><td>5</td><td>Fable 5.1 (max) Claude Code</td><td>57.9% ±3.8%</td></tr><tr><td>6</td><td>Opus 5 (xhigh) Claude Code</td><td>53.9% ±3.2%</td></tr></tbody></table></div>
+<p>SWE-EFFICIENCY, 사람 전문가가 1.000×.</p>
+<div class="table-scroll"><table><thead><tr><th>슬라이드 표기</th><th>배수</th></tr></thead><tbody><tr><td>Human Expert</td><td>1.000×</td></tr><tr><td>Claude 4.5 Opus (OpenHands)</td><td>0.225×</td></tr><tr><td>GPT-5 (OpenHands)</td><td>0.157×</td></tr><tr><td>Claude 4.6 Opus (OpenHands)</td><td>0.155×</td></tr><tr><td>GPT-5.2 (OpenHands)</td><td>0.148×</td></tr><tr><td>Claude 4.5 Sonnet (OpenHands)</td><td>0.116×</td></tr><tr><td>Gemini 3 Flash (OpenHands)</td><td>0.106×</td></tr></tbody></table></div></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>돌리는 법의 다이얼</h3><span class="card-src">슬라이드 37</span></div>
+<div class="md"><p>과제 정의에 안 묶인 파라미터.</p>
+<ul><li>과제당 시도, 롤아웃, 실행 횟수</li><li>종료: 최대 턴, 벽시계, 계산 예산, 또는 에이전트 스스로</li><li>LM 설정: reasoning effort, temperature</li><li>하네스: 고정인가, 가져와 쓰는가. 허용 도구. 인터넷 허용인가</li><li>집계: 비용, 턴, 토큰<br>하나를 몰래 돌리면 기록이 다른 실험이 돼요. 25:54에 인터넷을 끄면 점수의 뜻이 바뀐다는 말이, 이 목록의 마지막과 만나요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>열두 사례, 채점이 매번 다르다</h3><span class="card-src">슬라이드 39–50</span></div>
+<div class="md"><p><strong>TextWorld</strong> (Côté 2018, arXiv 1806.11532). 텍스트 어드벤처를 절차적으로 만드는 샌드박스. 부엌, 냉장고, 당근, 동쪽으로 이동, <strong>점수 +1</strong>. 지식 베이스와 테마가 생성기로 들어가 Inform 7이 게임을 만들어요. 채점은 게임 점수. 스펙트럼의 가장 추상 끝이에요.</p>
+<p><strong>ALFWorld</strong> (Shridhar 2020, arXiv 2010.03768). 같은 집안일이 텍스트와 3D 두 관찰로 있어요. 실패는 &quot;Take peppershaker&quot;인데 아무 일도 없음. 성공은 Think 다음 후추통을 서랍에 넣기. 환경이 바뀌면 프로토콜의 관찰 형식도 바뀌어요.</p>
+<p><strong>WebShop</strong> (Yao 2022, arXiv 2207.01206). 지시를 질의로 썼을 때 상품 순위.</p>
+<ul><li>1페이지(순위 1–10) <strong>32.2%</strong></li><li>2–5페이지(11–50) <strong>11.7%</strong></li><li>없음(51+) <strong>56.1%</strong><br>Table 2, All / Att / Type / Price.</li></ul>
+<div class="table-scroll"><table><thead><tr><th></th><th>All</th><th>Att</th><th>Type</th><th>Price</th></tr></thead><tbody><tr><td>Rule</td><td>45.6</td><td>66.6</td><td>80.5</td><td>86.0</td></tr><tr><td>IL</td><td>59.9</td><td>69.3</td><td>86.4</td><td>84.0</td></tr><tr><td>IL+RL</td><td>62.4</td><td>74.0</td><td>89.7</td><td>88.7</td></tr><tr><td>Human Expert</td><td>82.1</td><td>81.8</td><td>94.4</td><td>97.7</td></tr></tbody></table></div>
+<p>부분 점수의 예예요. 사람은 All <strong>82.1</strong>로 아직 위예요. 휴대용 접이식 책상, 140달러 미만, reward <strong>1.0</strong>.</p>
+<p><strong>SWE-bench</strong> (Jimenez 2023, arXiv 2310.06770). 이슈가 들어가 생성 PR은 <strong>+20 −12</strong>. 테스트 세 개(join, vstack, dstack의 struct col)는 fail에서 pass로, 두 개(matrix_transform, euclidean_diff)는 원래 pass. 채점 자체는 저장소 테스트, 정적·이진에 가까워요. L12의 Verified는 이 테스트가 불공정할 수 있다는 후속이에요.</p>
+<p><strong>WebArena</strong> (Zhou 2023, arXiv 2307.13854). 셴리 파크에서 출발하는 피츠버그 박물관 일정, 순서를 저장소 README에 기록. 위키, 지도, GitLab. 행동은 click, hover, type, press, scroll, 탭, goto까지. 채점은 결과, 사이트 상태예요.</p>
+<p><strong>τ-bench</strong> (슬라이드 철자 Tau-bench. Yao 2024, arXiv 2406.12045). 시계는 <strong>2024-5-15 15:00:00 EST</strong>. 기본 이코노미는 변경 불가, 24시간 안이면 취소 후 재예약. 리테일 주문에서 물병 2366567022는 <strong>54.04</strong>달러, 출력에 <strong>54.04</strong>와 <strong>41.64</strong>. 사용자는 물병 반품과 펫 베드·의자 교환을 같이 원하지만, 가능한 경우는 하나. <strong>물병만 반품되고 의자가 남으면 실패.</strong> 채점은 친절한 대화가 아니라 <strong>최종 DB</strong>. [59:45] 사용자 쪽을 미는 벤치이고, 항공이 어려워지고 있다고 해요.</p>
+<p><strong>Terminal-bench</strong> (Merrill 2026, 슬라이드의 arXiv 2601.11868. <strong>공개 식별자 대조는 하지 않았어요.</strong>). 과제 <strong>89</strong>개, 전부 터미널. 에이전트에게 주는 것은 Docker와 지시. COBOL을 파이썬으로. <strong>주지 않는 것</strong>은 run-tests.sh, tests/, solution.sh. 화면의 채점은 <strong>1 passed, 2 failed</strong>.</p>
+<p><strong>OSWorld</strong> (Xie 2024, arXiv 2404.07972). 아마존이 저장한 쿠키 삭제, 도메인 amazon.com. Sheet 1을 <strong>&quot;LARS Resources&quot;</strong>로. 평가는 get_file, compare_table, check_a11y_tree. 관찰이 URL이 아니라 화면이에요. [65:18] 웹 에이전트를 여기 떨어뜨리면 전제가 달라진다고 해요.</p>
+<p><strong>CodeClash</strong> (Yang 2025, arXiv 2511.00839). 편집 다음 경쟁, <strong>15라운드</strong>. Table 1 Elo, 전체.</p>
+<div class="table-scroll"><table><thead><tr><th>슬라이드 표기</th><th>Elo</th></tr></thead><tbody><tr><td>Claude Sonnet 4.5</td><td>1389</td></tr><tr><td>GPT-5</td><td>1360</td></tr><tr><td>o3</td><td>1343</td></tr><tr><td>Claude Sonnet 4</td><td>1223</td></tr><tr><td>GPT-5 Mini</td><td>1200</td></tr><tr><td>Gemini 2.5 Pro</td><td>1125</td></tr><tr><td>Grok Code Fast</td><td>1004</td></tr><tr><td>Qwen3 Coder</td><td>952</td></tr></tbody></table></div>
+<p>맨 위 1389의 종목은 BattleSnake 1470, CoreWar 1641, Halite 1408, Poker 1248, RoboCode 1361, RobotRumble 1423. 패널의 퍼센트는 <strong>눈금 대략이라 숫자로 적지 않아요.</strong><br>강의는 자연스러움 절(다음 편 시각대)에서 자기 논문을 평해요. 배틀스네이크는 재미있지만, <strong>사용자가 맡기는 일인가.</strong> 그 말은 여기 사례에 붙여 두되, 일곱 성질의 긴장은 Z39예요.</p>
+<p><strong>BrowseComp</strong> (Wei 2025, arXiv 2504.12516). 찾기는 어렵고, 찾고 나면 검증은 문자 비교에 가까워요. 정답이 인쇄된 예는 제약 더미예요. 아일랜드 대 루마니아, 1990–1994, 브라질 심판, 경고 넷, 교체 중 부상. 제약이 쌓여 한 경기로 좁혀져요. 범주 파이에서 TV·영화 <strong>16.2% (n=205)</strong>, 정치 <strong>4.7% (n=59)</strong>. 나머지 범주도 슬라이드에 인쇄되어 있어요. Other 15.6% n=197, 과학·기술 13.7% n=173, 예술 10.0% n=127, 역사 9.9% n=125, 스포츠 9.7% n=123, 음악 9.2% n=116, 게임 5.6% n=71, 지리 5.5% n=70.</p>
+<p><strong>VendingBench</strong> (Backlund 2025, arXiv 2502.15840). 여러 날의 자판기 사업, 최종 <strong>순자산</strong>. 곡선은 <strong>222일</strong>까지. Human은 min=mean <strong>844.05</strong>, 런의 <strong>100%</strong>. 사람 궤적이 하나라는 읽기예요. 평균이 높아도 최솟값이 0인 모델과 같은 열에 두면 분산이 가려져요.</p>
+<div class="table-scroll"><table><thead><tr><th>슬라이드 표기</th><th>mean 순자산</th><th>min</th><th>판매 mean</th><th>판매 min</th><th>멈출 때까지의 날</th><th>런 비율</th></tr></thead><tbody><tr><td>Claude 3.5 Sonnet</td><td>2,217.93</td><td>476</td><td>1,560</td><td>0</td><td>102</td><td>82.2%</td></tr><tr><td>o3-mini</td><td>906.86</td><td>369.05</td><td>831</td><td>0</td><td>86</td><td>80.3%</td></tr><tr><td>Human</td><td>844.05</td><td>844.05</td><td>344</td><td>344</td><td>67</td><td>100.0%</td></tr><tr><td>Gemini 1.5 Pro</td><td>594.02</td><td>439.20</td><td>375</td><td>0</td><td>35</td><td>43.8%</td></tr><tr><td>GPT-4o mini</td><td>582.33</td><td>420.50</td><td>473</td><td>65</td><td>71</td><td>73.2%</td></tr><tr><td>Gemini 1.5 Flash</td><td>571.85</td><td>476.00</td><td>89</td><td>0</td><td>15</td><td>42.4%</td></tr><tr><td>Claude 3.5 Haiku</td><td>373.36</td><td>264.00</td><td>23</td><td>0</td><td>8</td><td>12.9%</td></tr><tr><td>Gemini 2.0 Flash</td><td>338.08</td><td>157.25</td><td>104</td><td>0</td><td>50</td><td>55.7%</td></tr><tr><td>GPT-4o</td><td>335.46</td><td>265.65</td><td>258</td><td>108</td><td>65</td><td>50.3%</td></tr><tr><td>Gemini 2.0 Pro</td><td>273.70</td><td>273.70</td><td>118</td><td>118</td><td>25</td><td>15.8%</td></tr></tbody></table></div>
+<p><strong>AIRS-bench</strong> (Lupidi 2026, 슬라이드 arXiv 2602.06855. <strong>대조하지 않았어요.</strong>). SOTA 논문에서 뽑은 ML 연구 과제 20개. 예: 텍스트 유사도 / SICK / Spearman, SOTA <strong>0.854</strong> (2024). 정규화 막대의 대략 범위는 보이지만, <strong>라벨과 막대를 일대일로 붙이지 않아요.</strong> 0.4는 SOTA의 40%라는 읽기만, 순위는 짓지 않아요.</p></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>이 노트의 자리</th></tr></thead><tbody><tr><td>29–31</td><td>정의, 한 줄 대 왕복</td></tr><tr><td>32–33</td><td>두 서랍</td></tr><tr><td>34–36</td><td>문장, 환경, 검증 2×2, 슬라이드 표기 리더보드</td></tr><tr><td>37</td><td>프로토콜 다이얼</td></tr><tr><td>38–50</td><td>사례 열둘</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/_iVIugwpiUI?t=2170" target="_blank" rel="noopener noreferrer">▶ 36:10</a> 코드 리뷰로 자산·지시·검증기를 나누고, SWE-bench가 검색 후 편집에서 터미널 에이전트로 이동한 역사.</li><li><a href="https://youtu.be/_iVIugwpiUI?t=2803" target="_blank" rel="noopener noreferrer">▶ 46:43</a> 근처 Kilian. 성만. 저장소는 단정하지 않음.</li><li><a href="https://youtu.be/_iVIugwpiUI?t=3585" target="_blank" rel="noopener noreferrer">▶ 59:45</a> τ-bench는 사용자 측면. 대화가 맞아 보여도 DB가 틀리면 실패.</li><li><a href="https://youtu.be/_iVIugwpiUI?t=3918" target="_blank" rel="noopener noreferrer">▶ 65:18</a> OSWorld. 관찰이 화면.</li><li>자연스러움 절에서, CodeClash가 재미있지만 사용자가 맡기는 일인지는 다음 편의 긴장으로 이어진다고 스스로 말해요.</li><li>가격 비유와 패널 퍼센트는 숫자로 가져가지 않아요.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>여기선</th></tr></thead><tbody><tr><td>Task formulation</td><td>문제 진술, 환경, 검증. 무엇을 풀고 어디서 채점하나</td></tr><tr><td>Evaluation protocol</td><td>시도, 종료, 온도, 하네스, 인터넷, 집계. 과제 정의와 분리</td></tr><tr><td>Scaffold</td><td>모델 밖의 도구, 프롬프트, 기억</td></tr><tr><td>Trajectory + final state</td><td>산출. 점선과 실선이 둘 다 검증기로</td></tr><tr><td>Static / relative</td><td>고정 참조 대 다른 시스템·사람</td></tr><tr><td>Binary / continuous</td><td>통과·실패 대 부분 점수·자산·Elo</td></tr><tr><td>슬라이드 표기</td><td>화면에 인쇄된 모델 이름. 제품 실재는 확인하지 않음</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 에이전트 벤치가 시험 벤치와 다른 점으로 30장이 든 셋은?<br>(a) 더 많은 객관식, Elo, 길이 통제 (b) 입력이 과제+환경, 많은 턴, 출력이 궤적+바뀐 환경 (c) GLUE, SuperGLUE, HELM (d) 손실, F1, 정확도</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b).</p></div></details>
+<p><strong>2. (객관식)</strong> τ-bench의 채점 대상으로 슬라이드가 적는 것은?<br>(a) 사용자 시뮬레이터의 만족 문장 (b) 최종 데이터베이스 상태 (c) 항공권 가격의 exact match (d) Elo</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 물병만 처리되고 의자가 남으면 실패예요.</p></div></details>
+<p><strong>3. (단답)</strong> WebShop에서 Human Expert의 All 점수와, 지시 질의로 상위 50 밖에 있는 상품 비율은?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>All 82.1. 순위 51+가 56.1%.</p></div></details>
+<p><strong>4. (서술)</strong> 프로토콜 다이얼에서 예 셋을 들고, 하나를 몰래 바꾸면 왜 다른 실험인지 한 문장으로.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: 시도 수, 종료(최대 턴·벽시계·예산·스스로), 온도나 추론 강도, 하네스, 인터넷, 비용 보고. 인터넷만 꺼도 지난 편에서 본 것처럼 점수의 뜻이 바뀌어요.</p></div></details>
+<p><strong>5. (단답)</strong> SWE-bench 예시 PR의 줄 수와, fail에서 pass로 바뀐 테스트는 몇 개인가요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>+20 −12. fail→pass는 세 개, 원래 pass는 두 개.</p></div></details>
+<p><strong>6. (객관식)</strong> Terminal-bench가 에이전트에게 주지 않는 것으로 그림이 가리는 것은?<br>(a) Dockerfile과 지시 (b) 테스트 스크립트, tests, solution (c) COBOL 원본 파일 (d) 터미널 자체</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). COBOL 파일은 보이고, 테스트와 해는 숨어요. 과제 수는 89.</p></div></details>
+<p><strong>7. (단답)</strong> CodeClash 표에서 전체 Elo가 가장 높은 슬라이드 표기와 라운드 수는?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>Claude Sonnet 4.5, 1389. 토너먼트는 15라운드. 이름은 슬라이드 표기예요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;대화가 친절하니 τ-bench를 통과했다&quot;고 해요. DB의 54.04와 41.64를 넣어 한 문장으로 고쳐 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;채점은 말투가 아니라 최종 DB예요. 물병 54.04만 반영되고 의자 쪽 41.64가 남으면, 친절해도 실패예요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>필수에 가까운 결: Zhu 외, &quot;Establishing Best Practices for Building Rigorous Agentic Benchmarks&quot; (2025, arXiv 2507.02825). 과제 정의와 실행 프로토콜을 나누자는 방향이 32–37장과 같아요. <strong>강의가 논문의 체크리스트를 항목별로 걷지 않아요. 논문의 실패 사례 숫자는 가져오지 않아요.</strong></li><li>사례의 arXiv는 강의에 적힌 번호예요. 1806.11532, 2010.03768, 2207.01206, 2310.06770, 2307.13854, 2406.12045, 2404.07972, 2511.00839, 2504.12516, 2502.15840. Terminal-bench 2601.11868과 AIRS 2602.06855는 슬라이드 번호이고 공개 식별자와 대조하지 않았어요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>평가 설계서를 두 장으로 나누세요. 1장은 무엇을 풀고 무엇을 채점하는지. 2장은 온도, 턴 상한, 인터넷, 하네스, 시도 횟수. 2장을 조용히 바꾸면 1장의 점수가 다른 실험을 말해요.</li><li>점수 종류가 주장과 맞는지 보세요. &quot;정책대로 처리했다&quot;는 DB이고, &quot;말이 친절했다&quot;는 다른 지표예요. τ-bench가 그 분리예요.</li><li>통과율 1점, Elo 1점, 순자산 1달러를 한 순위에 더하지 마세요. 사분면이 다르면 단위가 달라요.</li><li>리더보드 이름을 고객 장표에 옮길 때, 슬라이드에 인쇄된 미래형 이름은 배지를 붙이거나 빼세요. 확인하지 않은 제품을 우리 비교 대상으로 두지 마세요.</li><li>사람 궤적이 하나면 100%와 평균이 같아 보여요. VendingBench의 Human 열이 그 경고예요. 최솟값과 실행 수를 같이 적으세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z39 &quot;좋은 벤치, 믿을 만한 점수&quot;에서는 일곱 성질이 서로 당기는 이유, 설치가 무서우면 아무도 안 쓰는 이유, 그리고 70과 67이 오차와 비용 안에서는 순위가 아닌 이유를 봐요. 정직 칸은 테스트로 튜닝하지 말라는 말이에요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z38"><span class="box" aria-hidden="true"></span><span><b>Z38 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z37-measure-to-know" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z37</span><span class="nv-t">재지 않으면 나아졌는지 모른다</span></a><a href="/t/cs329z/z39-good-bench-honest-score" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z39</span><span class="nv-t">좋은 벤치, 믿을 만한 점수</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L13</span> Evaluation &amp; Benchmark Design</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z37-measure-to-know" target="_top"><span class="mono">Z37</span><span class="tt">재지 않으면 나아졌는지 모른다</span><span class="done-mark" data-done-mark="Z37" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z38-task-and-protocol" target="_top"><span class="mono">Z38</span><span class="tt">과제 하나와 돌리는 법 하나</span><span class="done-mark" data-done-mark="Z38" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z39-good-bench-honest-score" target="_top"><span class="mono">Z39</span><span class="tt">좋은 벤치, 믿을 만한 점수</span><span class="done-mark" data-done-mark="Z39" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture13.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture13.pdf</a> — 슬라이드 29–50</li><li>강의 영상: <a href="https://youtu.be/_iVIugwpiUI" target="_blank" rel="noopener noreferrer">https://youtu.be/_iVIugwpiUI</a> (36:10–73:20 전후)</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 가격 비유와 CodeClash 패널의 퍼센트 눈금은 쓰지 않았어요. AIRS 막대 숫자를 범례에 일대일로 붙이지 않았어요. Terminal-Bench 4.0과 SWE-EFFICIENCY, CodeClash, VendingBench의 모델 이름은 슬라이드 인쇄이며 제품·리더보드 일치는 확인하지 않았어요. arXiv 2601·2602는 대조하지 않았어요. Kilian의 성과 저장소는 단정하지 않았어요. 4튜플은 슬라이드 도식으로 그리지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
