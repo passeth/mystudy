@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T10:41:20.382Z",
+  "generatedAt": "2026-12-03T11:03:34.037Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1268,6 +1268,42 @@
           "title": "Z39 · 좋은 벤치, 믿을 만한 점수",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z39 — L13 Evaluation & Benchmark Design. 비공식 학습 노트.",
           "file": "lessons/cs329z/z39-good-bench-honest-score.html"
+        },
+        {
+          "id": "z40-two-speeds",
+          "title": "Z40 · 80%는 빠르고, 그다음 1%가 일이다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z40 — L14 Fireside Chat: Andrew Ng. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z40-two-speeds.html"
+        },
+        {
+          "id": "z41-verifiable-vs-judgment",
+          "title": "Z41 · 정답이 있는 일과 판단이 필요한 일",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z41 — L14 Fireside Chat: Andrew Ng. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z41-verifiable-vs-judgment.html"
+        },
+        {
+          "id": "z42-who-reviews-who-judges",
+          "title": "Z42 · 누가 코드를 보고, 누가 판단하나",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z42 — L14 Fireside Chat: Andrew Ng. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z42-who-reviews-who-judges.html"
+        },
+        {
+          "id": "z43-three-graders",
+          "title": "Z43 · 무엇을 믿을 수 있나 — 채점기 세 종류",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z43 — L15 LLM-as-Judge. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z43-three-graders.html"
+        },
+        {
+          "id": "z44-judges-learn-preference",
+          "title": "Z44 · 채점기가 사람을 닮아 가는 과정",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z44 — L15 LLM-as-Judge. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z44-judges-learn-preference.html"
+        },
+        {
+          "id": "z45-trajectories-and-metrics",
+          "title": "Z45 · 궤적을 채점하고 숫자를 고른다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z45 — L15 LLM-as-Judge. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z45-trajectories-and-metrics.html"
         },
         {
           "id": "z46-issue-pr-pair",
