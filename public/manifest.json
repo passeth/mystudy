@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T17:12:47.903Z",
+  "generatedAt": "2026-12-03T08:24:12.729Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1178,6 +1178,42 @@
           "title": "Z24 · 왜 둘이 혼자보다 못할 때가 있나",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z24 — L08 Multi-Agent Systems. 비공식 학습 노트.",
           "file": "lessons/cs329z/z24-two-worse-than-one.html"
+        },
+        {
+          "id": "z25-which-prompt",
+          "title": "Z25 · 어느 프롬프트가 나은지는 돌려 봐야 안다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z25 — L09 Optimization. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z25-which-prompt.html"
+        },
+        {
+          "id": "z26-reflect-and-push-weights",
+          "title": "Z26 · 반성해서 고치고(GEPA), 가중치로 밀기(GRPO)",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z26 — L09 Optimization. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z26-reflect-and-push-weights.html"
+        },
+        {
+          "id": "z27-coach-the-moves",
+          "title": "Z27 · 자기 궤적을 코치받고, 평가를 맡기기",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z27 — L09 Optimization. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z27-coach-the-moves.html"
+        },
+        {
+          "id": "z34-cheap-make-hard-keep",
+          "title": "Z34 · 만드는 일은 싸고, 남기는 일이 어렵다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z34 — L12 Data Selection & Quality. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z34-cheap-make-hard-keep.html"
+        },
+        {
+          "id": "z35-sometimes-solvable",
+          "title": "Z35 · 가끔 풀려야 배운다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z35 — L12 Data Selection & Quality. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z35-sometimes-solvable.html"
+        },
+        {
+          "id": "z36-pass-not-demo",
+          "title": "Z36 · 통과는 시연이 아니고, 많음과 좋음은 축이 다르다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z36 — L12 Data Selection & Quality. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z36-pass-not-demo.html"
         },
         {
           "id": "z46-issue-pr-pair",

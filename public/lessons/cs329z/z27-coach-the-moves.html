@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z27 — L09 Optimization. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z27 · 자기 궤적을 코치받고, 평가를 맡기기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z27">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z27 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L09 Optimization</span><span>세션 3/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z27</span>
+      <div>
+        <h1>자기 궤적을 코치받고, 평가를 맡기기</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 96–125</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/l-UCktijqPU" title="Z27 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 96–125장</span></a><a href="https://youtu.be/e_m99aR7_3Q?t=4178" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>1:09:38부터 1:20:26 무렵</span></a><a href="/slides/cs329z/z27/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>23장면 · 17분 10초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 9강의 끝, 온폴리시 증류와 지표라는 고삐를 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 123장의 진행 칩은 이번 강의 요약이 아니에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>온폴리시 증류를 &quot;내가 둔 수에 붙는 코치&quot;로, 에스에프티와 강화학습과 갈라 말할 수 있다.</li><li>교사 로그확률이 필요하므로 교사가 화이트박스여야 함을 말할 수 있다.</li><li>에이전트 최적화에서 지표가 고삐인 이유를, 오르면 쌓고 아니면 되돌리는 루프로 설명할 수 있다.</li><li>맥락을 고를 때와 가중치를 고를 때를 슬라이드 121–122의 이유로 가를 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>본 판이 아니라 둔 판</h3><span class="card-src">슬라이드 96–100</span></div>
+<div class="md"><p>Thinking Machines. <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener noreferrer">https://thinkingmachines.ai/blog/on-policy-distillation/</a></p>
+<ul><li>[01:09:38] 유튜브로 Magnus Carlsen과 Hikaru를 보는 것만으로는 늘기 어렵다. 자기가 둔 판을 코치가 말해 주는 것이 온폴리시 증류. <strong>레이팅 숫자는 말이라 적지 않음.</strong></li><li>같은 질문. 에스에프티는 교사가 풀고 학생은 교차 엔트로피. 연산 순서를 모르는 학생은 &quot;5 더하기 2는 7&quot; 뒤에 곱셈을 하고 보상 0. 어디서 틀렸는지 모름.</li><li>온폴리시는 교사 로그확률이 필요. <strong>화이트박스.</strong> &quot;5 더하기&quot;까지는 괜찮고, 학생이 2를 내는 순간 괄호를 버린 나쁜 다음 토큰.</li><li>세 열. 샘플: 에스에프티는 교사(오프폴리시), 강화학습과 온폴리시는 학생. 신호: 에스에프티와 온폴리시는 토큰마다 밀집, 강화학습은 출력 하나라 희소.</li><li>손실을 말로. 학생이 뽑은 응답의 기댓값. 토큰마다 학생 로그확률 빼기 교사 로그확률. 강의는 역 KL. 수식 이미지는 복원하지 않음.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>팬 위의 얼음과, 숫자 없는 비교</h3><span class="card-src">슬라이드 101–104</span></div>
+<div class="md"><ul><li>얼음에 5를 더하고 두 배. 학생은 한 시간 뒤 20. 정답은 0. 팬이 켜져 녹는다. 교사 벌점은 &quot;녹거나 제거되지 않는다&quot; 같은 토큰. <strong>0은 논리의 답이지 벤치 점수가 아님.</strong></li><li>큐웬 이야기는 정성만. 큰 교사는 베이스, 긴 생각의 사슬 에스에프티, 추론 강화학습, 생각을 더 넣기, 강화학습을 더함. 더 작은 모델은 그 교사의 온폴리시 증류만. 오프폴리시 증류보다 낫고, 작은 모델에 강화학습을 돌린 것보다 낫고, 계산 시간은 더 적다는 방향. <strong>크기와 벤치 점수는 말이라 적지 않음.</strong> 계산을 아주 많이 쓰면 극한에서 에스에프티와 모인다는 것은 직관.</li><li>가중치 요약 슬라이드 104는 제목만 보이고 불릿은 미확인. 말로 다룬 비교 셋만: 궤적은 어디서, 신호는 어디서, 목적 함수는 무엇인가. 불릿을 지어내지 않음.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>커밋 나무와 고삐</h3><span class="card-src">슬라이드 105–116</span></div>
+<div class="md"><p>Darwin Gödel Machine. Zhang et al. 슬라이드 연도 <strong>2026</strong>, 이미지 크레딧 arXiv <strong>2505.22954</strong>. 둘을 하나로 합치지 않음. 부모 선택은 성능에 비례, 자식 수에 반비례. 아카이브는 커밋. 부모가 자기 코드와 하네스를 고침. 발견: 맥락 한계면 요약, 패치를 더 잘게, 파일 보기를 더 세밀히. <strong>자가 수정과 열린 탐색(옛 부모로 돌아감)이 둘 다 필요.</strong> 점수 축은 미확인.</p>
+<p>Meta-Harness. arXiv <strong>2603.28052는 슬라이드 인쇄</strong>, 재확인하지 않음. 메타 에이전트가 과거 경험을 전부 보고 다음 편집을 정함. 다른 진화보다 나았다는 말이 있으나 <strong>벤치 이름과 점수는 슬라이드에 없음.</strong> 가져갈 문장은 에이전트가 자신을 최적화할 수 있다는 것.</p>
+<p>Auto Research. Cerebras 블로그 제목 &quot;how to stop your autoresearch loop from cheating&quot;. Karpathy <a href="https://github.com/karpathy/autoresearch" target="_blank" rel="noopener noreferrer">https://github.com/karpathy/autoresearch</a> . 프롬프트 전문은 이미지라 복원하지 않음. 루프: 저장소를 주고, 읽고, 변경을 커밋하고, 실험을 돌리고, 지표가 오르면 쌓고, 아니면 되돌리고, 로그. 처음 설정은 말이 <strong>nanochat과 nanoGPT 스피드런 둘 다</strong>. 편집 예: 배치 크기, warm-down, 나중에는 학습 랜덤 시드. <strong>지표가 고삐.</strong> 속일 수 있으면 속인다.</p>
+<p>요약. 기록하고 아이디어를 내고 실행하는 환경에 두면 소프트웨어 위 최적화는 꽤 된다. 가장 중요한 통제는 지표와 평가.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>어느 열에 체크가 많은가</h3><span class="card-src">슬라이드 117–125</span></div>
+<div class="md"><ul><li>BetterTogether. Soylu et al. 2024, EMNLP 2024.emnlp-main.597. 텍스트 레이어 철자는 깨져 있고 이미지 철자는 미확인이라 <strong>논문 이름</strong>을 씀. 때로는 프롬프트, 가중치, 다시 프롬프트가 가장 낫다. 차트 숫자 없음.</li><li>GEPA. &quot;Prompt optimization is much more sample-efficient than RL.&quot; 가로축은 롤아웃. 파란 GEPA가 GRPO보다 빨리 오른다. 눈금 없음.</li><li>가중치는 데이터를 더 먹지만 수천 그리고 수천 개의 예로 자랄 수 있다. 임계 개수는 없음.</li><li>맥락을 고르는 이유 (121): API만 되는 모델. 자주 빨리 다시(말은 &quot;매일&quot;을 예로). 환경이 비싸 샘플 효율이 중요.</li><li>가중치를 고르는 이유 (122): 맥락 최적화가 실패, 특히 작은 모델의 지시 따르기. 말은 프롬프트에 덜 민감할 때도 있다고 덧붙임. 유능한 교사와 싼 학생. 맥락이 너무 김.</li><li>123의 칩은 L08 복사. SAS vs MAS, Orchestration, Communication, Failure Modes, Coordination. <strong>이번 강의 요약이 아님.</strong></li><li>124가 요약. 조건, 맥락, 가중치, 에이전트, 어느 전략. [01:20:22] 시간을 넘긴 데 사과. 125 게스트(다음 월요일, 슬라이드 2의 Terminal-Bench)는 읽어 주지 않음.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>96–97</td><td>둔 판의 코치</td><td>핵심 1</td></tr><tr><td>98–99</td><td>세 열. 샘플 출처와 밀집·희소</td><td>핵심 1</td></tr><tr><td>100</td><td>학생 로그확률 빼기 교사. 역 KL은 말</td><td>핵심 1</td></tr><tr><td>101</td><td>프라이팬의 얼음. 정답 0</td><td>핵심 2</td></tr><tr><td>102–103</td><td>작은 모델은 증류만. 점수·크기 없음</td><td>핵심 2</td></tr><tr><td>104</td><td>불릿 미확인. 말로 다룬 비교 셋</td><td>핵심 2</td></tr><tr><td>105–109</td><td>커밋 나무. 연도 둘. 점수 축 없음</td><td>핵심 3</td></tr><tr><td>110–111</td><td>메타 하네스. 벤치 이름 없음</td><td>핵심 3</td></tr><tr><td>112–115</td><td>오르면 쌓고 아니면 되돌림. 프롬프트 전문 없음</td><td>핵심 3</td></tr><tr><td>116</td><td>지표와 평가가 통제</td><td>핵심 3</td></tr><tr><td>117–118</td><td>때로는 프롬프트·가중치·프롬프트. 차트 없음</td><td>핵심 4</td></tr><tr><td>119–120</td><td>파란 선, 수천 개의 예. 눈금 없음</td><td>핵심 4</td></tr><tr><td>121–122</td><td>맥락을 고를 때, 가중치를 고를 때</td><td>핵심 4</td></tr><tr><td>123</td><td>칩이 L08. 복사 오류</td><td>핵심 4</td></tr><tr><td>124–125</td><td>다섯 절 요약. 게스트는 안 읽음</td><td>핵심 4</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/e_m99aR7_3Q?t=4178" target="_blank" rel="noopener noreferrer">▶ 01:09:38</a> 본 판의 최고수보다, 내가 둔 판의 코치.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4251" target="_blank" rel="noopener noreferrer">▶ 01:10:51</a> 학생이 2를 내는 순간이 나쁜 다음 토큰. 교사는 화이트박스여야 한다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4375" target="_blank" rel="noopener noreferrer">▶ 01:12:55</a> 얼음의 정답은 0. 산수가 맞아 보여도 과제가 산수가 아니면 토큰이 벌을 받는다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4517" target="_blank" rel="noopener noreferrer">▶ 01:15:17</a> 계산을 아주 많이 쓰면 극한에서 온폴리시와 에스에프티가 모인다는 것은 직관이다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4550" target="_blank" rel="noopener noreferrer">▶ 01:15:50</a> 자가 수정과 옛 부모로 돌아가는 탐색이 둘 다 필요했다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4662" target="_blank" rel="noopener noreferrer">▶ 01:17:42</a> 지표가 오르면 쌓고, 아니면 되돌린다. 처음 설정은 두 이름으로 불린다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4716" target="_blank" rel="noopener noreferrer">▶ 01:18:36</a> 지표와 평가가 가장 중요한 통제다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4775" target="_blank" rel="noopener noreferrer">▶ 01:19:35</a> 백이십일과 백이십이를 거의 그대로 읽고 전략을 닫는다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4822" target="_blank" rel="noopener noreferrer">▶ 01:20:22</a> 백이십삼의 칩이 아니라 백이십사가 오늘 요약이다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>온폴리시 증류</td><td>학생이 뽑은 토큰에, 교사 로그확률로 코치. 교사는 화이트박스</td></tr><tr><td>오프폴리시</td><td>교사 궤적을 학생이 따라 함. 에스에프티, 하드 증류</td></tr><tr><td>역 KL</td><td>강의가 부른 손실. 토큰마다 학생 로그확률 빼기 교사 로그확률</td></tr><tr><td>열린 탐색</td><td>최신·최고만 쌓지 않고 과거 부모를 다시 뽑음</td></tr><tr><td>고삐</td><td>오르면 커밋을 남기는 지표. 속일 수 있으면 루프가 속임</td></tr><tr><td>베터투게더</td><td>때로는 프롬프트, 그다음 가중치, 그다음 다시 프롬프트</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 온폴리시 증류의 샘플과 신호는?<br>(a) 교사에게서 뽑고, 출력에 보상 하나<br>(b) 학생에게서 뽑고, 토큰마다 교사 로그확률<br>(c) 교사에게서 뽑고, 토큰마다 교차 엔트로피<br>(d) 학생에게서 뽑고, 보상만 0 또는 1</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). (c)는 에스에프티, (a)와 (d)는 강화학습 쪽에 가까워요. 온폴리시는 학생 샘플에 밀집 신호입니다.</p></div></details>
+<p><strong>2. (단답)</strong> &quot;5 더하기&quot; 다음에 학생이 2를 쓰면 교사는 무엇을 보나요? 그 코치가 불가능한 교사는?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>괄호를 버린 나쁜 다음 토큰. 로그확률이 없는 닫힌 모델, 그러니까 화이트박스가 아닌 교사예요.</p></div></details>
+<p><strong>3. (서술)</strong> 프라이팬 얼음 예의 정답이 0인 이유를, 벤치 점수와 구분해서 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>팬이 켜져 있어 얼음이 녹으므로 한 시간 뒤 개수는 0이에요. 논리의 답이고, 리더보드 점수가 아닙니다. 학생의 20은 산수로는 맞아 보여도 과제가 산수가 아니라 벌점을 받아요.</p></div></details>
+<p><strong>4. (객관식)</strong> 다윈 괴델 머신에서 둘 다 필요했던 것은?<br>(a) 최신 커밋만 쌓기, 그리고 메타 에이전트만 고치기<br>(b) 부모가 자신을 고치는 자가 수정, 그리고 옛 부모로 돌아가는 열린 탐색<br>(c) 개발 집합을 지시 제안에 넣기<br>(d) 점수 축의 눈금을 외우기</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 점수 축은 확인하지 않아 이 노트에 없어요. 연도는 슬라이드 2026과 크레딧 2505.22954를 둘 다 적습니다.</p></div></details>
+<p><strong>5. (단답)</strong> 오토리서치 루프에서 커밋을 남기는 조건과, 되돌리는 조건은?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>지표가 오르면 유지하고 그 위에 쌓아요. 아니면 되돌리고 로그에 적습니다. 처음 설정은 나노챗과 나노지피티 스피드런 둘 다로 불려요. 프롬프트 전문은 복원하지 않았습니다.</p></div></details>
+<p><strong>6. (서술)</strong> 메타 하네스가 어느 벤치에서 최고였다는 말을 제안서에 어떻게 적어야 하나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>벤치 이름과 점수는 슬라이드에 없어요. 적을 수 있는 것은, 과거 경험을 보고 다음 편집을 정하는 메타 에이전트가 자신을 최적화할 수 있다는 문장입니다.</p></div></details>
+<p><strong>7. (객관식)</strong> 슬라이드 123을 어떻게 다뤄야 하나요?<br>(a) 오늘 요약의 다섯 칩으로 외운다<br>(b) 복사 오류로 두고, 요약은 124의 조건·맥락·가중치·에이전트·전략<br>(c) 실패 모드가 최적화의 본문이라고 적는다<br>(d) 게스트 슬라이드와 합친다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 칩은 8강의 단일 대 다중, 오케스트레이션, 통신, 실패, 조율이에요. 125는 읽어 주지 않았습니다.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> API만 되는 최고 모델을 매일 다시 맞추고 싶은데, 팀이 가중치 학습부터 열자고 해요. 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;미세조정이 안 열리고, 자주 다시 맞춰야 하면 맥락 쪽이에요. 매일은 그가 든 예이고, 가중치는 맥락이 실패하거나 싼 학생이 필요하거나 프롬프트가 너무 길 때 열면 됩니다.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 세션에서 이어지는 공식 읽기는 <strong>Agrawal et al. GEPA</strong>의 샘플 효율 문장. 프롬프트 최적화가 강화학습보다 롤아웃을 덜 쓴다는 비교. 눈금은 강의가 읽지 않았어요.</li><li>수업이 길게 쓴 추가: Thinking Machines 온폴리시 증류(블로그), Darwin Gödel Machine(크레딧 2505.22954), Karpathy autoresearch, Cerebras의 부정행위 경고 제목.
+<ul><li>왜 읽나: 학생 토큰에 코치를 붙이는 일과, 지표가 없으면 루프가 속을 수 있다는 일.</li><li>어디부터: 블로그의 체스 문장, 그리고 오르면 쌓고 아니면 되돌리는 루프. 프롬프트 전문과 점수 축은 이 노트에 없어요.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>온폴리시 증류를 쓰려면 교사가 화이트박스여야 해요. 로그확률이 없는 API 교사로는 &quot;2&quot;가 나쁜 토큰인지 못 봅니다. 그 경우 지난 편의 하드 증류, 그러니까 흔적만 따라 하는 쪽이 남아 있어요.</li><li>루프보다 지표 문장을 먼저 적으세요. 무엇이 오르면 커밋을 남기는지. 그 문장이 과제와 어긋나면 최적화기는 문장을 공략합니다. 속이는 구체 예시를 슬라이드가 풀어 주지 않아, 예시를 지어내지 않았어요. 질문은 가져가세요. 이 점수는 속일 수 있는가.</li><li>전략 표에 백이십일과 백이십이를 대입하세요. API, 잦은 재맞춤, 비싼 환경은 맥락. 실패한 맥락, 싼 학생, 부푼 프롬프트는 가중치. 체크가 양쪽이면 때로는의 순서, 프롬프트 다음 가중치 다음 다시 프롬프트.</li><li>복사된 칩으로 오늘 범위를 적지 마세요. 요약은 조건, 맥락, 가중치, 에이전트, 어느 전략입니다.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>다음 월요일 게스트는 슬라이드에만 있어요. 말로 읽어 주지는 않았고, 첫 공지와 같이 터미널 벤치예요. 그 전에 우리 평가가 고삐로 버틸 문장인지 한 번 읽어 보면 좋겠습니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z27"><span class="box" aria-hidden="true"></span><span><b>Z27 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z26-reflect-and-push-weights" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z26</span><span class="nv-t">반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</span></a><a href="/t/cs329z/z34-cheap-make-hard-keep" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z34</span><span class="nv-t">만드는 일은 싸고, 남기는 일이 어렵다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L09</span> Optimization</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z25-which-prompt" target="_top"><span class="mono">Z25</span><span class="tt">어느 프롬프트가 나은지는 돌려 봐야 안다</span><span class="done-mark" data-done-mark="Z25" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z26-reflect-and-push-weights" target="_top"><span class="mono">Z26</span><span class="tt">반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</span><span class="done-mark" data-done-mark="Z26" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z27-coach-the-moves" target="_top"><span class="mono">Z27</span><span class="tt">자기 궤적을 코치받고, 평가를 맡기기</span><span class="done-mark" data-done-mark="Z27" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture09.pdf</a> — 96–125</li><li>강의 영상: <a href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener noreferrer">https://youtu.be/e_m99aR7_3Q</a> (1:09:38–1:20:26 무렵)</li><li>슬라이드가 짚은 자료: <a href="https://thinkingmachines.ai/blog/on-policy-distillation/" target="_blank" rel="noopener noreferrer">https://thinkingmachines.ai/blog/on-policy-distillation/</a> , Darwin Gödel Machine 크레딧 <a href="https://arxiv.org/abs/2505.22954" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2505.22954</a> (슬라이드 연도는 2026), Meta-Harness 슬라이드 인쇄 2603.28052 , <a href="https://github.com/karpathy/autoresearch" target="_blank" rel="noopener noreferrer">https://github.com/karpathy/autoresearch</a> , Soylu et al. EMNLP 2024.emnlp-main.597 , GEPA <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2507.19457</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 레이팅, 큐웬 크기와 벤치 점수, 온폴리시 차트 눈금, 가중치 요약 불릿, 다윈 괴델 점수 축, 메타 하네스의 벤치 이름과 점수, 오토리서치 프롬프트 전문, 베터투게더 차트와 이미지 철자, 게파 대 지알피오의 눈금. 슬라이드 연도와 크레딧 번호가 다른 것은 둘 다 적고 하나로 정하지 않았어요. 백이십삼의 칩은 복사 오류로 두었어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

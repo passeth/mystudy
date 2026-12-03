@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z25 — L09 Optimization. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z25 · 어느 프롬프트가 나은지는 돌려 봐야 안다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z25">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z25 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L09 Optimization</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z25</span>
+      <div>
+        <h1>어느 프롬프트가 나은지는 돌려 봐야 안다</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1–34</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/a0GzQWTkqN8" title="Z25 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1–34장</span></a><a href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>약 0:05부터, 접지된 지시 제안 30:38 직전까지</span></a><a href="/slides/cs329z/z25/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>22장면 · 16분 53초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 9강의 앞부분, 최적화가 언제 이득인지를 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 진행은 Michael Ryan. 최적화는 그가 DSPy에서 가장 가까이 한 부분이고, MIPROv2를 주도했다고 해요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>최적화의 세 기둥(데이터, 시스템, 평가) 중 하나라도 빠지면 왜 안 되는지 말할 수 있다.</li><li>손들기의 세 문장과 퍼센트를 짝짓고, 이긴 문장이 모델에 달림을 설명할 수 있다.</li><li>퓨샷은 가중치를 바꾸지 않고, 성공한 추론만 맥락에 남긴다는 차이를 STaR과 가를 수 있다.</li><li>개발 집합을 지시 제안에 넣으면 왜 부정행위인지 한 문장으로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>손들기, 숨 고르기</h3><span class="card-src">슬라이드 1–3</span></div>
+<div class="md"><ul><li>[00:05] 오늘 주제는 최적화. 공지는 한 줄. 다음 월요일 Terminal-Bench. [00:40] Codex가 Keynote 저장 형식을 역설계해 예전 슬라이드를 수업 형식으로 바꿨고, 이음새가 보일 수 있다. &quot;AGI를 조금 느꼈다&quot;는 농담.</li><li>PaLM 2-L-IT. 렌더 기준.
+<ul><li>A. &quot;Let's think step by step.&quot; <strong>71.8%</strong></li><li>B. &quot;Take a deep breath and work on this problem step-by-step.&quot; <strong>80.2%</strong> (정답)</li><li>C. 수치 명령과 또렷한 생각을 합치라는 문장 <strong>74.5%</strong></li></ul></li><li>손이 대략 삼등분. [02:37] 정답은 숨 고르기. 직관적이지 않다. 어느 문장이 나은지는 모델에 달리고, 평가를 두고 돌려 봐야 한다. 텍스트 추출은 B와 C를 뒤바꿀 수 있어 렌더를 따른다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>세 기둥과 마지막 한 구간</h3><span class="card-src">슬라이드 4–11</span></div>
+<div class="md"><ul><li>보통은 부품과 프롬프트로 의도를 적는다. 최적화는 데이터와 평가라는 반대편.</li><li>목표: 언제 쓸지, 맥락·가중치 알고리즘을 기술, 전략을 언제 쓸지. 개요는 조건 5, 맥락 25, 가중치 25, 에이전트 10, 선택 10. [04:22] 실제로는 1:09 무렵부터 남은 절을 빨리 말한다.</li><li>세 기둥, 전부 필요. 데이터(학습, 롤아웃, 시연, 사람 피드백). 시스템(언어 모델, 워크플로, 에이전트). 평가와 지표(통과율, 정확 일치, 엘엘엠 심판, 비용·지연). 프레임워크 강의와 같은 그림. 하나라도 없으면 최적화가 안 된다.</li><li>라스트 마일. 회사는 일반 과제를 깐다. 특정 목적의 마지막 구간은 남는다. 단어 피들은 줄어도 맥락 최적화는 남는다. 그림 속 거리·창고는 텍스트로 복원하지 못함.</li><li>언제: 도메인 데이터와 평가가 있을 때. 예시와 피드백이 문장만으로 적기 어려운 요구를 말할 때. 부품이 너무 많을 때.</li><li>이메일 예. 프롬프트는 &quot;날짜와 시간을 추출하라&quot;. 의도에는 ISO 8601로 파싱되는 형식과, 일정이 여러 개일 때의 처리. 말의 &quot;ISOM8600&quot;은 ISO 8601.</li><li>이득: 신뢰, 도메인 적응, 비용·지연, 궤적에서 학습, 모델·도구·요구가 바뀌면 다시 맞추기. GPT 5.4 → 6.1 → 7은 <strong>예시</strong>이지 출시 사실이 아니다. &quot;wait distillation&quot;은 가중치 증류로 듣는다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>순서를 고르되 정답은 안 본다</h3><span class="card-src">슬라이드 12–18</span></div>
+<div class="md"><ul><li>Few-shot. Brown et al., arXiv 2005.14165. 영어를 프랑스어로. <strong>가중치는 안 바꾼다.</strong> 해달의 프랑스어는 강사가 &quot;어쩌면 loutre de mer&quot;라고 했고, 그림 철자는 다시 읽지 않았다. 확인된 번역으로 적지 않는다.</li><li>Lu et al. 2022, Fantastically Ordered Prompts. 학습 집합에서 순서를 많이 시도. 프로빙에서 라벨 변화를 잰다. 슬라이드 영어 &quot;throw ignore the ground truth labels&quot;의 주장은 <strong>프로빙의 정답 라벨을 무시</strong>한다는 것. 이 논문만 정답 없이 분포 통계를 최적화한다.</li><li>예: &quot;the ending is universally panned&quot; → 0, &quot;features multiple endings&quot; → 1. 말로 더한 예: hard to sit through → 0, nice movie → 1.</li><li>전역 엔트로피: 0,0,1,1은 높고 0,0,0,0은 낮다. 압축하기 어려운 쪽이 높다.</li><li>국소 엔트로피: 한 문장의 두 라벨 로그확률. [15:56] 순서 결정에는 전역이 더 나았다. 오라클(개발 점수로 모든 순서) 다음, 무작위보다 낫다. <strong>차트 칸과, 말로만 나온 오름폭은 숫자로 쓰지 않는다.</strong> 모델 크기와 옛 이름 대응도 말이고, 그가 이름을 기억하지 못한다고 했다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>맞는 이유만 남기기</h3><span class="card-src">슬라이드 19–25</span></div>
+<div class="md"><ul><li>Bootstrap reasoning. Wei et al. 2201.11903. 라벨만 있는 퓨샷에는 &quot;panned는 부정&quot; 같은 중간 문장이 없다.</li><li>STaR. Zelikman et al. 2022, arXiv 2203.14465. 맞으면 (질문, 근거, 답)을 학습 예로. 틀리면 정답 옆에 &quot;hint, this is correct&quot; 후 근거를 다시, 그다음 <strong>미세조정</strong>. 도식 상자는 완전하지 않다. [강의에서] 작은 개를 나르는 선다형. 그래도 틀리면 &quot;정말 멍청한 모델&quot; 농담.</li><li>DSPy. Khattab et al. 2023. <strong>미세조정 없음.</strong> Input → 추론·출력 → 지표. Keep / Discard. 이름 bootstrap random search.</li><li>[21:04] 예 30개 중 6개를 넣어 개발 집합을 돌리고 다른 6개로 교체. CoT 설정에서는 추론을 부트스트랩하고 나쁜 예를 버리는 쪽이 가장 나았다(정성). <strong>표 칸 숫자는 추출되지 않았다.</strong> 한 슬라이드에 크레딧이 둘: arXiv 2310.03714 와 EMNLP 2024 MIPROv2 페이지.</li><li>OPRO. Yang et al. 2024, arXiv 2309.03409. 과거 지시와 점수를 보여 주고 새 지시를 쓰게 한다. 새 문장은 다르고 점수는 높아야 하며 대괄호 안에. [24:13] 손들기는 이 줄과 연결. PaLM이 자기를 최적화하면 숨 고르기. GPT-4가 최적화하면 수치 명령 문장. 생각의 사슬(71.8)보다는 낫고 숨 고르기보다는 못하다. <strong>메타 프롬프트 안에 말로만 넣은 점수 예는 손들기 표와 같은 칸인지 말이 가르지 않아 적지 않는다.</strong> 정확도는 PaLM 2. 외부 API가 아니다. 왜 오르는지는 이론으로 확인된 옛 통념이 아니라 마지막 한 구간. 퓨샷의 베이즈 논문은 한 줄로 넘김.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>미프로의 첫 걸음, 붓꽃</h3><span class="card-src">슬라이드 26–34</span></div>
+<div class="md"><p>MIPROv2. Opsahl-Ong et al. 2024, EMNLP, arXiv 2406.11695. 강사가 주도. 세 걸음: (1) 시연 부트스트랩 (2) 접지된 지시 제안 (3) 무작위가 아닌 베이지안 탐색. 이 구간은 Codex가 형식을 바꾼 부분.</p>
+<ul><li>프로그램 <code>classify_iris(ptl_len, ptl_wid, sep_len, sep_wid)</code>. 틀리면 버리고 맞으면 남김.</li><li>성공 예: petal 1.4 / 0.2, sepal 4.6 / 3.2, 근거 끝 &quot;likely setosa&quot;.</li><li>헤더 인쇄 <strong>Pedal</strong>은 오타로 보이나 인쇄 그대로 둔다. 말은 petal. 꽃받침이 무엇인지는 모른다는 농담.</li><li>접지된 제안(개발 집합을 빼는 규칙, 데이터 표, 팁)은 35장부터라 Z26.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>최적화 표지</td><td>도입</td></tr><tr><td>2</td><td>공지. 월요일 게스트, 키노트 농담</td><td>한 줄</td></tr><tr><td>3</td><td>71.8 / 80.2 / 74.5</td><td>핵심 1</td></tr><tr><td>4–6</td><td>의도, 목표, 시간 배분</td><td>핵심 2</td></tr><tr><td>7–8</td><td>세 기둥</td><td>핵심 2</td></tr><tr><td>9</td><td>라스트 마일. 맥락 최적화</td><td>핵심 2</td></tr><tr><td>10–11</td><td>언제, 이득 다섯. 메일 예</td><td>핵심 2</td></tr><tr><td>12–14</td><td>퓨샷. 가중치 불변</td><td>핵심 3</td></tr><tr><td>15–18</td><td>순서, 전역·국소 엔트로피. 칸 숫자 없음</td><td>핵심 3</td></tr><tr><td>19–20</td><td>이유 없는 라벨. STaR은 미세조정</td><td>핵심 4</td></tr><tr><td>21–22</td><td>DSPy Keep/Discard. 30 중 6. 표 숫자 없음</td><td>핵심 4</td></tr><tr><td>23–25</td><td>반성 우산. OPRO</td><td>핵심 4</td></tr><tr><td>26–34</td><td>MIPRO 세 걸음. 세토사 예시 보관</td><td>핵심 5</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/e_m99aR7_3Q?t=157" target="_blank" rel="noopener noreferrer">▶ 02:37</a> 정답은 숨 고르기. 어느 문장이 나은지는 미리 알 수 없다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=363" target="_blank" rel="noopener noreferrer">▶ 06:03</a> 일반 도로는 회사가 깔고, 특정 목적의 마지막 구간은 남는다. 자신은 맥락 최적화라고 부른다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=463" target="_blank" rel="noopener noreferrer">▶ 07:43</a> 짧은 추출 문장 뒤에 ISO 형식과 일정 여러 개가 숨어 있었다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=697" target="_blank" rel="noopener noreferrer">▶ 11:37</a> 이 논문만 프로빙의 정답 라벨을 무시하고 분포를 본다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=956" target="_blank" rel="noopener noreferrer">▶ 15:56</a> 순서에는 전역 엔트로피가 더 나았다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=1140" target="_blank" rel="noopener noreferrer">▶ 19:00</a> STaR에는 미세조정이 있다. DSPy는 맥락만 바꾼다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=1264" target="_blank" rel="noopener noreferrer">▶ 21:04</a> 서른 개 중 여섯 개를 넣어 보고 다른 여섯 개로 바꾼다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=1553" target="_blank" rel="noopener noreferrer">▶ 25:53</a> 오르는 이유를 자기 분포 통념으로 단정하지 않는다. 지금은 마지막 한 구간.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>맥락 최적화</td><td>가중치를 잠그고, 지시·예시·평가로 마지막 구간을 맞춤</td></tr><tr><td>세 기둥</td><td>데이터, 시스템, 평가와 지표. 하나라도 없으면 최적화 없음</td></tr><tr><td>라스트 마일</td><td>일반 능력 위에 남은, 특정 과업의 한 구간</td></tr><tr><td>전역 엔트로피</td><td>프로빙 라벨이 얼마나 갈리는가. 한 라벨로 무너지면 낮음</td></tr><tr><td>국소 엔트로피</td><td>한 문장에서 두 라벨의 로그확률이 얼마나 고른가</td></tr><tr><td>오라클 순서</td><td>개발 점수로 모든 순서를 넣어 최고를 고름</td></tr><tr><td>STaR</td><td>맞으면 근거를 남기고, 틀리면 힌트 후 다시, 그다음 미세조정</td></tr><tr><td>부트스트랩 무작위 탐색</td><td>성공 추론만 남겨 몇 개를 바꿔 끼우며 개발 점수를 봄</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> PaLM 2-L-IT 손들기에서 가장 높은 문장은?<br>(a) 단계별로 생각하라, 71.8%<br>(b) 숨 고르고 단계별로, 80.2%<br>(c) 수치 명령 문장, 80.2%<br>(d) 셋이 같다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). C는 74.5%예요. 추출기가 B와 C를 바꿔 보여줄 수 있어 렌더를 따릅니다.</p></div></details>
+<p><strong>2. (단답)</strong> 세 기둥을 적고, 하나라도 없을 때 무슨 일이 일어나나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>데이터, 시스템, 평가와 지표. 하나라도 없으면 최적화가 안 됩니다.</p></div></details>
+<p><strong>3. (서술)</strong> 이메일 날짜 예에서 프롬프트 문장과 숨은 의도를 가르세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>문장은 &quot;날짜와 시간을 추출하라&quot;. 숨은 의도는 ISO 8601로 파싱되는 형식과, 일정이 여러 개일 때의 처리. 말의 ISOM8600은 ISO 8601로 읽어요.</p></div></details>
+<p><strong>4. (객관식)</strong> Lu et al.의 프로빙 집합에서 하는 일은?<br>(a) 정답 라벨에 맞춰 순서를 고른다<br>(b) 정답 라벨을 무시하고 라벨 분포의 변화를 본다<br>(c) 가중치를 미세조정한다<br>(d) 개발 집합 점수가 가장 높은 순서를 오라클 없이 확정한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 오라클은 개발 점수로 모든 순서를 보는 비교 기준이고, 이 논문의 프로빙은 정답을 보지 않아요.</p></div></details>
+<p><strong>5. (서술)</strong> STaR과 DSPy 부트스트랩의 차이를 한 문장으로.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>둘 다 맞는 근거를 캐지만, STaR은 그다음 미세조정이 있고 DSPy는 가중치를 바꾸지 않은 채 예시를 맥락에 남깁니다.</p></div></details>
+<p><strong>6. (단답)</strong> 예 30개에서 한 번에 넣어 보는 개수는?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>여섯 개. 개발 집합을 돌리고 다른 여섯 개로 바꿉니다. 표의 칸 숫자는 이 노트에 없어요.</p></div></details>
+<p><strong>7. (객관식)</strong> OPRO와 손들기의 연결로 옳은 것은?<br>(a) 메타 프롬프트 안에 말로만 넣은 점수 예가 슬라이드 3의 칸이다<br>(b) PaLM이 자기를 최적화하면 숨 고르기가 최고였고, GPT-4가 최적화하면 수치 명령 문장이 나왔다<br>(c) 정확도는 외부 API로 재었다<br>(d) 자기 분포에 가까운 문장이 이론으로 증명된 이유다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 말로만 나온 예시 점수는 손들기 칸과 같다고 적지 않아요. 정확도는 PaLM 2. 옛 통념은 이론으로 확인되지 않았다고 해요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;숨 고르기 문장을 모든 모델 앞에 붙이자&quot;고 해요. 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;그 문장이 이긴 것은 PaLM 2-L-IT의 결과예요. 우리 모델에서는 평가를 두고 다시 재야 하고, 세 기둥과 숨은 의도 칸이 없으면 문장을 붙여도 최적화가 시작되지 않아요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 범위의 필수 읽기 세 편(GEPA, MIPROv2, GRPO)은 다음 세션부터 본문이 이어져요. 오늘은 MIPROv2의 첫 걸음만 이름을 봐요.</li><li>수업이 길게 쓴 추가: Brown et al. <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2005.14165</a> , Lu et al. 2022, Wei et al. <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2201.11903</a> , Zelikman et al. <a href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2203.14465</a> , Yang et al. OPRO <a href="https://arxiv.org/abs/2309.03409" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2309.03409</a> .
+<ul><li>왜 읽나: 문장을 감으로 고르지 않는 계통. 순서, 힌트, 과거 점수.</li><li>어디부터: 손들기 세 문장이 어디서 왔는지(OPRO와 생각의 사슬), 그리고 프로빙이 정답을 무시한다는 Lu의 문장.</li></ul></li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>튜너를 켜기 전에 기둥 셋을 적으세요. 데이터가 없고, 시스템이 없고, 지표가 없으면 최적화라는 이름의 문장 장난이 됩니다.</li><li>마지막 한 구간의 평가에 숨은 의도를 칸으로 두세요. 메일 예는 ISO 8601과 일정 개수. 프롬프트에 한 줄만 있으면 그 칸이 의도를 대신합니다.</li><li>어느 문장이 이기는지는 그 모델에서 다시 재세요. 숨 고르기를 만능 접두로 붙이지 마세요.</li><li>성공 추론을 남길 때도 지표가 있어야 Keep와 Discard가 갈려요. 표에 없는 칸 숫자를 제안서에 채우지 마세요.</li><li>개발 집합은 다음 편의 지시 제안에 넣지 않습니다. 그 자물쇠를 오늘 미리 적어 두세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z26 &quot;반성해서 고치고, 가중치로 밀기&quot;에서는 개발 집합을 뺀 지시 제안, GEPA의 파레토, 그리고 가치 모델 대신 그룹 점수로 미는 GRPO를 봐요. 내어 주는 지시는 하나가 되고, 혼합물이 되지 않습니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z25"><span class="box" aria-hidden="true"></span><span><b>Z25 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z24-two-worse-than-one" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z24</span><span class="nv-t">왜 둘이 혼자보다 못할 때가 있나</span></a><a href="/t/cs329z/z26-reflect-and-push-weights" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z26</span><span class="nv-t">반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L09</span> Optimization</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z25-which-prompt" target="_top"><span class="mono">Z25</span><span class="tt">어느 프롬프트가 나은지는 돌려 봐야 안다</span><span class="done-mark" data-done-mark="Z25" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z26-reflect-and-push-weights" target="_top"><span class="mono">Z26</span><span class="tt">반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</span><span class="done-mark" data-done-mark="Z26" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z27-coach-the-moves" target="_top"><span class="mono">Z27</span><span class="tt">자기 궤적을 코치받고, 평가를 맡기기</span><span class="done-mark" data-done-mark="Z27" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture09.pdf</a> — 1–34</li><li>강의 영상: <a href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener noreferrer">https://youtu.be/e_m99aR7_3Q</a> (약 0:05–30:30)</li><li>슬라이드가 짚은 자료: Brown et al. <a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2005.14165</a> , Wei et al. <a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2201.11903</a> , Zelikman et al. <a href="https://arxiv.org/abs/2203.14465" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2203.14465</a> , Khattab et al. 2023, Yang et al. <a href="https://arxiv.org/abs/2309.03409" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2309.03409</a> , Opsahl-Ong et al. <a href="https://arxiv.org/abs/2406.11695" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.11695</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: 해달 그림의 프랑스어 철자, 엔트로피 차트 칸, 말로만 나온 오름폭과 모델 크기·옛 이름, DSPy 표 칸, OPRO 메타 프롬프트 예시 점수, STaR 도식의 모든 상자, 라스트 마일 삽화의 거리와 창고. 인쇄 Pedal은 맞는 철자로 고치지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
