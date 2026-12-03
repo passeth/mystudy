@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z28 — L10 Guest: Terminal-Bench. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z28 · 코드를 읽던 시대가 끝난다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z28">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z28 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>6주차</span><span>L10 Guest: Terminal-Bench</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z28</span>
+      <div>
+        <h1>코드를 읽던 시대가 끝난다</h1>
+        <p class="hero-meta">16분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 1–30</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/6OraduIi53U" title="Z28 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 1–30장</span></a><a href="https://youtu.be/7GW-9ug2nvw?t=5" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:05부터 23:02까지</span></a><a href="/slides/cs329z/z28/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 16분 41초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 6주 월요일 초청 강의 &quot;Evaluating Agents&quot;의 앞부분을 우리말로 정리한 학습 노트예요. 강사는 Laude Institute의 Alex Shaw, Ryan Marten. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>16진수, 어셈블리, <code>x += 5</code>가 같은 덧셈을 점점 사람에게 읽히게 만든 역사라는 점을 말할 수 있다.</li><li>Hoare가 말한 연역(&quot;텍스트면 결과를 알 수 있다&quot;)과, 머신러닝 생애주기의 평가 고리가 왜 반대 방향인지 설명할 수 있다.</li><li>전화번호 함수가 정규식에서 API 호출이 되는 순간, 소프트웨어 엔지니어 옆에 평가자라는 빈 칸이 왜 생기는지 말할 수 있다.</li><li>이 초청이 벤치마크 사용법이 아니라 &quot;왜 평가가 직업이 되나&quot;에서 출발한다는 것을 한 문장으로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>오늘은 사용법이 아니다</h3><span class="card-src">슬라이드 1, 30</span></div>
+<div class="md"><p>표지는 &quot;Evaluating Agents&quot;, 날짜 2026-10-26, 이름 Alex Shaw와 Ryan Marten이에요. 진행자가 Terminal-Bench와 Harbor를 짧게 소개한 뒤, Alex가 전반을, Ryan이 후반을 맡아요. Alex는 자기 이름을 말하고 바로 1940년으로 올라가요. &quot;둘 다 몰라도 된다&quot;는 말이에요.</p>
+<ul><li>이 세션의 질문: 벤치마크를 어떻게 돌리나가 아니라, <strong>왜 평가를 설계하는 일이 직업이 되나</strong>.</li><li>후반(Z29·Z30)이 Harbor라는 도구로 그 직업을 실무로 만들어요. 오늘은 그 전의 역사예요.</li><li>비유: 자 사용법을 가르치기 전에, 왜 이제 눈대중만으로는 집을 지을 수 없는지를 먼저 보여주는 시간이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>같은 덧셈, 세 번의 줌아웃</h3><span class="card-src">슬라이드 2–9</span></div>
+<div class="md"><p>1940년대에 명령을 메모리에 넣는 컴퓨터가 나와요. 배선을 뽑지 않고 숫자를 바꿔 다시 프로그래밍할 수 있게 된 거예요. 프로그래밍은 CPU를 위한 숫자 명령을 직접 쓰는 일이었어요.</p>
+<ul><li><strong>기계어.</strong> 화면의 바이트 <code>48 83 C0 05</code>는 <code>add rax, 5</code>, 레지스터에 5를 더하는 명령이에요. Alex는 &quot;이걸 보면 뭘 하는지 바로 알죠?&quot;라고 말하는데, 농담이에요. 청중은 몰라요.</li><li><strong>어셈블리.</strong> 10년쯤 뒤 숫자 대신 니모닉이 나와요. <code>add rax, 5</code>. 당시에는 이 한 줄을 정확히 읽는 사람이 있었어요. 여전히 소수예요.</li><li><strong>고수준 코드.</strong> 1950년대 말 Fortran과 함께 <code>x += 5</code>가 나와요. 같은 연산의 세 번째 표기예요. 이 방 사람은 거의 다 읽어요.</li><li>그림: 검은 배경의 16진수 네 덩이가, 한 줄 어셈블리로, 다시 <code>x += 5</code>로 줌아웃돼요. 연산은 같고 독자만 넓어져요.</li><li>비유: 악보의 숫자 코드, 음이름, 그리고 &quot;도레미&quot;예요. 곡은 같은데 누가 읽을 수 있는지만 바뀌어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>사제 계급, 그리고 5년 뒤</h3><span class="card-src">슬라이드 7–9</span></div>
+<div class="md"><p>John Backus(Fortran을 만든 사람)의 인용이에요. 1950년대의 자유분방한 프로그래머들이 스스로를 사제 계급으로 여기기 시작했다. 보통 사람은 못 알아듣는 기술과 신비를 지킨다는 문장이에요. Alex는 &quot;요즘 어떤 회사들과 묘하게 닮았다. 누구인지는 말 안 하겠다&quot;고 해요.</p>
+<ul><li>바로 이어서, 지금 모두가 읽는 <code>x += 5</code>도 <strong>5년 뒤에는 우리가 16진수를 보듯 멀어질 수 있다</strong>고 말해요. 기술이 만들어지는 방식에서 한 단계 더 떨어지기 때문이에요.</li><li>비유: 한 세대의 암호가 다음 세대의 상식이고, 그 상식이 다시 암호가 돼요. 사제는 &quot;이걸 읽을 수 있는 사람&quot;이 아니라 &quot;이걸 안 읽어도 결과를 책임지는 사람&quot;으로 옮겨 가요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>텍스트면 결과를 안다: 연역</h3><span class="card-src">슬라이드 10–13</span></div>
+<div class="md"><p>슬라이드의 문장은 이거예요. 프로그래밍은 정확한 과학이다. 프로그램의 모든 성질과, 어떤 환경에서 실행했을 때의 모든 결과는, 원리상 프로그램 텍스트만으로 순수하게 연역할 수 있다.</p>
+<ul><li>강사는 이 말을 퀵정렬을 만들고, 널 포인터를 &quot;10억 달러짜리 실수&quot;라고 한 사람의 말로 소개해요. 퀵정렬도, 널 참조 일화도 Tony Hoare가 맞아요. 다만 슬라이드의 연역 문장은 1969년 논문 <em>An Axiomatic Basis for Computer Programming</em> 쪽이고, 두 일화를 한 인용으로 합치지는 않아요. 널 포인터 이야기는 각주로만 두면 돼요.</li><li><strong>실무 형태는 직선 네 칸</strong>이에요. Specification → Implementation → Test → Deploy. 각 상자는 블랙박스에 가깝고, 화살표는 앞으로만 가요. 규칙을 먼저 정하고 출력을 검사해요.</li><li>비유: 레시피의 글만 읽으면 맛이 정해진다고 믿는 주방이에요. 되돌아가 간을 보는 고리가 없어요.</li><li>그림: 네 칸이 한 줄. 되먹임 화살표는 없어요. 다음 ML 생애주기와 대비하려고 단순하게 그린 거예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>&quot;코딩이 사라진다&quot;는 도장</h3><span class="card-src">슬라이드 14–16</span></div>
+<div class="md"><p>IBM FORTRAN 예비 보고서, 1954년. &quot;FORTRAN should virtually eliminate coding and debugging.&quot; 고수준 언어가 나오면 코딩과 디버깅이 사라진다는 약속이에요.</p>
+<ul><li>매 세대가 &quot;이제 코드를 직접 안 써도 된다&quot;고 말해요. 뒤의 에이전트 주장과 <strong>같은 자리의 옛 버전</strong>이에요.</li><li>그림: 문장이 도장처럼 찍혔다가 바래요. 약속은 남고, 코딩은 사라지지 않았어요.</li><li>비유: &quot;계산기가 나오면 산수가 사라진다&quot;와 같아요. 손계산은 줄었지만, 무엇을 계산할지는 사람 일로 남아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>화살표가 뒤집힌다</h3><span class="card-src">슬라이드 17–22</span></div>
+<div class="md"><p>소프트웨어 공학은 연역으로 자랐고, 머신러닝은 귀납이에요.</p>
+<ul><li><strong>소프트웨어:</strong> 규칙 + 입력 → 출력. 사람이 규칙을 써요.</li><li><strong>머신러닝:</strong> 입력 + 출력 → 규칙. 규칙을 데이터에서 맞춰요.</li><li><strong>ML 생애주기</strong>는 Objective → Evaluation → Experiments → Optimization이고, Optimization에서 Evaluation으로 <strong>돌아오는 고리</strong>가 있어요. SWE의 직선과 달리 평가가 가운데에 남아요. 모델을 고치는 일은 테스트를 한 번 통과하고 끝나는 게 아니에요.</li><li>그림: 왼쪽은 규칙이 위에 있고, 오른쪽은 규칙이 아래에서 떨어져 나와요. ML 쪽 네 칸에는 빨간 되먹임이 있어요.</li><li>비유: 연역은 설계도로 집을 짓는 일, 귀납은 지어진 집들을 보고 설계도를 맞추는 일이에요. 후자는 &quot;이 집이 좋은 집인가&quot;라는 채점표 없이 다음 집을 고칠 수 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>사슬의 끝, 그리고 전화번호</h3><span class="card-src">슬라이드 23–25</span></div>
+<div class="md"><p>한 줄 사슬이에요. Software → ML → LLMs → Agents. 에이전트는 옆에서 생긴 제품 이름이 아니라 이 사슬의 끝이에요.</p>
+<ul><li>같은 일, 다른 구현. 고전 쪽은 정규식 <code>re.search(r&quot;\d{3}-\d{3}-\d{4}&quot;, text)</code>가 &quot;My number is 555-123-4567&quot;에서 번호를 집어요. 에이전트 쪽은 <strong>함수 시그니처는 그대로</strong>인데 안이 API 호출이에요. 슬라이드의 모델 문자열은 <code>gpt-5.5</code>예요. 강사는 어쩌면 다른 이름일 수도 있다고 말하지만, 제품의 실재는 확인하지 않아요. 기억할 것은 이름이 아니라 <strong>안이 블랙박스가 됐다</strong>는 점이에요.</li><li>정규식이 왜 맞는지는 패턴으로 설명할 수 있어요. 모델이 왜 맞는지는 텍스트만으로 연역되지 않아요.</li><li>비유: 계산기 버튼의 자리는 같은데, 안이 톱니에서 구름으로 바뀐 거예요. 버튼을 읽는 것으로는 답을 책임질 수 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">08</span><h3>세 문장과 빈 칸</h3><span class="card-src">슬라이드 26–29</span></div>
+<div class="md"><p>&quot;모든 디지털 기술 개발이 귀납이 된다&quot;는 세 문장으로 모아요.</p>
+<ol><li>모델은 데이터에서 학습된다.</li><li>에이전트는 평가를 통해 개발된다.</li><li>에이전트가 만든 소프트웨어는 블랙박스라, 출력으로 판단하는 편이 낫다.</li></ol>
+<ul><li><strong>Specifier = software engineer. Evaluator = ?</strong> 명세를 쓰는 사람은 이미 이름이 있어요. 평가를 설계하고 지키는 사람의 이름은 비어 있어요. 후반이 그 물음표를 Harbor로 채워요.</li><li>François Chollet의 게시물이 26–27장을 받쳐요. 취지는, 에이전트 코딩은 머신러닝이고 생성된 코드는 블랙박스라 경험적 평가로 관리해야 한다는 거예요. 게시물 전문은 옮기지 않아요.</li><li>다음 장은 다리예요. 강의는 Claude Shannon의 꿈을 1950년대의 일로 말하고, Anthropic의 Claude가 그 이름에서 왔다고 해요. 이것은 <strong>강의의 말</strong>이고, 전기로 확인한 것은 아니에요. Chris Anderson의 <em>Wired</em> &quot;The End of Theory&quot;는 슬라이드 캡션 기준 2008-06-23이에요. &quot;데이터가 충분하면 모델이 이론을 대체한다&quot;는 2008년의 주장이에요. 귀납으로의 이동이 언어 설계와 데이터 숭배에서 이미 예고됐다는 다리로 보면 돼요.</li><li>비유: 설계 기사를 옆에 두고, 채점 기사의 명찰만 비어 있는 조직도예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">09</span><h3>넘기기 전에: 왜 깃허브만이 아닌가</h3><span class="card-src">슬라이드 30의 말</span></div>
+<div class="md"><p>30장은 전환이에요. 여기까지가 &quot;왜 평가인가&quot;, 여기부터(Z29)가 &quot;평가를 어떻게 만드나&quot;예요.</p>
+<ul><li>Alex가 말한 기원은 슬라이드 문장으로 다 있지는 않아요. Terminal-Bench 전에, 2024년 말 약 3개월을 K Prize에 썼어요. SWE-bench를 계속 갱신하는 대회였고, 질문은 이거예요. <strong>왜 깃허브 저장소인가. 왜 이슈와 PR과 유닛 테스트인가. 왜 컴퓨터 위의 아무 일이 아닌가.</strong></li><li>터미널이 다른 컴퓨터 도구의 상위 집합이라는 관찰이 그 질문의 답 쪽이에요. 팀 구성원의 회사 직함 가운데 슬라이드가 적지 않은 것은 여기 적지 않아요. 곧이어 2025년 2월 Claude Code가 나왔다는 말은 다음 세션의 시간표와 맞아요.</li><li>비유: &quot;왜 창고 재고만 시험 보나. 사람이 컴퓨터로 하는 일은 재고 맞추기만이 아닌데&quot;라는 질문이에요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>표지. Alex Shaw, Ryan Marten. 2026-10-26</td><td>이름 라벨만</td></tr><tr><td>2</td><td>1940년대, 명령을 메모리에 저장</td><td>핵심 2</td></tr><tr><td>3–4</td><td>16진수 <code>48 83 C0 05</code> = <code>add rax, 5</code></td><td>핵심 2</td></tr><tr><td>5–6</td><td>어셈블리 <code>add rax, 5</code></td><td>핵심 2</td></tr><tr><td>7–8</td><td>Backus, 사제 계급 인용</td><td>핵심 3</td></tr><tr><td>9</td><td><code>x += 5</code>. 5년 뒤의 예고</td><td>핵심 2·3</td></tr><tr><td>10</td><td>Hoare의 연역 문장</td><td>핵심 4</td></tr><tr><td>11–13</td><td>SWE 생애주기 네 칸 직선</td><td>핵심 4</td></tr><tr><td>14–16</td><td>FORTRAN 1954, 코딩이 사라진다는 약속</td><td>핵심 5</td></tr><tr><td>17–19</td><td>연역 대 귀납. 화살표가 뒤집힘</td><td>핵심 6</td></tr><tr><td>20–22</td><td>ML 생애주기와 평가로 돌아오는 고리</td><td>핵심 6</td></tr><tr><td>23</td><td>Software → ML → LLMs → Agents</td><td>핵심 7</td></tr><tr><td>24–25</td><td>정규식 전화번호 대 API 호출</td><td>핵심 7</td></tr><tr><td>26</td><td>디지털 기술 개발이 귀납이 된다, 세 문장</td><td>핵심 8</td></tr><tr><td>27</td><td>Specifier는 있고 Evaluator는 물음표</td><td>핵심 8</td></tr><tr><td>28</td><td>Chollet. 생성된 코드는 경험으로 관리</td><td>핵심 8</td></tr><tr><td>29</td><td>Shannon, Anderson &quot;The End of Theory&quot;</td><td>핵심 8 (강의의 말로 표시)</td></tr><tr><td>30</td><td>Alex가 Ryan에게 넘기는 자리</td><td>핵심 9</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><p>초청 강의라 아래는 Alex의 말이에요. Ryan의 본론은 Z29부터예요.</p>
+<ul><li><a href="https://youtu.be/7GW-9ug2nvw?t=46" target="_blank" rel="noopener noreferrer">▶ 00:46</a> 둘 다 몰라도 된다. 1940년으로 거슬러 올라간다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=105" target="_blank" rel="noopener noreferrer">▶ 01:45</a> &quot;이걸 보면 프로그램이 뭘 하는지 바로 알죠.&quot; 16진수를 두고 한 농담.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=135" target="_blank" rel="noopener noreferrer">▶ 02:15</a> 당시에는 어셈블리 한 줄을 보고 정확히 아는 사람이 있었다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=160" target="_blank" rel="noopener noreferrer">▶ 02:40</a> 사제 계급 인용이 요즘 어떤 회사들과 닮았다. 누구인지는 말하지 않겠다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=166" target="_blank" rel="noopener noreferrer">▶ 02:46</a> 이제 이 방 사람은 <code>x += 5</code>를 거의 다 이해한다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=185" target="_blank" rel="noopener noreferrer">▶ 03:05</a> 5년 뒤에는 이 한 줄도, 지금 16진수를 보듯 멀어질 수 있다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=201" target="_blank" rel="noopener noreferrer">▶ 03:21</a> 전통적인 소프트웨어 공학의 핵심은, 텍스트만으로 결과를 따질 수 있다는 것이다.</li><li><a href="https://youtu.be/7GW-9ug2nvw?t=1244" target="_blank" rel="noopener noreferrer">▶ 20:44</a> K Prize를 하면서 물은 질문. 왜 깃허브 저장소인가. 왜 컴퓨터 위의 아무 일이 아닌가.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>연역(deduction)</td><td>규칙과 입력으로 출력을 따지는 방향. Hoare 인용이 이 강의의 대표</td></tr><tr><td>귀납(induction)</td><td>입력과 출력으로 규칙을 맞추는 방향. 머신러닝, 그리고 평가로 에이전트를 만드는 일</td></tr><tr><td>Specifier</td><td>명세를 쓰는 사람. 이미 소프트웨어 엔지니어라는 이름이 있음</td></tr><tr><td>Evaluator</td><td>평가를 설계하고 지키는 사람. 슬라이드에서 이름이 비어 있음</td></tr><tr><td>블랙박스</td><td>안을 텍스트로 연역할 수 없어, 출력으로 판단하는 편이 나은 것</td></tr><tr><td>Terminal-Bench</td><td>터미널에서 긴 현실 과제를 푸는 에이전트 벤치마크. 오늘 후반의 주제</td></tr><tr><td>Harbor</td><td>그 평가를 누구나 만들게 하는 틀. Z29·Z30</td></tr><tr><td>K Prize</td><td>2024년 말, SWE-bench를 갱신하며 상금 100만 달러를 건 대회. Terminal-Bench의 직전 작업으로 강의가 소개</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> <code>48 83 C0 05</code>, <code>add rax, 5</code>, <code>x += 5</code>의 관계로 옳은 것은?<br>(a) 서로 다른 세 연산이다<br>(b) 같은 덧셈이 기계어, 어셈블리, 고수준 코드로 적힌 것이다<br>(c) 가운데만 실제로 CPU가 실행한다<br>(d) 세 줄 모두 1954년 FORTRAN 보고서의 예제다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 4·6·9장. 독자가 넓어졌을 뿐 연산은 레지스터에 5를 더하는 일이에요.</p></div></details>
+<p><strong>2. (객관식)</strong> 이 강의가 소프트웨어 공학과 머신러닝의 방향으로 제시한 것은?<br>(a) 둘 다 사람이 규칙을 쓴다<br>(b) SWE는 규칙+입력→출력, ML은 입력+출력→규칙<br>(c) SWE는 입력+출력→규칙, ML은 규칙+입력→출력<br>(d) ML은 테스트를 하지 않는다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 17–19장. 귀납은 데이터에서 규칙을 맞춰요.</p></div></details>
+<p><strong>3. (객관식)</strong> SWE 생애주기 그림과 ML 생애주기 그림의 가장 큰 차이는?<br>(a) ML에는 배포가 없다<br>(b) SWE는 네 칸이 직선이고, ML은 최적화에서 평가로 돌아오는 고리가 있다<br>(c) SWE만 블랙박스다<br>(d) ML은 명세가 맨 끝에 온다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 11–13장 대 20–22장. 평가가 한 번 통과하고 끝나는 관문이 아니라 가운데에 남아요.</p></div></details>
+<p><strong>4. (객관식)</strong> 슬라이드 24–25가 대비하는 두 구현은?<br>(a) SQL과 벡터 검색<br>(b) 정규식으로 전화번호를 뽑는 함수와, 같은 일을 API 모델에 맡기는 함수<br>(c) 어셈블리와 Fortran<br>(d) Docker와 가상머신</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 함수 시그니처는 남고 안이 블랙박스가 돼요. 모델 이름 자체는 이 질문의 답이 아니에요.</p></div></details>
+<p><strong>5. (객관식)</strong> &quot;Specifier = software engineer. Evaluator = ?&quot;가 말하는 것은?<br>(a) 평가자는 이미 표준 직함이다<br>(b) 명세를 쓰는 역할은 이름이 있고, 평가를 설계하는 역할은 이름이 비어 있다<br>(c) 소프트웨어 엔지니어가 평가를 하면 안 된다<br>(d) 물음표는 모델 이름이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 27장. 후반의 Harbor가 그 빈 칸의 도구예요.</p></div></details>
+<p><strong>6. (객관식)</strong> FORTRAN 1954년 문장을 이 강의가 읽는 방식으로 옳은 것은?<br>(a) 코딩은 그해에 실제로 사라졌다<br>(b) &quot;이제 코드를 직접 안 써도 된다&quot;는 약속은 세대마다 반복되고, 에이전트 주장도 그 자리에 있다<br>(c) 디버깅만 사라지고 코딩은 남았다<br>(d) 이 문장은 Hoare의 1969년 논문이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 14–16장. 도장은 찍혔다가 바래지만, 같은 모양의 약속이 다시 와요.</p></div></details>
+<p><strong>7. (서술)</strong> Alex가 &quot;5년 뒤에는 이 한 줄도 16진수처럼 보일 수 있다&quot;고 한 이유를, 연역에서 귀납으로의 이동과 연결해 두 문장으로 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;<code>x += 5</code>를 읽을 수 있다는 것은, 텍스트에서 결과를 연역할 수 있다는 옛 능력에 기대요. 구현의 안이 모델 호출이 되면 그 한 줄을 읽어도 왜 맞는지가 텍스트에 없고, 그래서 읽는 능력이 16진수를 모르던 청중처럼 멀어질 수 있어요.&quot; 근거는 [03:05]과 24–26장이에요.</p></div></details>
+<p><strong>8. (서술)</strong> K Prize를 하면서 Alex가 던진 질문을 적고, 그 질문이 Terminal-Bench의 출발과 어떻게 연결되는지 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>질문은 &quot;왜 깃허브 저장소인가, 왜 이슈+PR+유닛 테스트인가, 왜 컴퓨터 위의 아무 일이 아닌가&quot;예요. 터미널이 다른 컴퓨터 도구의 상위 집합이라는 관찰로 이어지고, Z29에서 bash를 손으로 삼는 이유가 돼요. [20:44].</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>코스 페이지의 6주 월요일 읽기는 Terminal-Bench 사이트와 Merrill 외 논문이에요. 역사 파트인 이 세션보다, 과제 폴더와 영수증을 다루는 Z29·Z30에서 안내해요.</li><li>이 세션에서 슬라이드가 기대는 문장은 Hoare의 1969년 논문 <em>An Axiomatic Basis for Computer Programming</em>의 연역 문장이에요.
+<ul><li>왜 읽나: &quot;텍스트면 결과를 알 수 있다&quot;가 한 사람의 슬로건이 아니라 프로그램 검증의 연구 프로그램이었다는 것을 보게 돼요.</li><li>어디부터: 첫 문단의 그 문장만 읽으면 이 세션과 연결돼요. 공리 체계 전체는 필수가 아니에요.</li></ul></li><li>Anderson의 2008년 <em>Wired</em> 글은 슬라이드 캡션의 날짜까지만 확인했어요. &quot;이론의 종말&quot;이라는 주장의 제목으로만 기억하면 돼요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객이 &quot;에이전트가 짠 코드니까 리뷰만 하면 된다&quot;고 하면, 이 세션의 전화번호 함수를 꺼내요. 시그니처가 같아도 안이 블랙박스면, 리뷰는 텍스트 연역이 아니라 <strong>출력 평가</strong>예요.</li><li>파일럿 역할표에 엔지니어만 있고 평가 담당이 비어 있으면, 27장의 물음표가 그대로예요. 누가 과제와 채점기를 쓰는지 이름을 정해 두는 것이 FDE의 첫 설계예요.</li><li>&quot;코딩이 사라진다&quot;는 고객 문장은 1954년 도장과 같은 자리예요. 사라지는 것은 손코딩의 일부이고, 남는 것은 무엇을 맞게 했는지 보이는 일이에요.</li><li>직전 세션들이 모델 주변(프롬프트, 반성, 평가 맡기기)을 다뤘다면, 이 초청은 그 평가가 왜 개발의 중심 고리가 되는지를 역사로 받쳐요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z29 &quot;과제 하나가 폴더다&quot;에서는 Ryan이 넘겨받은 뒤, bash를 컴퓨터 도구의 손으로 두고 Terminal-Bench 과제 폴더를 해부해요. 지시와 검증기를 맞추는 일, 그리고 검증기를 환경과 격리하지 않으면 왜 깨지는지를 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z28"><span class="box" aria-hidden="true"></span><span><b>Z28 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z27-coach-the-moves" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z27</span><span class="nv-t">자기 궤적을 코치받고, 평가를 맡기기</span></a><a href="/t/cs329z/z29-task-is-a-folder" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z29</span><span class="nv-t">과제 하나가 폴더다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L10</span> Guest: Terminal-Bench</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z28-deduction-to-induction" target="_top"><span class="mono">Z28</span><span class="tt">코드를 읽던 시대가 끝난다</span><span class="done-mark" data-done-mark="Z28" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z29-task-is-a-folder" target="_top"><span class="mono">Z29</span><span class="tt">과제 하나가 폴더다</span><span class="done-mark" data-done-mark="Z29" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z30-receipts" target="_top"><span class="mono">Z30</span><span class="tt">영수증이 있는 점수</span><span class="done-mark" data-done-mark="Z30" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: Stanford CS329Z Guest Lecture &quot;Evaluating Agents&quot; (Alex Shaw, Ryan Marten, Laude Institute), <a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture10.pdf</a> — 슬라이드 1–30</li><li>강의 영상: <a href="https://youtu.be/7GW-9ug2nvw" target="_blank" rel="noopener noreferrer">https://youtu.be/7GW-9ug2nvw</a> (00:05–23:02)</li><li>슬라이드가 기대는 문장: Hoare, <em>An Axiomatic Basis for Computer Programming</em> (1969). FORTRAN Preliminary Report (1954). Anderson, &quot;The End of Theory&quot;, <em>Wired</em> (슬라이드 캡션 2008-06-23).</li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: Shannon을 1950년대의 일로, Claude의 이름 유래로 말한 것은 강의의 말이라 본문에서 강의의 말로 표시하고 전기로 단정하지 않았어요. Andy의 슬라이드에 없는 직함은 적지 않았어요. 차트 끝의 큰 숫자와 리더보드 칸은 이 세션 범위 밖이고, 9절에서 지표가 갈리는 것은 Z29·Z30에서 숫자를 피해 다뤄요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

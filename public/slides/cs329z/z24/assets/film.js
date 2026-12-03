@@ -357,9 +357,9 @@
       const fg = cd.light ? PAL.ink : PAL.paper;
       const acc = cd.alert ? PAL.coral : (cd.light ? PAL.ocean : PAL.mint);
       const el = mk(room, '',
-        `<div class="mono" style="font-size:17px;color:${acc};font-weight:800;margin-bottom:8px;">${esc(cd.k || `0${i + 1}`)}</div>` +
+        `<div class="mono" style="font-size:17px;color:${acc};font-weight:800;margin-bottom:8px;">${esc(cd.k || cd.badge || `0${i + 1}`)}</div>` +
         `<div style="font-size:${cols >= 3 ? 27 : 31}px;font-weight:900;color:${fg};line-height:1.24;margin-bottom:12px;">${esc(cd.title)}</div>` +
-        `<div style="font-size:${cols >= 3 ? 19 : 21}px;font-weight:650;color:${fg};opacity:0.92;line-height:1.44;white-space:pre-line;">${esc(cd.body || '')}</div>` +
+        `<div style="font-size:${cols >= 3 ? 19 : 21}px;font-weight:650;color:${fg};opacity:0.92;line-height:1.44;white-space:pre-line;">${esc(cd.body || (Array.isArray(cd.points) ? cd.points.join('\n') : ''))}</div>` +
         (cd.stamp ? `<div class="mono" style="display:inline-block;margin-top:14px;padding:6px 14px;border-radius:10px;background:${cd.alert ? PAL.coral : PAL.mint};color:${cd.alert ? PAL.paper : PAL.ink};font-size:16px;font-weight:900;">${esc(cd.stamp)}</div>` : ''),
         `position:absolute;left:${x}px;top:${y}px;width:${cw}px;min-height:${ch}px;padding:24px 26px;background:${bg};border:3px solid ${cd.alert ? PAL.coral : (isDark ? 'rgba(123,224,195,0.58)' : '#10202C')};border-radius:22px;box-shadow:0 18px 34px -14px rgba(8,22,34,0.36);`);
       const t0 = itemTime(sc, i, n, cd);
@@ -821,8 +821,8 @@
       animPop(lg2, sc.vo + sc.adur * 0.56, 0.48, 18, 'bouncy', 0.84);
     } else if (kind === 'horiz_bars') {
       const cd = spec.chartData || {};
-      const bars = cd.bars || [];
-      const maxVal = cd.maxVal || 100;
+      const bars = cd.bars || spec.bars || [];
+      const maxVal = cd.maxVal || spec.maxVal || 100;
       const topY = 92;
       const rowH = Math.min(82, Math.floor(380 / Math.max(1, bars.length)));
       const labelW = cd.labelW || 340;
@@ -850,10 +850,10 @@
           }
         } else {
           const w = Math.max(18, Math.round((b.val / maxVal) * barMaxW));
-          const col = b.col || (b.alert ? '#F26430' : '#0D9488');
+          const col = b.col || b.color || (b.alert ? '#F26430' : '#0D9488');
           svg.innerHTML +=
             `<rect x="${labelW + 4}" y="${y}" width="${w}" height="${bh}" rx="10" fill="${col}" stroke="#F1F6F5" stroke-width="2"/>` +
-            `<text x="${labelW + w + 18}" y="${y + bh * 0.68}" font-size="24" font-weight="900" fill="${b.alert ? '#FFB399' : '#7BE0C3'}">${esc(b.display || (b.val + (cd.unit || '%')))}</text>`;
+            `<text x="${labelW + w + 18}" y="${y + bh * 0.68}" font-size="24" font-weight="900" fill="${b.alert ? '#FFB399' : '#7BE0C3'}">${esc(b.display || (b.val + (b.unit || cd.unit || '%')))}</text>`;
         }
       });
       if (cd.stamp) {

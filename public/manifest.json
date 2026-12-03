@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T08:24:12.729Z",
+  "generatedAt": "2026-12-03T10:41:20.382Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1198,6 +1198,42 @@
           "file": "lessons/cs329z/z27-coach-the-moves.html"
         },
         {
+          "id": "z28-deduction-to-induction",
+          "title": "Z28 · 코드를 읽던 시대가 끝난다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z28 — L10 Guest: Terminal-Bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z28-deduction-to-induction.html"
+        },
+        {
+          "id": "z29-task-is-a-folder",
+          "title": "Z29 · 과제 하나가 폴더다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z29 — L10 Guest: Terminal-Bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z29-task-is-a-folder.html"
+        },
+        {
+          "id": "z30-receipts",
+          "title": "Z30 · 영수증이 있는 점수",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z30 — L10 Guest: Terminal-Bench. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z30-receipts.html"
+        },
+        {
+          "id": "z31-text-vs-lab",
+          "title": "Z31 · 텍스트는 교과서지 실험대가 아니다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z31 — L11 What Data Do Agents Need. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z31-text-vs-lab.html"
+        },
+        {
+          "id": "z32-five-data-strategies",
+          "title": "Z32 · 에이전트 데이터를 만드는 다섯 가지",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z32 — L11 What Data Do Agents Need. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z32-five-data-strategies.html"
+        },
+        {
+          "id": "z33-accidental-lessons",
+          "title": "Z33 · 데이터가 몰래 가르치는 것",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z33 — L11 What Data Do Agents Need. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z33-accidental-lessons.html"
+        },
+        {
           "id": "z34-cheap-make-hard-keep",
           "title": "Z34 · 만드는 일은 싸고, 남기는 일이 어렵다",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z34 — L12 Data Selection & Quality. 비공식 학습 노트.",
@@ -1214,6 +1250,24 @@
           "title": "Z36 · 통과는 시연이 아니고, 많음과 좋음은 축이 다르다",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z36 — L12 Data Selection & Quality. 비공식 학습 노트.",
           "file": "lessons/cs329z/z36-pass-not-demo.html"
+        },
+        {
+          "id": "z37-measure-to-know",
+          "title": "Z37 · 재지 않으면 나아졌는지 모른다",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z37 — L13 Evaluation & Benchmark Design. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z37-measure-to-know.html"
+        },
+        {
+          "id": "z38-task-and-protocol",
+          "title": "Z38 · 과제 하나와 돌리는 법 하나",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z38 — L13 Evaluation & Benchmark Design. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z38-task-and-protocol.html"
+        },
+        {
+          "id": "z39-good-bench-honest-score",
+          "title": "Z39 · 좋은 벤치, 믿을 만한 점수",
+          "subtitle": "Stanford CS329Z 한국어 스터디 Z39 — L13 Evaluation & Benchmark Design. 비공식 학습 노트.",
+          "file": "lessons/cs329z/z39-good-bench-honest-score.html"
         },
         {
           "id": "z46-issue-pr-pair",
