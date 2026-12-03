@@ -191,6 +191,28 @@ function parseQuiz(note) {
   });
 }
 
+/** 새 묶음은 카드 본문을 points, 막대 그래프를 장면의 bars에 둔다. 렌더러는 body·chartData만 읽어서 그 장면이 비었다. */
+function patchFilm(dir) {
+  const f = join(outDir, dir, "assets", "film.js");
+  if (!existsSync(f)) return;
+  let text = readFileSync(f, "utf8");
+  const swaps = [
+    ["${esc(cd.k || `0${i + 1}`)}", "${esc(cd.k || cd.badge || `0${i + 1}`)}"],
+    ["${esc(cd.body || '')}", "${esc(cd.body || (Array.isArray(cd.points) ? cd.points.join('\\n') : ''))}"],
+    ["const bars = cd.bars || [];", "const bars = cd.bars || spec.bars || [];"],
+    ["const maxVal = cd.maxVal || 100;", "const maxVal = cd.maxVal || spec.maxVal || 100;"],
+    ["const col = b.col || (b.alert ? '#F26430' : '#0D9488');", "const col = b.col || b.color || (b.alert ? '#F26430' : '#0D9488');"],
+    ["b.display || (b.val + (cd.unit || '%'))", "b.display || (b.val + (b.unit || cd.unit || '%'))"],
+  ];
+  let n = 0;
+  for (const [from, to] of swaps) {
+    if (text.includes(to) || !text.includes(from)) continue;
+    text = text.replaceAll(from, to);
+    n++;
+  }
+  if (n) writeFileSync(f, text);
+}
+
 function patchStudyData(dir, note) {
   const f = join(outDir, dir, "assets", "study_data.js");
   const text = readFileSync(f, "utf8");
@@ -299,6 +321,7 @@ function main() {
     const note = site.notes.get(d.toUpperCase());
     if (!note) console.warn(`! ${d}: 사이트에 ${d.toUpperCase()} 세션 노트가 없어요. 아래 패널의 노트 링크 없이 둬요.`);
     rmSync(join(outDir, d, "assets", "curriculum.js"), { force: true });
+    patchFilm(d);
     patchPanels(d);
     const info = patchStudyData(d, note) || {};
     patchIndex(d, v, { video: !!info.video, quiz: info.quiz > 0 });
