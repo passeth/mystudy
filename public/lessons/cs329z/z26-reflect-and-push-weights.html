@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z26 — L09 Optimization. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z26 · 반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z26">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z26 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>5주차</span><span>L09 Optimization</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z26</span>
+      <div>
+        <h1>반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 35–95</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/sOC4vwKLbhA" title="Z26 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 35–95장</span></a><a href="https://youtu.be/e_m99aR7_3Q?t=1838" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>30:38부터 1:09:08 무렵</span></a><a href="/slides/cs329z/z26/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 19분 53초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 9강의 가운데, 접지된 지시 제안과 그룹 상대 정책을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 원본 슬라이드와 강의 영상이에요. 수식 이미지는 말의 조각만 적고, 기호를 새로 만들지 않아요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>지시 제안에서 개발 집합을 빼야 하는 이유를 한 문장으로 말할 수 있다.</li><li>GEPA에서 파레토 지배와, 돌연변이와 병합이 다른 화살표임을 그릴 수 있다.</li><li>하드 증류(교사 흔적만)와 GRPO(학생 그룹의 표준 점수)를 가를 수 있다.</li><li>내어 주는 지시는 하나이고, 가치 모델 대신 그룹 평균이 책임을 나눈다는 말을 할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>코드와 표본만, 개발 집합은 밖에</h3><span class="card-src">슬라이드 35–47</span></div>
+<div class="md"><p>MIPROv2의 두 번째 걸음. Opsahl-Ong et al. 2024, arXiv 2406.11695. 강사가 주도.</p>
+<ul><li>프로그램 인식: 코드만 읽고, 꽃잎·꽃받침 치수로 setosa, versicolour, virginica 중 하나를 고른다고 요약. 인쇄 철자 versicolour는 그대로.</li><li>데이터 인식: 종이 셋, 꽃잎이 종을 가름, 꽃받침은 약함. &quot;Is this correct? Can I improve this?&quot; <strong>개발 집합은 넣지 않는다.</strong> 부정행위.</li><li>표 헤더 인쇄 <strong>Pedal</strong>. 말은 petal. 행: 5.1, 3.5, 1.4, 0.2 setosa. 6.3, 2.3, 4.4, 1.3 versicolor. 5.4, 3.7, 1.5, 0.2 setosa. 6.9, 3.1, 5.1, 2.3 virginica.</li><li>인쇄된 흔적 오류는 고치지 않음. <code>classify_iris(5.1, 3.5, 1.4, 0.2)</code> 라벨 versicolor. <code>classify_iris(5.1, 1.8, 5.9, 3.0)</code> 라벨 verginica. 근거 끝 &quot;virginia&quot;.</li><li>팁은 한 번에 하나. 창의, 고위험, 페르소나, 짧고 분명. [32:09] 지금은 덜 유효. [35:23] 이 예에서는 멸종 위기 문장이 평범한 단계별 문장보다 훨씬 나았다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>믿음은 균등, 내어 주는 건 하나</h3><span class="card-src">슬라이드 48–63</span></div>
+<div class="md"><ul><li>지시 1..N, 데모 집합 1..N. 처음 믿음은 균등. 예: Instruction 1과 Demo Set 2. TPE. 세부는 Optuna. 논문은 멀티암드 밴딧 형식.</li><li>미니배치. 몇 반복마다 전체 평가(<code>num_batches</code>)로 잡음을 거름. 좋으면 믿음이 오름. <strong>최종으로는 하나만.</strong> 슬라이드 62는 Instruction 3 + Demo Set 2.</li><li>슬라이드 63. 평범한 cm 문장 대 멸종 고위험. 데모 petal 1.5 / 0.1, sepal 5.2 / 4.1 → setosa.</li><li>[35:49] 이 일에서는 추론을 사람이 감시하지 않음. 평가 점수만 보면 보상 해킹이 실제로 난다. 새 모델에도 되고, 더 나은 방법은 GEPA. 탐색은 분포, 사용자에게 주는 것은 하나.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>글이 기울기인 척하지 않기</h3><span class="card-src">슬라이드 64–69</span></div>
+<div class="md"><p>TextGrad. Yuksekgonul et al. 2024, arXiv 2406.07496. 끝에서 &quot;이 응답은 무엇으로 나아지나&quot;를 이전 단계로 되돌림. 손실은 평가 점수에 대한 언어 모델의 반성. <strong>임베딩 미분도, 실제 미분도 아니다.</strong></p>
+<p>GEPA. Agrawal et al. 2026, arXiv 2507.19457. 코스 표기 ICLR 2026. DSPy에 있음. 강사가 제1저자를 부른 철자는 확인하지 않아 논문 표기만 씀.</p>
+<ul><li>P0가 과제 1, 2, 3에 실패. Task 1은 prompt 3만. Task 2는 P1과 prompt 2. prompt 2가 Task 3도 풀어 P1을 지배. P2를 남김. 이후 샘플은 프론티어만.</li><li>후보 둘. (1) 반성 돌연변이. (2) 시스템 인식 병합. 이메일 추출은 2번, 이모지는 3번. 미니배치가 나아지면 전 과제 평가, 아니면 버림. <strong>화살표는 P0→P1, P2 돌연변이고 병합을 보여 주지 않는다.</strong></li><li>유전 알고리즘은 보통 백 개 근처. 여기서 풀은 평가 과제 수와 파레토로 제한. 시드를 여러 개 섞을 수 있다는 말은 그의 생각이지, 저자가 그렇게 했다는 확인은 아니다.</li><li>PAPILLON. Siyan et al. 2025, arXiv 2410.17127. <strong>기준 프롬프트는 GEPA 논문의 것.</strong> Prompt 1은 프라이버시 보존 요청. Prompt 3은 외부 응답으로 사용자에게 답. Prompt 2(원격)는 최적화하지 않음. 로컬이 개인정보를 벗기고, 원격은 그 요청만 보고, 로컬이 합친다.</li><li>진화는 정성만. 개인정보와 의도, 출력 분리와 유형 금지, 더 엄격한 프로토콜. 말로만 나온 오름폭은 적지 않음. 수업에서 안 다룬 것은 OptoPrime뿐. 칸 숫자는 없음.</li><li>[49:56] 퓨샷과 반성은 여전히 쓸모 있고, GEPA는 아직 자주 쓰인다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>맞는 토큰과 교사 궤적</h3><span class="card-src">슬라이드 70–79</span></div>
+<div class="md"><ul><li>교차 엔트로피. 데이터 토큰이면 1, 아니면 0, 로그확률과 함께. 낮을수록 좋게 부호를 뒤집음. 수식 이미지는 복원하지 않음. 말과 슬라이드 문장이 같음.</li><li>IFT / SFT. 그림 크레딧 FLAN, arXiv 2210.11416. &quot;질소의 끓는점은?&quot; 같은 지시의 원하는 출력에 그 손실.</li><li>에이전트 SFT. 교사를 굴려 성공 궤적으로 학생을 사후학습. 검증 후 거절 추출도 가능.</li><li>OpenThoughts-Agent. Raoof et al. 2026. arXiv <strong>2606.24855는 슬라이드 인쇄</strong>, 번호 체계는 재확인하지 않음. 과제: 이름이 .example.com으로 끝나는 파일, 대소문자 무시, beta 제외. 교사: 표준 출력과 오류, 명령, 응답, 검증, <strong>48바이트</strong>, 완료. 최고 모델이 항상 최고 교사는 아님. 너무 먼 교사는 학생이 못 배움. 말로만 나온 학생 크기와 차트 눈금은 적지 않음. John이 에이전트 데이터 강의에서 더 깊게.</li><li>FireAct. Chen et al. 2023, arXiv 2310.05915. CoT, ReAct, Reflection을 GPT-4로 굴려 틀린 것은 빼고 Llama2를 미세조정. 슬라이드 문장: 미세조정 Llama2-13B가 프롬프트만 준 GPT-3.5보다 나은 에이전트. <strong>말로만 나온 퍼센트 짝은 적지 않음.</strong> 이것은 하드 증류. 교사 흔적만 있으면 됨.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>가치 상자를 지우고 그룹으로</h3><span class="card-src">슬라이드 80–95</span></div>
+<div class="md"><ul><li>RL. 학생을 굴려 성공 완료에 보상. 코딩은 단위 테스트. 엘엘엠 심판은 보상 할당이 있을 때. 그룹 안 여러 샘플, 배치에 여러 그룹.</li><li>DeepSeekMath. Shao et al. arXiv 2402.03300. GRPO는 여러 방법 중 열 쪽쯤에 묻혀 있다는 것은 말.</li><li>PPO. 출력 하나. 토큰마다 KL. 보상 하나. 토큰마다 가치. GAE. 아픈 점: 메모리에 모델 넷, 매 단계 둘을 학습, 토큰 단위가 비쌈. 상자: 정책, 점수, 보상 또는 검증기, 기준, 가치.</li><li>GRPO. 출력의 그룹. 출력마다 보상. 토큰 단위 KL. 어드밴티지는 (보상 − 그룹 평균) / 표준편차. 전부 0이면 어드밴티지 0. 메모리 모델은 사실상 정책과 기준. 한 단계에 하나. 토큰 단위는 KL뿐. <strong>코딩 횟수 예는 말이 엇갈려 하나의 숫자로 맞추지 않음.</strong></li><li>목적 함수를 말로. 프롬프트와 그룹의 기댓값. 확률 비 × 어드밴티지. KL. 클립. 비 1.0은 전과 같음. 1보다 크면 더 흔해짐. 수식 이미지는 빈칸.</li><li>DeepSeek-R1. arXiv 2501.12948. 베이스에 RL → R1-Zero. 추론 프롬프트로 콜드스타트 SFT. 다시 RL. SFT와 RL 반복 → R1. 차트 눈금 없음. 실무는 보통 SFT 다음 RL. RL이 더 못하면 SFT. 교사가 없는 프론티어에서는 SFT만으로 안 됨. RL은 온폴리시.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>35–47</td><td>코드·데이터 접지. 개발 집합 제외. Pedal 인쇄</td><td>핵심 1</td></tr><tr><td>48–63</td><td>베이지안 탐색. 하나만 출고. 멸종 문장</td><td>핵심 2</td></tr><tr><td>64</td><td>TextGrad. 말은 반성, 미분 아님</td><td>핵심 3</td></tr><tr><td>65–68</td><td>GEPA 지배, 돌연변이 대 병합, PAPILLON</td><td>핵심 3</td></tr><tr><td>69</td><td>퓨샷과 반성, GEPA는 아직 자주</td><td>핵심 3</td></tr><tr><td>70–73</td><td>교차 엔트로피, SFT</td><td>핵심 4</td></tr><tr><td>74–77</td><td>교사 궤적. 48바이트. 차트 눈금 없음</td><td>핵심 4</td></tr><tr><td>78–79</td><td>FireAct. 방향만. 하드 증류</td><td>핵심 4</td></tr><tr><td>80–82</td><td>학생을 굴림. 그룹</td><td>핵심 5</td></tr><tr><td>83–93</td><td>PPO의 네 상자, GRPO의 z-점수. 수식 이미지 없음</td><td>핵심 5</td></tr><tr><td>94–95</td><td>R1 경로. 차트 없음</td><td>핵심 5</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/e_m99aR7_3Q?t=1902" target="_blank" rel="noopener noreferrer">▶ 31:42</a> 개발 집합을 지시 제안에 넣으면 부정행위다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=1929" target="_blank" rel="noopener noreferrer">▶ 32:09</a> 팁은 당시의 방법이고 지금은 덜 필요하다. 이 예에서는 멸종 문장이 이겼다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=2077" target="_blank" rel="noopener noreferrer">▶ 34:37</a> 탐색은 분포, 내어 주는 것은 최고 하나.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=2149" target="_blank" rel="noopener noreferrer">▶ 35:49</a> 평가 점수만 보면 보상 해킹이 실제로 난다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=2379" target="_blank" rel="noopener noreferrer">▶ 39:39</a> 응답의 미분은 임베딩이 아니다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=2726" target="_blank" rel="noopener noreferrer">▶ 45:26</a> 그림의 화살표는 돌연변이지 병합이 아니다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=2996" target="_blank" rel="noopener noreferrer">▶ 49:56</a> 퓨샷과 반성은 여전히 쓸모 있고 GEPA는 아직 자주 쓰인다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=3464" target="_blank" rel="noopener noreferrer">▶ 57:44</a> 방금 것은 하드 증류. 교사 흔적만 있으면 된다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=3830" target="_blank" rel="noopener noreferrer">▶ 01:03:50</a> 가치 모델 없이, 그룹 점수의 표준 점수가 어드밴티지다.</li><li><a href="https://youtu.be/e_m99aR7_3Q?t=4148" target="_blank" rel="noopener noreferrer">▶ 01:09:08</a> 강화학습이 에스에프티보다 못하면 에스에프티를 한다. 교사가 없는 프론티어는 예외.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>접지된 지시 제안</td><td>코드와 학습 표본만 보고 지시를 씀. 개발 집합은 제외</td></tr><tr><td>파레토 지배</td><td>한 프롬프트가 다른 프롬프트가 푼 과제를 포함해 더 풀면, 진 쪽은 풀에서 빠짐</td></tr><tr><td>반성 돌연변이</td><td>미니배치 피드백을 보고 프롬프트의 어디를 고칠지 말로 고침</td></tr><tr><td>시스템 인식 병합</td><td>서로 다른 후보의 모듈을 합쳐 완전한 프로그램으로</td></tr><tr><td>하드 증류</td><td>교사 궤적의 토큰을 학생이 따라 함. 교사 속은 필요 없음</td></tr><tr><td>GRPO</td><td>그룹 안 보상의 표준 점수로 토큰을 밀고, 가치 모델을 두지 않음</td></tr><tr><td>확률 비</td><td>새 정책과 옛 정책에서 그 토큰의 확률 비. 1이면 전과 같음</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 지시 제안에 넣으면 안 되는 것은?<br>(a) 프로그램 코드<br>(b) 학습 표본 몇 줄<br>(c) 개발 집합<br>(d) 종이 셋이라는 요약</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). 개발 집합을 넣으면 부정행위예요. 코드와 학습 표본은 접지의 재료입니다.</p></div></details>
+<p><strong>2. (단답)</strong> Task 2를 P1과 prompt 2가 풀고, prompt 2만 Task 3도 풀 때 남기는 카드는?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>P2. prompt 2가 P1을 파레토 지배해요. 이후에는 프론티어만 뽑습니다.</p></div></details>
+<p><strong>3. (서술)</strong> 그림의 화살표와 시스템 인식 병합을 가르세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>화살표는 P0에서 반성 돌연변이로 P1, P2가 나온 계보예요. 병합은 이메일 모듈과 이모지 모듈을 합치는 다른 손이고, 그 화살표가 병합을 보여 주지는 않는다고 강의가 말해요.</p></div></details>
+<p><strong>4. (객관식)</strong> TextGrad의 &quot;기울기&quot;는?<br>(a) 임베딩을 미분한 벡터<br>(b) 평가 점수에 대한 언어 모델의 말 반성<br>(c) 그룹 평균을 뺀 표준 점수<br>(d) 개발 집합의 정답 라벨</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 실제 미분은 없어요. (c)는 GRPO의 어드밴티지입니다.</p></div></details>
+<p><strong>5. (단답)</strong> FireAct를 증류의 어느 종류로 부르나요? 교사에게 필요한 것은?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>하드 증류. 교사 흔적만 있으면 돼요. 가중치가 열린 온폴리시 증류는 다음 세션이에요. 말로만 나온 퍼센트 짝은 이 노트에 없습니다.</p></div></details>
+<p><strong>6. (객관식)</strong> GRPO가 PPO에서 지우는 것은?<br>(a) 기준 모델과의 KL<br>(b) 토큰마다의 가치 모델<br>(c) 그룹 전체<br>(d) 출고하는 지시 하나</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 어드밴티지는 그룹 점수의 표준 점수로 대신해요. KL은 토큰 단위로 남습니다.</p></div></details>
+<p><strong>7. (서술)</strong> 점수가 전부 0인 그룹에서 어드밴티지는? 코딩 횟수 예는 왜 숫자로 안 적나요?</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>어드밴티지는 0이에요. 밀 토큰이 없습니다. 코딩 예는 한 문단 안에서 시도 횟수와 평균이 말로 엇갈려, 하나의 수치 예로 맞추지 않았어요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 팀이 &quot;탐색에서 좋았던 지시 세 개를 섞어 배포하자&quot;고 해요. 두 문장으로 답하세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시: &quot;탐색은 분포지만, 사용자에게 주는 것은 최고 점수 하나예요. 개발 집합을 지시 안에 넣지도 말고, 지배당한 프롬프트는 파레토 풀에 남기지도 마세요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 세션의 공식 읽기 둘.
+<ul><li><strong>Opsahl-Ong et al. MIPROv2</strong> (<a href="https://arxiv.org/abs/2406.11695" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.11695</a>). 왜 읽나: 부트스트랩, 접지된 지시, 베이지안 탐색의 세 걸음. 어디부터: 개발 집합을 빼는 문장과, 하나만 고른다는 결론.</li><li><strong>Agrawal et al. GEPA</strong> (<a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2507.19457</a>). 왜 읽나: 파레토 프론티어만 진화시키는 이유. 어디부터: 지배 예와, 돌연변이 대 병합. 샘플 효율 비교는 다음 세션.</li><li><strong>Shao et al. DeepSeekMath</strong> (<a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2402.03300</a>). 왜 읽나: GRPO가 가치 모델을 그룹 점수로 바꾼 자리. 어디부터: PPO와 나란히 놓은 정의. 논문 중간의 짧은 절이에요.</li></ul></li><li>TextGrad, OpenThoughts-Agent, FireAct는 필수 목록 밖이에요. 오늘 노트의 방향이면 강의 따라가기에 충분해요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>지시 제안 프롬프트에 개발 집합을 붙이지 마세요. 학습 표본과 코드만. 시험지를 보고 해설을 쓰는 구조가 됩니다.</li><li>파레토는 지지 않는 프롬프트만 남깁니다. 한 과제만 더 푸는 카드를, 그걸 포함한 카드 옆에 두지 마세요.</li><li>출고는 하나. 탐색이 분포였다는 이유로 지시 혼합물을 배포하지 마세요.</li><li>평가 점수만으로 고르면 보상 해킹이 납니다. 근거가 충실한지를 볼 거면 지표에 그 칸을 넣으세요. 팁의 고위험 문장은 이 예에서는 이겼지만, 오늘도 만능은 아니라고 강의가 말해요.</li><li>하드 증류는 교사 흔적만 있으면 됩니다. GRPO는 학생을 여러 번 굴려 그룹 평균에서 얼마나 위인지를 봅니다. 가치 모델을 메모리에 올리기 전에, 그 표준 점수로 충분한지 적으세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z27 &quot;자기 궤적을 코치받고, 평가를 맡기기&quot;에서는 학생이 둔 토큰에 교사 로그확률을 붙이는 온폴리시 증류와, 저장소 루프의 고삐인 지표를 봐요. 프롬프트와 가중치는 샘플 수와 맥락 길이로 고릅니다.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z26"><span class="box" aria-hidden="true"></span><span><b>Z26 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z25-which-prompt" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z25</span><span class="nv-t">어느 프롬프트가 나은지는 돌려 봐야 안다</span></a><a href="/t/cs329z/z27-coach-the-moves" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z27</span><span class="nv-t">자기 궤적을 코치받고, 평가를 맡기기</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L09</span> Optimization</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z25-which-prompt" target="_top"><span class="mono">Z25</span><span class="tt">어느 프롬프트가 나은지는 돌려 봐야 안다</span><span class="done-mark" data-done-mark="Z25" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z26-reflect-and-push-weights" target="_top"><span class="mono">Z26</span><span class="tt">반성해서 고치고(GEPA), 가중치로 밀기(GRPO)</span><span class="done-mark" data-done-mark="Z26" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z27-coach-the-moves" target="_top"><span class="mono">Z27</span><span class="tt">자기 궤적을 코치받고, 평가를 맡기기</span><span class="done-mark" data-done-mark="Z27" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture09.pdf</a> — 35–95</li><li>강의 영상: <a href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener noreferrer">https://youtu.be/e_m99aR7_3Q</a> (30:38–1:09:08 무렵)</li><li>슬라이드가 짚은 자료: MIPROv2 <a href="https://arxiv.org/abs/2406.11695" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.11695</a> , TextGrad <a href="https://arxiv.org/abs/2406.07496" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2406.07496</a> , GEPA <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2507.19457</a> , PAPILLON <a href="https://arxiv.org/abs/2410.17127" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2410.17127</a> , FLAN <a href="https://arxiv.org/abs/2210.11416" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2210.11416</a> , OpenThoughts-Agent 슬라이드 인쇄 2606.24855 , FireAct <a href="https://arxiv.org/abs/2310.05915" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2310.05915</a> , DeepSeekMath <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2402.03300</a> , DeepSeek-R1 <a href="https://arxiv.org/abs/2501.12948" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2501.12948</a></li><li><span class="check" title="원본 노트에 (확인 필요)로 표시된 내용">확인 필요</span>로 남긴 것: GEPA·OpenThoughts·R1 차트 칸, PPO·GRPO 수식 이미지, FireAct의 말로만 나온 퍼센트 짝, GRPO 코딩 예의 엇갈린 횟수, 학생 모델 크기, PAPILLON 진화의 말로만 나온 오름폭, 제1저자 호칭의 철자. 인쇄 Pedal·versicolour·verginica·virginia는 고치지 않았어요. OpenThoughts와 번호 체계는 슬라이드 인쇄 그대로이고 재확인하지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
