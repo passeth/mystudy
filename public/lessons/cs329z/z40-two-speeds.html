@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z40 — L14 Fireside Chat: Andrew Ng. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z40 · 80%는 빠르고, 그다음 1%가 일이다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z40">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z40 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>8주차</span><span>L14 Fireside Chat: Andrew Ng</span><span>세션 1/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z40</span>
+      <div>
+        <h1>80%는 빠르고, 그다음 1%가 일이다</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 없음. 파이어사이드 챗이라 슬라이드가 없고, 자막의 대화 블록 1–6</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/OMHp7Yew2ak" title="Z40 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://youtu.be/aDHf1r6ZZRA?t=5" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>00:05부터 14:22까지</span></a><a href="/slides/cs329z/z40/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>23장면 · 16분 49초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) 8주 월요일, Diyi Yang이 진행한 Andrew Ng 파이어사이드 챗의 앞부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 강의 자막이에요. 이 시간에는 슬라이드가 없어요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>에이전트를 잘 만드는 팀과 그렇지 않은 팀의 차이를, 새 아키텍처 이름이 아니라 오류 분석과 평가로 말할 수 있다.</li><li>프로젝트 초반의 빠른 프로토타입과 후반의 평가·회귀가 왜 한 스펙트럼의 두 끝인지, 한쪽만 아는 팀이 어디서 멈추는지 설명할 수 있다.</li><li>전통 소프트웨어와 학습된 시스템의 예측 가능성이 어디서 갈리는지, 네트워크가 죽는 일과 구분해서 말할 수 있다.</li><li>사람이 이미 단계를 아는 일을 자동화할 때 디버깅이 왜 쉬워지는지, 송장과 새 정리 증명으로 대비할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>슬라이드 없는 날, 질문은 하나 (블록 1)</h3></div>
+<div class="md"><p>2026년 11월 9일, 스탠퍼드 CS329Z의 객원 대화예요. 진행은 Diyi Yang, 답은 Andrew Ng예요. 그는 DeepLearning.AI 설립자이고, Coursera 공동설립자이며, Google Brain의 초대 리드, 스탠퍼드 겸임 교수예요. 코스 페이지의 한 줄은 &quot;A fireside chat with Andrew Ng, hosted by Diyi Yang.&quot; 주제는 에이전트를 만드는 일과 사람의 자리예요. 슬라이드도, 리더보드 캡처도 없어요. 의자 둘과 대화예요.</p>
+<ul><li>비유: 칠판을 치운 세미나실이에요. 그림은 말이 그리는 그림만 있어요.</li><li>이 노트 시리즈에서는 약 71분 대화를 세 편으로 나눠요. 오늘은 앞 14분, 블록 1에서 6까지예요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>관점은 극적으로 안 바뀌었다. 차이는 오류 분석 (블록 2)</h3></div>
+<div class="md"><p>Diyi가 먼저 물어요. 지난 몇 달, 에이전트를 보는 눈이 바뀌었나. 안 바뀌었어도 된다고 미리 말해요. Andrew의 답은 &quot;나쁜 답일 수 있다. 극적으로 바뀌진 않았다&quot;예요. 팀들은 에이전트 워크플로를 만들고 있고, 잘 되는 팀과 덜 되는 팀의 가장 큰 차이는 여전히 <strong>규율 있는 오류 분석</strong>, 평가를 중심에 두고 다음 실험을 고르는 능력으로 돌아와요.</p>
+<ul><li>그가 경력에서 여러 번 본 일. 경험 많은 사람들이 같은 프로젝트를 보면, &quot;다음은 이걸 해 보고 저건 하지 마라&quot;가 상당히 겹쳐요. 상관은 완벽하지 않지만 높아요. 그래서 시스템 엔지니어링이 무작위가 아니라는 확신이 있어요. <strong>과정이 있다.</strong></li><li>일정 수준을 넘으면, 고성과 팀과 그 아래 팀을 가르는 한 가지가 그 규율이에요.</li><li>Diyi가 받아 줘요. 이 수업의 여러 강의와 숙제가 바로 그 평가와 데이터 포인트를 설계하는 일이에요.</li><li>비유: 같은 환자를 본 경험 많은 의사들이 다음 검사를 비슷하게 고르는 것과 같아요. 백 퍼센트 같지는 않아도, 찍기는 아니에요.</li><li>그림: 말풍선 여러 개가 한 실험 카드 위에서 겹쳐요. 완전히 포개지지는 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>스펙트럼의 양쪽: 날림과 엄밀함 (블록 3)</h3></div>
+<div class="md"><p>에이전트 워크플로의 <strong>단계</strong>에 따라 접근이 달라서, 만들기가 어려워요.</p>
+<ul><li><strong>초기.</strong> 빠르고 지저분한 프로토타입. 일단 해 보고, 보고, 고치고, 프롬프트를 바꿔요.</li><li><strong>후기.</strong> 엄밀한 평가, 회귀를 잡는 지속적 통합(CI). 후기 문장 중 한 단어는 자막에서 들리지 않아요.</li><li>모범 사례는 둘 사이를 <strong>연속적으로</strong> 옮겨요. 두 종교가 아니에요.</li><li><strong>날림만 아는 팀.</strong> Codex, Claude Code, OpenCode를 띄워 프롬프트를 쌓고 도구를 넣었다 뺐다 해요. 앞 구간은 금방 차요. 그다음은 개선과 퇴행을 오가며 천장에 막혀, 프로덕션에 넣지 못해요. 엄밀한 과정이 그 다음 칸을 한 칸씩 긁어, 배포에 필요한 곳까지 가게 해요.</li><li><strong>엄밀함만 아는 팀.</strong> 대개 큰 회사에서만 일한 사람이에요. 처음부터 느리고 무거운 과정만 알아요. Andrew는 주말 디자인 탐색으로 네 개를 만들어 팀에 보여주고 고른 적이 있어요. 처음 &quot;다섯&quot;이라고 했다가 &quot;사실 넷&quot;으로 고쳐요. 그 빠른 탐색을 못 하는 것이 반대쪽 실수예요.</li><li>가장 어려운 실력은 양쪽을 다 하고, 한쪽에서 다른 쪽으로 서서히 옮기는 법을 아는 것이에요. Diyi는 그걸 이 수업에서 이미 가르쳤느냐는 질문에 &quot;아직&quot;이라고 해요.</li><li>비유: 레시피를 고를 때는 주말에 네 접시를 대충 만들어 맛봐요. 식당 메뉴에 올릴 때는 같은 맛이 매일 나는지 저울로 재요. 실력은 언제 저울을 집는지예요.</li><li>제목에 적힌 눈금은 그가 말로 그린 대략이에요. 측정된 벤치마크 표는 이 대화에 없어요. 기억할 것은 기울기예요. 앞은 가파르고, 뒤는 한 칸씩이에요. digest 9절이 대략이라고 표시한 중간 눈금은 이 노트에 숫자로 적지 않았어요.</li><li>그림: 가로 레일. 왼쪽 끝은 네 접시, 오른쪽 끝은 CI. 점이 프로젝트 나이에 따라 미끄러져요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>어디서 막히나: 학습 상자는 안이 안 보인다 (블록 4)</h3></div>
+<div class="md"><p>올해 초쯤 퍼진 설계 패턴으로 그는 <strong>에이전트 하네스</strong>를 꼽아요. 모델을 에이전트로 돌리는 바깥 틀이에요. 신나지만, 전통 소프트웨어와 AI가 여기서 갈려요.</p>
+<ul><li><strong>전통 소프트웨어</strong>는 비교적 예측 가능해요. 코드를 쓰면 대체로 기대한 대로 해요. 완전히 결정론은 아니에요. 네트워크가 깨지고 데이터베이스가 죽어요. 그래도 명세에 코드를 넣으면 무슨 일이 일어날지 비교적 잘 예상돼요.</li><li><strong>AI 시스템</strong>(에이전트, 지도학습, 딥러닝)은 데이터로 학습해서, 데이터와 학습 과정에서 무슨 일이 있었는지 우리가 다 몰라요. 소프트웨어를 조립한 뒤에야 행동이 드러나는 <strong>추가 불확실성</strong>이 있어요.</li><li>그래서 AI를 짓는 일은 전통 공학보다 훨씬 반복적이에요. 과하게 생각하기 쉽고, 맞는 수가 &quot;앉아서 프롬프트하고, 날림 하네스를 던져 보고, 어디서 깨지는지 본 다음, 그 자리에 체계적으로 주의를 모으는 것&quot;인 경우가 많아요.</li><li>코딩 에이전트를 수업이나 취미로 직접 만든다면, 깨지는 곳이 미리 안 보여요. 그가 던진 후보: 메모리 압축, 지시 따르기, 도구 집합, 사용자 의도 추론, 자원, 토큰 소모. 이미 만들어 본 사람이 아니면 답을 알기 어렵고, <strong>엉뚱한 곳에 석 달</strong>을 쓰기 쉬워요. 예: 도구를 석 달 갈기보다, bash 셸과 샌드박스·가드레일을 주고 뭘 하는지 보라.</li><li>그가 아는 최선의 시작은, 대부분의 응용에서, <strong>적절한 샌드박스와 모니터링이 붙은</strong> 빠르고 지저분한 구현이에요. 미치지 않은 에이전트가 프로덕션 데이터를 지우게 두지 말 것. 안전하고 책임 있게.</li><li>주말 일화. 공개 API를 썼는데, 회사가 웹사이트에 적어 둔 제한보다 <strong>한참 아래</strong>에서 막혔어요. 시도하지 않았으면 알 수 없었어요. 도구가 깨져 다른 도구를 찾았어요. 회사 이름은 말하지 않아요. 이런 사실은 이론이 아니라 경험으로 발견해요.</li><li>자막 [06:49]의 &quot;prompt an OM&quot;은 모델 이름으로 확정하지 않았어요. 이 노트도 이름으로 적지 않아요.</li><li>비유: 왼쪽은 시각표대로 가는 기차예요. 선로가 끊기면 늦지만, 시각표는 있어요. 오른쪽은 안이 안 보이는 학습 상자예요. 조립하기 전에는 어디로 갈지 못 박기 어려워요. 네트워크 장애는 양쪽 다 있어요.</li><li>그림: 코딩 에이전트 실루엣에 후보 스티커가 붙었다가, 석 달짜리 오답 스티커가 지워지고 bash·샌드박스만 남아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>우아한 이론, 더러운 시스템 (블록 5)</h3></div>
+<div class="md"><p>Diyi가 대비해요. 예전 기계학습은 문제를 목적으로 형식화하고, 근사하는 해의 계열이 있었어요. 에이전트는 부품을 맞추지만 레시피가 없고, 새 것이 계속 나와 과정이 산만해요. 재귀적 자기개선(신호가 분명하면 사람이 만지지 않고 모델이 스스로를 고친다는 논의)도 화제로 꺼내요. 이 대화는 그 방법을 제시하지 않아요.</p>
+<ul><li>Andrew의 반박. &quot;우리가 해 온 기계학습이 우아했다고 생각하는 것이 놀랍다.&quot; Diyi는 이론이 우아하다고 좁혀요. Andrew는 실제로 도는 시스템을 만드는 일이 실행, 오류 분석, 피처 수정, 데이터 추가, 더러운 소스 재청소, 데이터 구매 비용의 공학이었다고 해요.</li><li>딥러닝이 뜨기 전 거의 십오 년에서 이십 년, 당시 젊은 교수였던 그에게 선임 교수가 말했어요. 신경망의 층과 연결을 만지작거리는 경험적 난장판이니 하지 마라, 네가 뭘 하는지도 모른다. <strong>그 말이 맞았어요.</strong> 다만 이 이상한 난장판을 다루는 직관이 쌓인 뒤에, 우리가 그것을 더 우아한 옷으로 입혔을 수 있어요.</li><li>Diyi가 다시 밀어요. 지도학습에서는 목적을 이렇게 바꾸면 저쪽으로 갈 가능성이 크고, 증명이나 보장이 있어요. 에이전트 행동은 예상하기 어려워요. Andrew는 그건 맞다고 하고, 더 큰 불확실성을 가두는 방법 하나만 다음 블록에서 말해요.</li><li>비유: 완성된 정장 사진만 보면 재단이 우아해 보여요. 작업대 위는 초크 자국과 실밥이에요.</li><li>그림: 선임 교수의 말풍선이 나중에 우아한 옷으로 덮여요. &quot;그들이 맞았다&quot;는 지우지 않아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>사람이 단계를 아는 일을 자동화하라 (블록 6)</h3></div>
+<div class="md"><p>비지도학습이든 에이전트 워크플로든, <strong>사람이 할 수 있는 일을 자동화하는 쪽</strong>이, 사람조차 못 하는 일의 워크플로를 만드는 쪽보다 쉬워요. 오류 분석이 더 체계적이기 때문이에요.</p>
+<ul><li>예는 화려하지 않지만 중요한 업무예요. 금융 송장 PDF를 받아 언어모델이 처리하고, 태그를 달고, 라우팅해요. &quot;ready&quot; 다음에 들린 명사는 자막에 없어요.</li><li>사람은 단계마다 좋은 답이 뭔지 알아요. 에이전트가 틀린 단계를 밟으면, 에이전트 전체를 한 덩어리로 디버깅하는 대신 <strong>사람이 했을 단계에서 어디가 벗어났는지</strong>를 집어 조향할 수 있어요.</li><li>반대로 사람조차 방법을 모르는 일에는 사람 수준 성능이나 사람 단계라는 기준이 없어요. 아무도 증명하지 못한 수학 정리를 에이전트로 증명하려는 일이 그 예예요. 다만 사람이 이미 증명한 정리로 디버깅하는 것은 될 수 있어요.</li><li>그가 보는 비즈니스의 상당수는 사람이 하는 일의 자동화예요. 동기가 &quot;AI가 일자리를 뺏는다&quot;가 일차는 아니라고 선을 긋어요. 비용을 아끼려 자동화하기도 하지만, 더 흥미로운 용도는 <strong>훨씬 빨리</strong>, 또는 <strong>훨씬 많이</strong> 하는 것이에요. 그가 말한 배율의 숫자는 대략이라 이 노트에는 적지 않았어요.</li><li>Diyi가 &quot;맞나요?&quot;라고 확인하고, Andrew가 맞다고 해요. 여기까지가 오늘 편이에요.</li><li>비유: 이미 걸어 본 등산로에는 이정표가 있어요. 에이전트가 이정표에서 벗어나면 핀을 꽂을 수 있어요. 아무도 가 본 적 없는 능선에는 핀을 꽂을 자리가 없어요.</li><li>그림: 송장 PDF가 태그되어 책상 사이를 이동해요. 사람 발자국과 어긋난 한 걸음만 산호색으로 표시돼요. 증명되지 않은 정리 쪽지에는 디버깅 핀이 꽂히지 않고, 이미 증명된 정리에는 핀이 꽂혀요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><p>이 강의는 슬라이드가 없어요. 아래는 자막 대화의 블록이에요.</p>
+<div class="table-scroll"><table><thead><tr><th>블록</th><th>시각</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>1</td><td>00:05</td><td>환영. Diyi가 묻고, 나머지는 청중에게 연다</td><td>핵심 1</td></tr><tr><td>2</td><td>00:31</td><td>관점은 극적으로 안 바뀌었다. 차이는 오류 분석과 평가</td><td>핵심 2</td></tr><tr><td>3</td><td>02:49</td><td>초반의 날림, 후반의 엄밀함. 양쪽을 옮겨 가는 법이 어렵다</td><td>핵심 3</td></tr><tr><td>4</td><td>05:14</td><td>하네스. 전통 소프트웨어와 학습 시스템의 불확실성. 샌드박스에서 시작</td><td>핵심 4</td></tr><tr><td>5</td><td>09:01</td><td>기계학습의 우아함은 이론의 옷. 실제는 오류 분석과 데이터 청소</td><td>핵심 5</td></tr><tr><td>6</td><td>12:07</td><td>사람이 단계를 아는 일을 자동화하라. 송장 대 새 정리</td><td>핵심 6</td></tr><tr><td>7–</td><td>14:23–</td><td>들쭉날쭉한 지능 이후</td><td>Z41</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/aDHf1r6ZZRA?t=53" target="_blank" rel="noopener noreferrer">▶ 00:53</a> &quot;나쁜 답일 수 있다. 지난 몇 달 극적으로 바뀌진 않았다.&quot;</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=71" target="_blank" rel="noopener noreferrer">▶ 01:11</a> 되는 것과 안 되는 것을 보면 차이는 오류 분석.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=133" target="_blank" rel="noopener noreferrer">▶ 02:13</a> 만드는 방식이 무작위가 아니다. 과정이 있다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=149" target="_blank" rel="noopener noreferrer">▶ 02:29</a> Diyi: 이 수업의 여러 강의와 숙제가 바로 그 평가와 데이터 포인트 설계다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=283" target="_blank" rel="noopener noreferrer">▶ 04:43</a> 스펙트럼 양쪽을 아는 것이 가장 어렵다. Diyi: 아직 안 가르쳤다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=334" target="_blank" rel="noopener noreferrer">▶ 05:34</a> 전통 소프트웨어는 비교적 예측 가능하다. 네트워크와 데이터베이스는 죽는다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=370" target="_blank" rel="noopener noreferrer">▶ 06:10</a> AI는 데이터가 한 일을 우리가 다 모른다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=467" target="_blank" rel="noopener noreferrer">▶ 07:47</a> 도구를 오래 갈기보다, bash와 샌드박스를 주고 뭘 하는지 보라.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=533" target="_blank" rel="noopener noreferrer">▶ 08:53</a> 문서의 제한과 실제 제한의 차이는 경험으로 발견한다. 회사 이름은 없다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=619" target="_blank" rel="noopener noreferrer">▶ 10:19</a> 기계학습이 우아했다는 말이 놀랍다. 실제 시스템은 오류 분석과 데이터 청소였다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=686" target="_blank" rel="noopener noreferrer">▶ 11:26</a> 선임 교수가 맞았다. 그 난장판을 나중에 우아한 옷으로 입혔을 수 있다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=776" target="_blank" rel="noopener noreferrer">▶ 12:56</a> 사람 단계와 어긋난 지점을 집어 조향할 수 있다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=792" target="_blank" rel="noopener noreferrer">▶ 13:12</a> 아무도 증명하지 못한 정리는 디버깅하기 어렵다. 이미 증명된 정리로는 될 수 있다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=829" target="_blank" rel="noopener noreferrer">▶ 13:49</a> 일자리 이야기가 일차 동기는 아니다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=842" target="_blank" rel="noopener noreferrer">▶ 14:02</a> 더 흥미로운 용도는 훨씬 빨리, 또는 훨씬 많이 하는 것이다.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>오류 분석(error analysis)</td><td>어디가 틀렸는지 보고 다음 실험을 고르는 일. 그가 고성과 팀의 차이로 둔 규율</td></tr><tr><td>평가 중심 개발</td><td>평가를 기준으로 개발을 미는 과정. 후기에는 회귀 테스트와 함께 간다</td></tr><tr><td>날림 / 엄밀함</td><td>초기의 빠른 프로토타입과 후기의 엄밀한 평가. 둘 중 하나만 아는 팀이 실패한다</td></tr><tr><td>에이전트 하네스</td><td>모델을 에이전트로 돌리는 바깥 틀. 올해 초 퍼졌다고 그가 말한 설계 패턴</td></tr><tr><td>메모리 압축</td><td>코딩 에이전트가 깨질 수 있는 자리로 그가 던진 후보 중 하나</td></tr><tr><td>전통 대 학습의 불확실성</td><td>전통 소프트웨어도 네트워크·DB 실패는 있지만 명세에서 행동이 비교적 예측된다. AI는 학습 안을 우리가 다 몰라 조립 뒤에야 행동이 드러난다</td></tr><tr><td>경험적 발견</td><td>문서의 속도 제한처럼, 시도하기 전에는 모르는 사실</td></tr><tr><td>재귀적 자기개선</td><td>Diyi가 꺼낸 말. 신호가 분명하면 모델이 스스로를 고칠 수 있다는 논의. 이 대화는 방법을 제시하지 않는다</td></tr><tr><td>사람 기준 단계</td><td>사람이 할 수 있는 일은, 에이전트 단계가 사람 단계에서 벗어난 지점을 디버깅할 수 있다</td></tr><tr><td>CI</td><td>지속적 통합. 후기에 회귀를 잡기 위해 같은 검사를 반복하는 장치</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> Andrew가 에이전트 워크플로를 잘 만드는 팀과 덜 만드는 팀의 가장 큰 차이로 든 것은?<br>(a) 더 큰 기초 모델 (b) 규율 있는 오류 분석과 평가 (c) 오픈 웨이트만 쓰기 (d) 처음부터 CI를 완벽하게 갖추기</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 2. (d)는 그가 반대하는 &quot;엄밀함만 아는&quot; 실수에 가까워요.</p></div></details>
+<p><strong>2. (객관식)</strong> 날림과 엄밀함에 대한 설명으로 옳은 것은?<br>(a) 초반부터 CI만 차리면 탐색이 빨라진다 (b) 둘은 단계에 따라 연속적으로 옮겨 가는 한 스펙트럼이다 (c) 앞 구간을 지나면 평가는 필요 없다 (d) 날림은 판단 과제, 엄밀함은 검증 가능 과제의 이름이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 3. 날림만 아는 팀은 천장에 막히고, 엄밀함만 아는 팀은 주말에 여러 안을 만들어 고르는 탐색을 못 해요. (d)의 검증 가능과 판단은 Z41의 축이에요.</p></div></details>
+<p><strong>3. (객관식)</strong> 전통 소프트웨어와 AI 시스템의 대비로 강의의 말에 가장 가까운 것은?<br>(a) 전통 소프트웨어는 네트워크가 죽지 않는다 (b) 전통 소프트웨어는 명세에서 행동이 비교적 예측되고, AI는 학습 안을 우리가 다 몰라 조립 뒤에야 행동이 드러난다 (c) AI는 데이터베이스가 죽지 않는다 (d) 둘 다 이론만으로 설계 공간이 닫힌다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 4. 네트워크와 데이터베이스 장애는 전통 쪽에도 있어요. 대비는 주사위가 있느냐가 아니에요.</p></div></details>
+<p><strong>4. (객관식)</strong> 코딩 에이전트를 직접 만들 때 그가 든 시작으로 가장 가까운 것은?<br>(a) 도구 집합을 석 달 동안 먼저 완성한다 (b) 적절한 샌드박스와 모니터링이 붙은 빠르고 지저분한 구현 (c) 프로덕션 데이터로 바로 실험한다 (d) 메모리 압축부터 증명한다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 4. 엉뚱한 곳에 석 달을 쓰기 쉽고, bash와 샌드박스를 주고 어디가 깨지는지 보라는 말이 같은 자리예요. 프로덕션 데이터를 지우게 두지 말라고도 해요.</p></div></details>
+<p><strong>5. (객관식)</strong> 선임 교수의 &quot;신경망은 경험적 난장판이니 하지 마라&quot;에 대한 Andrew의 읽기는?<br>(a) 그 말이 틀렸고, 딥러닝은 처음부터 우아했다 (b) 그 말이 맞았다. 나중에 그 난장판을 우아한 옷으로 입혔을 수 있다 (c) 이론이 없었기 때문에 시스템을 못 만들었다 (d) 에이전트만 난장판이고 기계학습 시스템은 항상 깨끗했다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 5 [11:26]. &quot;그들이 맞았다&quot;를 지우지 않아요.</p></div></details>
+<p><strong>6. (객관식)</strong> 사람이 할 수 있는 업무를 자동화하는 편이 디버깅하기 쉽다고 한 이유는?<br>(a) 보상이 자동으로 맞아서 (b) 사람 단계와 어긋난 지점을 집어 조향할 수 있어서 (c) 토큰이 적게 들어서 (d) 규제가 없어서</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 6. 아무도 모르는 새 정리 증명은 그 기준이 없어요. 이미 증명된 정리로는 디버깅할 수 있어요.</p></div></details>
+<p><strong>7. (서술)</strong> 날림만 아는 팀과 엄밀함만 아는 팀이 각각 어디서 멈추는지, 연속적인 이동과 함께 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>날림만 아는 팀은 코딩 도구로 프롬프트와 도구를 만지며 앞 구간을 빨리 채우고, 개선과 퇴행을 반복하며 프로덕션에 넣지 못해요. 엄밀함만 아는 팀은 주말에 여러 안을 만들어 고르는 탐색을 못 해요. 잘하려면 빠른 시도에서 느린 평가와 CI로, 단계에 따라 옮겨 가야 해요. 눈금의 특정 퍼센트는 그의 대략이라 본문에서 뺐어요.</p></div></details>
+<p><strong>8. (서술, 상황형)</strong> 고객사 팀장이 &quot;명세를 더 오래 쓰면 에이전트 행동이 전통 소프트웨어처럼 예측될 것&quot;이라고 해요. 이 세션으로 두세 문장으로 답해 보세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>예시 답: &quot;명세가 있으면 전통 소프트웨어는 네트워크가 죽어도 행동이 비교적 예측돼요. 학습된 시스템은 데이터 안을 우리가 다 몰라서, 조립한 뒤에야 행동이 드러나요. 그래서 시작은 샌드박스와 모니터링이 붙은 짧은 실험이고, 어디가 깨지는지 본 다음에 그 자리에 평가를 모으는 쪽이 그가 말한 과정이에요.&quot;</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>코스 페이지의 이 행은 읽기 칸이 비어 있어요. 필수 논문이 지정되어 있지 않아요.</li><li>이 세션에서 억지로 바깥 글을 확장하지 않아요. 대화가 제목까지 짚지 않았어요.</li><li>왜 다음 편을 보나: 블록 7부터는 &quot;사람이 어디를 아직 맡는가&quot;로 넘어가요. 검증 가능한 일과 판단이 필요한 일이 Z41이에요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객 현장에서 파일럿이 막힐 때, 새 모델 이름보다 <strong>어디가 틀렸는지 표</strong>를 먼저 까는 일이 Andrew가 말한 규율과 같아요. 오류 유형, 다음 실험, 그 실험을 재는 평가를 한 장에 두세요.</li><li>초반에 CI와 승인 절차부터 차리면 주말의 네 접시가 사라져요. 후반에도 프롬프트만 쌓으면 천장에서 개선과 퇴행이 섞여요. 제안서에 &quot;탐색 구간&quot;과 &quot;회귀 구간&quot;을 단계로 나누고, 언제 저울을 집는지 적어 두세요.</li><li>사람이 이미 하는 업무(송장, 분류, 라우팅)는 사람 단계를 기준선으로 남기면 디버깅이 됩니다. 아무도 단계를 모르는 일은 기준선이 없으니, 파일럿 범위에서 빼거나 이미 풀린 사례로만 검사하세요.</li><li>샌드박스와 모니터링은 모델 신뢰의 대체재예요. 프로덕션 데이터를 지울 수 있는 도구는 탐색 구간에 붙이지 마세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z41 &quot;정답이 있는 일과 판단이 필요한 일&quot;에서는 같은 대화의 다음 14분을 봐요. 지능이 왜 들쭉날쭉한지, 자동으로 채점되는 일과 좋은 답이 여러 개인 일이 왜 다른 속도로 느는지, 그리고 챗봇이 일을 끝내기에는 좋은데 배우기에는 왜 나쁜지까지예요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z40"><span class="box" aria-hidden="true"></span><span><b>Z40 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z39-good-bench-honest-score" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z39</span><span class="nv-t">좋은 벤치, 믿을 만한 점수</span></a><a href="/t/cs329z/z41-verifiable-vs-judgment" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z41</span><span class="nv-t">정답이 있는 일과 판단이 필요한 일</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L14</span> Fireside Chat: Andrew Ng</h2><ol class="sess-list"><li class="now" aria-current="page"><a href="/t/cs329z/z40-two-speeds" target="_top"><span class="mono">Z40</span><span class="tt">80%는 빠르고, 그다음 1%가 일이다</span><span class="done-mark" data-done-mark="Z40" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z41-verifiable-vs-judgment" target="_top"><span class="mono">Z41</span><span class="tt">정답이 있는 일과 판단이 필요한 일</span><span class="done-mark" data-done-mark="Z41" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z42-who-reviews-who-judges" target="_top"><span class="mono">Z42</span><span class="tt">누가 코드를 보고, 누가 판단하나</span><span class="done-mark" data-done-mark="Z42" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 영상: Andrew Ng on Building AI Agents, Stanford CS329Z, Diyi Yang 진행, <a href="https://youtu.be/aDHf1r6ZZRA" target="_blank" rel="noopener noreferrer">https://youtu.be/aDHf1r6ZZRA</a> (이 세션 00:05–14:22)</li><li>슬라이드: 없음</li><li>강사 소개: <a href="https://www.andrewng.org" target="_blank" rel="noopener noreferrer">https://www.andrewng.org</a></li><li>확인하지 않고 본문 숫자로 넣지 않은 것: 앞 구간과 그 다음 칸의 퍼센트 눈금, 후기 개선의 중간 눈금, &quot;훨씬 빨리·많이&quot;의 배율. 모두 그의 대략이고 측정 표가 없어요. 제목의 &quot;80%&quot;와 &quot;1%&quot;는 커리큘럼 가제일 뿐, 본문에서는 기울기의 모양만 적었어요. [06:49] &quot;OM&quot;은 모델 이름으로 확정하지 않았어요. 속도 제한 일화의 회사명, 송장 문장의 &quot;ready&quot; 다음 명사는 자막에 없어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

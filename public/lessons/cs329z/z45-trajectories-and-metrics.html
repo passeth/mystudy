@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z45 — L15 LLM-as-Judge. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z45 · 궤적을 채점하고 숫자를 고른다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z45">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z45 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>8주차</span><span>L15 LLM-as-Judge</span><span>세션 3/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z45</span>
+      <div>
+        <h1>궤적을 채점하고 숫자를 고른다</h1>
+        <p class="hero-meta">18분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 54–88</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/j-PAKCuNjx0" title="Z45 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://web.stanford.edu/class/cs329z/slides/lecture15.pdf" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 슬라이드</b><span>PDF · 54–88장</span></a><a href="https://youtu.be/J61-q-mk9y0?t=3600" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>60:00부터 약 79:55까지, 슬라이드 54–88</span></a><a href="/slides/cs329z/z45/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 17분 33초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) John Yang 강의의 뒷부분, 행동·궤적 채점과 마지막 숫자 고르기를 우리말로 정리한 학습 노트예요. 비공식 학습 자료예요. 사실의 기준은 슬라이드 54–88이에요. 말과 슬라이드가 다르면 &quot;강의에서&quot;로 남기고, 의심되는 눈금은 본문에 넣지 않았어요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>라이브 웹에는 정답 데이터베이스가 없고, 스크린샷 궤적을 본 채점기가 사람과 어디서 맞고 어디서 빗나가는지 말할 수 있다.</li><li>순서 편향과 길이 편향을 한 칸씩 읽고, 헤드라인 개선이 표의 모든 칸은 아님을 AutoMetrics의 음수 칸으로 말할 수 있다.</li><li>pass@k와 pass^k가 같은 평균을 가르는 이유를, 다섯 칸의 조합과 에이전트 A·B로 설명할 수 있다.</li><li>재시도가 검사로 걸러지는 제품과, 매 시도가 세상에 닿는 제품 중 어디에 어느 숫자를 쓰는지, k와 n을 같이 적어야 하는 이유를 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>말이 아니라 행동</h3><span class="card-src">슬라이드 54–55</span></div>
+<div class="md"><p>60분. 세 국면 중 지금 사람들이 가장 많이 파는 곳이라고 해요. 예전에는 언어모델이 글을 내고 채점기가 고르거나 점수를 매겼어요. 이제는 글 너머예요.</p>
+<ul><li>세 질문. 언어모델이 에이전트 궤적의 성공을 말할 수 있는가. 채점기가 에이전트처럼 환경 자체를 볼 수 있는가. 사람 전문가에 비해 얼마나 믿을 만한가.</li><li>한 줄. 메시지 너머의 행동, 환경, 궤적을 채점해 보자. 2국면처럼, 같은 채점기가 점수도 되고 보상도 된다. 화면의 tl;dr은 &quot;Like Phas 2&quot;로 오타가 있어요. Phase 2예요.</li><li>마인크래프트로 돌아가는 게임을 통째로 넣고 점수를 내라는 말은 그의 예예요. 화면의 논문이 아니에요. 채점할 때도 버튼을 누르고 화면이 맞는지 보게 한다는 정신만 가져가요.</li><li>첫 질문의 말. 유닛 테스트를 보여 주지 않고, 문제와 궤적만으로 SWE-bench나 Terminal-Bench 성공을 말할 수 있는가. 이제는 끝 상태뿐 아니라 푸는 순서도 채점해요.</li><li>비유: 답안지만 보지 않고, 시험 보는 동안의 손길을 같이 보는 일이에요.</li><li>그림: 말풍선이 접히고, 클릭과 화면이 쌓인다.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>라이브 사이트에는 정답 키가 없다</h3><span class="card-src">슬라이드 56–59</span></div>
+<div class="md"><p>WebVoyager. He et al., ACL 2024. 라이브 웹사이트에는 정답 키나 확인할 데이터베이스가 없어요. 비전-언어 모델이 에이전트가 한 일을 보고 성공을 판정할 수 있는가.</p>
+<ul><li>방법. 탐색의 스크린샷을 저장하고, GPT-4V가 궤적과 최종 답을 판정해요. 사람이 같은 과제를 채점해 그 판정을 확인해요.</li><li>그가 &quot;airbnb.com을 다시 만들고 궤적을 재생한다&quot;고 푼 이야기는 강의의 말이에요. 56–57장 문장은 라이브 사이트의 스크린샷과 GPT-4V예요. 재현한 소스 위의 재생으로 바꾸어 적지 않아요.</li><li>성공률. WebVoyager 59.1%, 텍스트만 40.1%. GPT-4V 채점기 점수는 전체적으로 사람 라벨을 따라가요. 그 전체 추적 숫자가 57.1%예요. 사이트별로는 10점 넘게 어긋날 수 있어요.</li><li>영상에서 집는 한 칸. 텍스트만의 Booking은 2.3. 화면을 본 WebVoyager의 Coursera는 73.8. 같은 사이트의 전후가 아니에요. 대비 한 쌍이에요. 전체 표는 여기 둬요.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>행</th><th>Allrecipes</th><th>Amazon</th><th>Apple</th><th>ArXiv</th><th>GitHub</th><th>Booking</th><th>ESPN</th><th>Coursera</th></tr></thead><tbody><tr><td>GPT-4 All Tools</td><td>11.1</td><td>17.1</td><td>44.2</td><td>14.0</td><td>48.8</td><td>22.7</td><td>31.8</td><td>31.0</td></tr><tr><td>Text-only</td><td>55.6</td><td>31.7</td><td>34.9</td><td>32.6</td><td>61.0</td><td>2.3</td><td>36.4</td><td>23.8</td></tr><tr><td>WebVoyager</td><td>53.3</td><td>58.5</td><td>65.1</td><td>51.2</td><td>63.4</td><td>43.2</td><td>38.6</td><td>73.8</td></tr></tbody></table></div>
+<ul><li>사람과의 일치. 85.3%, κ = 0.70. 그래서 라이브 웹 평가가 규모를 탄다는 문장이에요. κ가 우연을 뺀 일치도라는 풀이는 슬라이드에 없고, 정리본의 추가 설명이에요.</li><li>스크린샷을 몇 장 주는지.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>설정</th><th>성공 또는 첫 칸</th><th>일치</th><th>κ</th></tr></thead><tbody><tr><td>k=1</td><td>47.7</td><td>75.3</td><td>0.51</td></tr><tr><td>k=2</td><td>55.3</td><td>79.7</td><td>0.59</td></tr><tr><td>k=3</td><td>54.3</td><td>81.3</td><td>0.62</td></tr><tr><td>Full</td><td>58.3</td><td>85.3</td><td>0.70</td></tr></tbody></table></div>
+<ul><li>Table 3은 백본 곱하기 평가기예요. 열 이름을 임의로 붙이지 않아요. GPT-4V 행 57.1, 55.1, 63.0. Claude-3-Opus 행 52.8, 61.6, 55.4. GPT-4o 행 55.5, 54.9, 64.1.</li><li>설계 질문. 롤아웃에서 어떤 산출물을 채점기에게 넘길지. 텍스트만인지, 도구와 스크린샷과 궤적인지.</li><li>비유: 목격자에게 현장 사진 한 장만 줄지, 앨범을 줄지예요. 앨범이 늘면 일치가 올라요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>배너와 말의 온도를 나누기</h3><span class="card-src">슬라이드 60–63</span></div>
+<div class="md"><p>Autonomous Evaluation of Digital Agents. Pan et al., COLM 2024. 웹·기기 에이전트는 손으로 쓴 벤치마크 검사로만 채점된다. 모델이 궤적을 판정하고, 그 판정으로 에이전트를 개선할 수 있는가.</p>
+<ul><li>그가 &quot;web and Kua&quot;라고 한 말은 web and GUI로 들려요. OSWorld의 검증은 사람이 만든 것이라는 말도 강의예요. 슬라이드 질문은 지시와 스크린샷으로 성공 또는 실패를 내는 일이에요.</li><li>방법 둘, 그의 말. (1) caption then reason. 약한 비전 모델이 화면을 글로 옮기고, 시각이 없는 언어모델이 성공을 추론. (2) 강한 비전 모델이 궤적을 직접 평가.</li><li>예. 사용자의 의도는 &quot;LGTM을 게시&quot;하는 것이었고, 일찍 멈춰도 과제는 성공. 예외로 끝났어도 평가기가 성공으로 맞춰요. 자막은 &quot;post LGT M&quot;으로 끊겨요.</li><li>바로 다음 말. 상자 밖에서는 궤적만 보고 성공을 맞히는 일이 생각만큼 잘되지 않았고, 코딩 에이전트 궤적에서도 비슷했다고 해요. 이 말과 다음 배너를 같은 화면에 두지 않아요. 온도가 달라요.</li><li>배너. 오라클 지표와 74.4–92.9% 일치. 보상으로 쓰면 WebArena 에이전트가 상대 29% 개선. iOS 에이전트는 약 75% 개선. +29%는 상대 개선이에요. 절대 성공률에 29포인트를 더하지 않아요.</li><li>Table 1 일치. 열 순서는 GPT-4V, QWen-VL-chat, Captioner+Mixtral, Captioner+GPT-4.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>도메인</th><th>GPT-4V</th><th>QWen-VL-chat</th><th>Captioner+Mixtral</th><th>Captioner+GPT-4</th></tr></thead><tbody><tr><td>WebArena</td><td>80.6</td><td>68.0</td><td>74.4</td><td>82.1</td></tr><tr><td>Android</td><td>90.6</td><td>70.2</td><td>92.9</td><td>89.8</td></tr></tbody></table></div>
+<ul><li>영상에서 집는 칸은 WebArena의 GPT-4V 80.6이에요. 배너의 아래 끝 74.4는 Captioner+Mixtral의 WebArena 칸과 같고, 위 끝 92.9는 Captioner+Mixtral의 Android 칸과 같아요.</li><li>Reflexion 곡선은 노트에만 둬요. 시작 baseline 15.6%. Oracle은 15.6, 21.9, 24.8, 25.9. GPT-4V는 15.6, 19.7, 20.4, 20.2. Captioner+GPT-4는 15.6, 18.0, 18.6, 19.0. Captioner+Mixtral은 15.6, 18.1, 17.9, 18.1. 어느 곡선이 &quot;이겼다&quot;고 문장으로 선언하지 않아요. 숫자가 표에 있어요.</li><li>Android 행동 일치. AutoUI-base 67.5%, AutoUI-large 70.0%, CogAgent 70.7%, Human 100%. 막대 묶음의 축 이름은 화면을 따라요. 여기서 이름을 바꾸어 적지 않아요.</li><li>비유: 날씨 예보관이 &quot;대체로 맞다&quot;고 해도, 어떤 동네는 10도 넘게 빗나갈 수 있어요. 배너와 동네 오보를 한 숫자로 합치지 마세요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>채점기도 작업 공간을 뒤진다</h3><span class="card-src">슬라이드 64–68</span></div>
+<div class="md"><p>Agent-as-a-Judge. Zhuge et al., ICML 2025. 에이전트는 답만이 아니라 작업 공간을 만들어요. 채점기도 에이전트일 수 있는가.</p>
+<ul><li>DevAI. AI 개발 과제 55개, 위계 요구 365개. 채점 에이전트가 작업 공간을 탐색해요. 찾기, 읽기, 검색, 궤적 확인.</li><li>헤드라인. 사람 전문가와 약 90% 일치. 언어모델 채점기의 약 70%보다 높아요. 전문가 세 명의 패널보다 시간과 비용이 약 97% 적어요.</li><li>Alignment 한 줄이 그 헤드라인의 표예요. 언어모델 채점기 MetaGPT / GPT-Pilot / OpenHands는 84.15 / 65.30 / 60.38. Agent-as-a-Judge는 88.52 / 83.88 / 90.44. 영상에서는 OpenHands 60.38에서 90.44로 오른 칸만 집어요.</li><li>다른 행의 괄호 안 숫자는 슬라이드에 인쇄된 그대로예요. 표준편차라고 단정하지 않아요. (I), (D), (II)의 풀어쓴 뜻은 표 머리글에 있어요. 머리글을 못 읽은 채로 independent 같은 말을 만들지 않아요.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>블록</th><th>행</th><th>MetaGPT</th><th>GPT-Pilot</th><th>OpenHands</th></tr></thead><tbody><tr><td>LLM-as-a-Judge</td><td>(I)</td><td>19.39% (2.74%)</td><td>12.56% (32.24%)</td><td>11.47% (31.42%)</td></tr><tr><td>LLM-as-a-Judge</td><td>(D)</td><td>1.63% (4.92%)</td><td>4.09% (24.87%)</td><td>2.18% (26.50%)</td></tr><tr><td>LLM-as-a-Judge</td><td>Task solve</td><td>0.0 (0.0)</td><td>0.0 (1.81)</td><td>0.0 (1.81)</td></tr><tr><td>LLM-as-a-Judge</td><td>Alignment</td><td>84.15</td><td>65.30</td><td>60.38</td></tr><tr><td>Agent-as-a-Judge</td><td>(I)</td><td>25.40 (3.26)</td><td>53.00 (8.20)</td><td>42.62 (0.27)</td></tr><tr><td>Agent-as-a-Judge</td><td>(II)</td><td>5.73 (0.81)</td><td>39.89 (10.93)</td><td>26.50 (2.17)</td></tr><tr><td>Agent-as-a-Judge</td><td>Task solve</td><td>0.0 (0.0)</td><td>5.45 (3.64)</td><td>1.81 (0.00)</td></tr><tr><td>Agent-as-a-Judge</td><td>Alignment</td><td>88.52</td><td>83.88</td><td>90.44</td></tr></tbody></table></div>
+<ul><li>67장 복습은 WebVoyager 글머리 안에 &quot;사람과 85%, 오라클 검사와 74–93%&quot;를 같이 적어요. 74.4–92.9는 63장 Pan의 배너예요. 복습 슬라이드가 두 논문을 한 줄에 겹쳐 놓았어요. 합치지 않아요.</li><li>68장. 학습에 쓸 만큼은 된다. 근거는 Pan의 WebArena 상대 +29%. 그러나 일부 조각에서는 10점 넘게 벗어난다. 근거는 WebVoyager의 사이트별 격차예요.</li><li>비유: 창고를 답안지만 채점하지 않고, 선반을 직접 열어 요구 목록과 맞춰 보는 일이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>순서, 길이, 그리고 음수 칸</h3><span class="card-src">슬라이드 69–82</span></div>
+<div class="md"><p>보상 모델이 옳은 이유로 보상을 주는지. 오늘 볼 것 셋. 답의 순서. 답의 길이. 내 과제에서 사람 판단과 맞는 채점기를 어떻게 만드는가.</p>
+<ul><li>Wang et al., ACL 2024. 채점기가 답 둘을 비교할 때, 어느 쪽을 먼저 보여 주느냐. PDF 텍스트 층은 72–74장에 DevAI 문장을 복사해 두었어요. 그 복사는 이 장의 내용이 아니에요. 화면의 충돌 표와 비용 표가 기준이에요. 그도 앞 문장이 반복된다고 말해요.</li><li>영상에서 집는 한 줄. GPT-4가 Vicuna와 ChatGPT를 볼 때, 한 순서는 51.3, 반대 순서는 23.8, 충돌은 37/80 (46.3%).</li></ul>
+<div class="table-scroll"><table><thead><tr><th>평가기</th><th>대진</th><th>한 순서</th><th>반대 순서</th><th>conflict</th></tr></thead><tbody><tr><td>GPT-4</td><td>Vicuna vs ChatGPT</td><td>51.3</td><td>23.8</td><td>37/80 (46.3%)</td></tr><tr><td>GPT-4</td><td>Vicuna vs Alpaca-13B</td><td>92.5</td><td>92.5</td><td>4/80 (5.0%)</td></tr><tr><td>ChatGPT</td><td>Vicuna vs ChatGPT</td><td>2.5</td><td>82.5</td><td>66/80 (82.5%)</td></tr><tr><td>ChatGPT</td><td>Vicuna vs Alpaca</td><td>37.5</td><td>90</td><td>42/80 (52.5%)</td></tr></tbody></table></div>
+<ul><li>전략 이름만. MEC, BPC, HITLC via BPDE. 충돌률은 (1/N) 곱하기, 두 순서의 결과가 다른 경우의 합. β가 크면 사람을 부르고, 아니면 보정된 점수를 써요. 기호를 한 줄씩 유도하지 않아요.</li><li>비용 한 줄. 사람 평균 정확도 71.7, κ 0.54, 30달러. GPT-4에 HITLC를 β 20%로 섞으면 73.8, κ 0.56, 23.1달러. 사람 셋은 H1 68.8 / 0.50 / 30, H2 76.3 / 0.62 / 30, H3 70.0 / 0.50 / 30. Figure 5의 막대는 소수 둘째 자리를 확정하지 않아 숫자를 적지 않아요.</li><li>길이. Length-Controlled AlpacaEval. Dubois et al., COLM 2024. 저자를 Jan Leike로 소개한 말은 강의의 소개이고, 슬라이드 저자와 달라요. 방법은 언어모델, 지시, 길이 차이로 채점기 선호를 회귀하고, 길이가 같았다면 무엇을 선호했을지를 묻는 일이에요. 사후 학습 목표에 길이 페널티를 넣는다는 문장은 말에만 있어요.</li><li>영상에서 집는 모델. gpt4_1106_preview. 장황한 Alpaca 승률 64.3이 길이 통제 후 51.6. 간결한 쪽은 22.9에서 41.9. standard는 양쪽 다 50.0.</li><li>게임을 재는 표. 상관이 높을수록 좋고, gameability와 adversarial gain은 낮을수록 좋아요. Arena Spearman 0.94에서 0.98. gameability 26%에서 10%. adversarial gain은 Win-rate 0.0에서 LC 8.5로 올라요. 모든 열이 개선은 아니에요.</li></ul>
+<div class="table-scroll"><table><thead><tr><th>방법</th><th>Arena와 승률 상관</th><th>gameability</th><th>adversarial gain</th></tr></thead><tbody><tr><td>Win-rate</td><td>0.94</td><td>26%</td><td>0.0</td></tr><tr><td>LC</td><td>0.98</td><td>10%</td><td>8.5</td></tr><tr><td>length-normalized</td><td>0.96</td><td>15%</td><td>3.6</td></tr><tr><td>length-balanced</td><td>0.95</td><td>15%</td><td>40.8</td></tr></tbody></table></div>
+<ul><li>AutoMetrics. Ryan et al., ICLR 2026. 저자 줄에 Michael Ryan, Yanzhe Zhang, Amol Salunkhe, Yi Chu, Di Xu, Diyi Yang. 후보를 MetricBank의 기존 지표 48개와 자동 생성 기준으로 모으고, 100개 미만의 사람 라벨에 회귀로 무엇을 쓸지와 가중을 골라요. 분포 안은 SimpEval, HelpSteer2. 분포 밖은 EvalGen, RealHumanEval, CoGym.</li><li>헤드라인. 언어모델 채점기 대비 Kendall +33.4%. 라벨은 100개 미만. 검증 가능한 보상뿐 아니라 대리 보상으로도 동작한다. +33.4%는 모든 칸의 개선이 아니에요.</li><li>숨기지 않을 칸. GPT-4o-mini의 CoGym에서 AutoMetrics는 −0.034±0.17. 같은 표의 다른 음수. MetaMetrics의 EvalGen −0.214±0.01, CoGym −0.119±0.02.</li><li>GPT-4o-mini 행 전체. LLM-Judge 0.272±0.02, 0.259±0.01, 0.161±0.14, 0.069±0.01, 0.199±0.13. DnA Eval 0.234±0.03, 0.255±0.02, 0.174±0.16, 0.152±0.01, 0.185±0.10. AutoMetrics 0.321±0.04, 0.324±0.01, 0.334±0.06, 0.160±0.00, −0.034±0.17. 열 순서는 SimpEval, HelpSteer2, EvalGen, RealHumanEval, CoGym.</li><li>82장 글머리와 인용의 짝이 완전히 맞지는 않아요. 순서 설명에 길이와 자기 선호가 들어 있고, 길이 글머리 아래에 Wang(위치)과 AlpacaEval(길이)이 함께 있어요. 화면 글 그대로 두고, 짝을 고쳐 적지 않아요. 편향은 늘 같은 방향으로 기우므로 예를 더 뽑아도 상쇄되지 않는다는 문장은 이 복습에 있어요.</li><li>비유: 긴 답안을 좋아하는 채점관에게, 길이를 같게 놓아 본 점수예요. 그래도 일부 과목은 음수가 남아요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>평균이 같은 두 에이전트</h3><span class="card-src">슬라이드 83–88</span></div>
+<div class="md"><p>언어모델 채점에서 한 걸음 물러나, 여러 샘플을 어떻게 보고할지. 10장의 다섯 칸이 다시 나와요. 실패, 성공, 실패, 실패, 성공. 평균 40%는 동전인지 항상인지를 숨기고, 한 번이라도는 운을 숨기고, 매번은 아쉬운 실패를 숨겨요.</p>
+<ul><li>pass@k. HumanEval, Chen et al. k번의 독립 시도 중 적어도 한 번이 성공할 확률. 논문의 표본은 n = 200, k ≤ 100이라고 인용 상자가 적어요. 식은 과제에 대한 기대예요.</li></ul>
+<p>pass@k = E[ 1 − C(n − c, k) / C(n, k) ]</p>
+<ul><li>예. n = 5, c = 2, k = 3. 다섯 칸 중 통과가 둘. 세 장을 고르는 방법은 C(5, 3) = 10. 그중 통과가 하나도 없는 조합은 하나. pass@3 = 1 − 1/10 = 90%. n은 돌린 횟수, c는 통과한 수, k는 내가 허용하는 시도예요.</li><li>pass^k. tau-bench, Yao et al. 2024. k번의 시도가 모두 성공할 확률. 86장 소개 문장만 제목이 pass^k인데 pass@k라고 적혀 있어요. 식은 pass^k예요. 오타는 한 번만 짚어요.</li></ul>
+<p>pass^k = E[ C(c, k) / C(n, k) ]</p>
+<ul><li>예. n = 5, c = 3, k = 2. 쌍을 고르는 방법은 10. 둘 다 통과인 쌍은 3. pass^2 = 3/10 = 30%.</li><li>왜 평균만으로는 부족한가. 과제 4개, 과제당 시행 4번. 에이전트 A는 매 과제가 동전 던지기. 에이전트 B는 두 과제는 항상 통과, 두 과제는 항상 실패. 평균은 둘 다 50%.</li></ul>
+<div class="table-scroll"><table><thead><tr><th></th><th>Average</th><th>pass@2</th><th>pass^2</th></tr></thead><tbody><tr><td>A</td><td>50%</td><td>83%</td><td>17%</td></tr><tr><td>B</td><td>50%</td><td>50%</td><td>50%</td></tr></tbody></table></div>
+<ul><li>검산. A의 각 과제는 n=4, c=2, k=2. pass@2 = 1 − C(2, 2)/C(4, 2) = 1 − 1/6, 슬라이드는 83%. pass^2 = 1/6, 슬라이드는 17%. B는 항상 통과인 과제 100%와 항상 실패인 과제 0%의 평균이라 50, 50, 50이에요.</li><li>A는 재시도가 많이 돕지만 한 번의 실행을 믿을 수 없어요. B는 재시도가 돕지 않지만, 푸는 것은 매번 풀어요. &quot;Gemini 3.8로 돌리면&quot;은 말뿐인 모델 이름이라 적지 않아요.</li><li>무엇을 쓸지는 제품이 정해요. pass@k. 다시 시도할 수 있고 검사가 승자를 고른다. 테스트가 있는 코딩, 옳은 발견이 하나라도 있으면 되는 탐색. pass^k. 모든 시도가 사용자에게 닿거나 세상을 바꾼다. 고객 한 명은 시도 한 번. 구매와 이메일 같은 실제 행동.</li><li>맨 아래. 어느 쪽이든 k와 시행 횟수 n을 같이 보고하라. k가 없으면 그 숫자는 의미가 없어요.</li><li>비유: 복권은 한 장이라도 당첨이면 되고, 자물쇠는 매번 열려야 해요. 평균 당첨률만 보면 둘이 같아 보여요.</li><li>끝 말. 그가 다음 주 안전과 월요일 게스트를 한 문장에 겹쳐요. 일정표는 월요일 11월 16일이 SWE-bench 원래 팀의 Carlos Jimenez, Alexander Wettig이고, 수요일 11월 18일이 Agent Safety예요. 어느 쪽이 &quot;다음&quot;인지는 여기서 확정하지 않아요. 다음 세션은 월요일 게스트, Z46이에요.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>슬라이드</th><th>한 줄</th><th>이 세션</th></tr></thead><tbody><tr><td>54–55</td><td>3국면. 행동과 효과. Phas 오타. 마인크래프트는 말</td><td>핵심 1</td></tr><tr><td>56–59</td><td>WebVoyager. 59.1 대 40.1. 85.3%, κ 0.70. 한 칸은 Booking 2.3과 Coursera 73.8</td><td>핵심 2</td></tr><tr><td>60–63</td><td>Pan. LGTM은 일찍 멈춰도 성공. 배너 74.4–92.9와 말의 온도는 분리. 상대 +29%</td><td>핵심 3</td></tr><tr><td>64–68</td><td>DevAI 55 / 365. Alignment 60.38에서 90.44. 67장은 두 논문을 겹침</td><td>핵심 4</td></tr><tr><td>69–74</td><td>순서. 51.3 대 23.8, 충돌 37/80. 사람 71.7달러 30, HITLC 73.8달러 23.1</td><td>핵심 5</td></tr><tr><td>75–78</td><td>Dubois. 64.3이 51.6. 상관 0.94에서 0.98. adversarial gain은 0.0에서 8.5</td><td>핵심 5</td></tr><tr><td>79–82</td><td>AutoMetrics +33.4는 헤드라인. CoGym −0.034±0.17을 숨기지 않음</td><td>핵심 5</td></tr><tr><td>83–88</td><td>pass@3 = 90%, pass^2 = 30%. A 83/17, B 50/50. k와 n</td><td>핵심 6</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/J61-q-mk9y0?t=3600" target="_blank" rel="noopener noreferrer">▶ 60:00</a> 3국면은 지금 가장 많이 파는 곳. 마인크래프트는 말로만.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=3690" target="_blank" rel="noopener noreferrer">▶ 61:30</a> 유닛 테스트 없이 궤적만으로 성공을 말할 수 있는가. 순서도 채점한다.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=3780" target="_blank" rel="noopener noreferrer">▶ 63:00</a> airbnb.com 재현과 궤적 재생은 그의 설명. 슬라이드는 라이브 스크린샷과 GPT-4V.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=3870" target="_blank" rel="noopener noreferrer">▶ 64:30</a> 어떤 산출물을 채점기에 넘길지가 설계 질문.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=3960" target="_blank" rel="noopener noreferrer">▶ 66:00</a> 일치는 높다고만 하고 넘어간다. κ의 풀이는 슬라이드에 없다.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4050" target="_blank" rel="noopener noreferrer">▶ 67:30</a> caption then reason과, 강한 비전 모델이 직접 보는 방법.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4140" target="_blank" rel="noopener noreferrer">▶ 69:00</a> 생각만큼 잘되지 않았다는 말. 배너 74.4–92.9와 같은 화면에 두지 말 것. +29%는 상대.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4230" target="_blank" rel="noopener noreferrer">▶ 70:30</a> 앞 슬라이드 문장이 반복된다. 72–74의 PDF 텍스트 층은 화면이 기준.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4320" target="_blank" rel="noopener noreferrer">▶ 72:00</a> 순서를 바꾸면 승률이 갈라진다. 길이로 넘어간다.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4410" target="_blank" rel="noopener noreferrer">▶ 73:30</a> 길이 통제 후 점수가 모인다. Jan Leike 소개는 슬라이드 저자 Dubois et al.과 다름.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4500" target="_blank" rel="noopener noreferrer">▶ 75:00</a> Michael의 논문. 세 분이 남아 비결정성으로. 표의 음수 칸은 그가 읽지 않아도 노트에 둔다.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4590" target="_blank" rel="noopener noreferrer">▶ 76:30</a> pass@k는 한 번이라도. 조합은 순서를 타지 않게.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4680" target="_blank" rel="noopener noreferrer">▶ 78:00</a> pass^k는 그 반대. 평균이 같은 A와 B. 말뿐인 모델 이름은 적지 않음.</li><li><a href="https://youtu.be/J61-q-mk9y0?t=4770" target="_blank" rel="noopener noreferrer">▶ 79:30</a> k와 n을 같이. 다음 주 안전과 월요일 게스트가 한 문장에 겹친다. 일정으로 확정하지 않음.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>궤적</td><td>행동의 순서. 3국면은 끝 상태와 함께 이것을 채점</td></tr><tr><td>WebVoyager</td><td>라이브 웹 스크린샷을 GPT-4V가 판정. 성공 59.1%, 텍스트만 40.1%</td></tr><tr><td>κ</td><td>우연을 뺀 일치. 슬라이드는 0.70을 보여주고 정의는 적지 않음</td></tr><tr><td>상대 +29%</td><td>WebArena에서 궤적 판정을 보상으로 썼을 때의 상대 개선. 절대 29포인트가 아님</td></tr><tr><td>Agent-as-a-Judge</td><td>채점기가 작업 공간을 탐색. DevAI 55과제, 요구 365개</td></tr><tr><td>Alignment</td><td>그 표에서 전문가와의 일치 행. OpenHands 60.38 대 90.44</td></tr><tr><td>conflict</td><td>순서를 바꿨을 때 판정이 뒤집힌 수. 37/80</td></tr><tr><td>β</td><td>크면 사람을 부르고, 작으면 보정 점수를 쓰는 문턱</td></tr><tr><td>LC</td><td>길이를 같게 놓았을 때의 승률. Dubois et al.</td></tr><tr><td>adversarial gain</td><td>낮을수록 좋은 열. LC는 상관과 게임하기는 나아지고 이 열은 0.0에서 8.5</td></tr><tr><td>AutoMetrics</td><td>지표 48개와 자동 기준을 라벨 100개 미만에 회귀. 헤드라인 Kendall +33.4%</td></tr><tr><td>pass@k</td><td>k번 중 적어도 한 번 성공. 1 − C(n−c, k)/C(n, k)</td></tr><tr><td>pass^k</td><td>k번이 모두 성공. C(c, k)/C(n, k). 86장 문장 한 줄만 @로 오타</td></tr><tr><td>n, c, k</td><td>돌린 횟수, 통과한 수, 보고할 때 허용하거나 모두 맞아야 하는 횟수</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> WebVoyager 본문의 성공률 대비로 슬라이드에 있는 것은?<br>(a) 59.1% 대 텍스트만 40.1% (b) 모든 사이트가 10점 안쪽으로 맞음 (c) 정답 데이터베이스가 라이브 사이트에 있음 (d) 사람이 채점에 쓰이지 않음</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 58장. 채점기 전체 추적은 57.1%이고, 사이트별로는 10점 넘게 어긋날 수 있어요. 정답 키는 없다고 56장이 말해요.</p></div></details>
+<p><strong>2. (객관식)</strong> 스크린샷을 더 주면 사람과의 일치는?<br>(a) k=1의 75.3, κ 0.51에서 Full의 85.3, κ 0.70으로 오른다 (b) 항상 100% (c) κ가 슬라이드에 정의되어 있다 (d) 스크린샷 수와 무관</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 59장. κ의 우연 보정 풀이는 슬라이드에 없고 추가 설명이에요.</p></div></details>
+<p><strong>3. (서술)</strong> &quot;생각만큼 잘되지 않았다&quot;와 배너 74.4–92.9를 왜 한 화면에 두면 안 되는지 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>앞은 궤적 판정이 기대만큼 바로 되지 않았다는 그의 말이에요. 뒤는 63장 배너의 오라클 일치 범위예요. 온도가 달라요. WebArena +29%는 상대 개선이고, 절대 점수에 29포인트를 더하지 않아요.</p></div></details>
+<p><strong>4. (객관식)</strong> Agent-as-a-Judge에서 OpenHands의 Alignment는?<br>(a) 60.38에서 90.44 (b) 모든 행이 표준편차 (c) (I)는 independent (d) 비용이 패널과 같다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 66장. 약 90% 대 약 70%는 이 표의 요약 문장이고, 시간과 비용은 전문가 세 명 패널보다 약 97% 적다는 헤드라인이에요. 행 약어는 풀어 쓰지 않고, 괄호를 표준편차로 단정하지 않아요.</p></div></details>
+<p><strong>5. (객관식)</strong> GPT-4가 Vicuna와 ChatGPT의 순서를 바꾸면?<br>(a) 51.3과 23.8, 충돌 37/80 (b) 둘 다 92.5 (c) 충돌 0 (d) 사람 호출이 항상 더 비싸다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 72장. β가 크면 사람을 불러요. 사람 평균은 71.7, κ 0.54, 30달러. GPT-4 + HITLC β 20%는 73.8, κ 0.56, 23.1달러예요.</p></div></details>
+<p><strong>6. (객관식)</strong> gpt4_1106_preview의 장황한 승률은 길이 통제 후 어떻게 되나?<br>(a) 64.3에서 51.6 (b) 모든 열이 개선 (c) 저자는 Jan Leike (d) standard 50.0이 사라진다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 77장. 간결은 22.9에서 41.9, standard는 양쪽 50.0. 저자는 Dubois et al.이에요. Arena 상관은 0.94에서 0.98, gameability는 26%에서 10%지만 adversarial gain은 0.0에서 8.5로 올라요.</p></div></details>
+<p><strong>7. (서술)</strong> AutoMetrics 헤드라인 Kendall +33.4%를 모든 칸의 개선으로 읽으면 안 되는 칸을 하나 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>GPT-4o-mini의 CoGym에서 AutoMetrics는 −0.034±0.17이에요. MetaMetrics의 EvalGen −0.214±0.01, CoGym −0.119±0.02도 음수예요. 헤드라인은 요약 문장이지 표의 한 칸이 아니에요.</p></div></details>
+<p><strong>8. (객관식)</strong> n=5, c=2, k=3의 pass@3과, n=5, c=3, k=2의 pass^2는?<br>(a) 90%와 30% (b) 둘 다 50% (c) 30%와 90% (d) k 없이 평균만 적어도 된다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 85–86장. 에이전트 A와 B는 평균 50%로 같아도 pass@2가 83% 대 50%, pass^2가 17% 대 50%예요. 재시도와 검사가 승자를 고르면 pass@k, 매 시도가 세상에 닿으면 pass^k. k와 n을 같이 적어요. 86장 소개 문장만 pass@k로 오타예요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>He et al., &quot;WebVoyager,&quot; ACL 2024. 라이브 웹의 스크린샷 궤적. 이 세션의 앞.</li><li>Pan et al., &quot;Autonomous Evaluation and Refinement of Digital Agents,&quot; COLM 2024. 배너의 상대 +29%와 오라클 일치.</li><li>Zhuge et al., &quot;Agent-as-a-Judge,&quot; ICML 2025. DevAI.</li><li>Wang et al., ACL 2024. 순서. 전략 이름의 수식은 논문에 있고, 오늘은 이름과 한 줄만.</li><li>Dubois et al., &quot;Length-Controlled AlpacaEval,&quot; COLM 2024. Jan Leike로 소개한 말과 저자가 다름.</li><li>Ryan et al., &quot;AutoMetrics,&quot; ICLR 2026. arXiv 2512.17267. 음수 칸을 헤드라인과 같이 읽기.</li><li>Chen et al.의 HumanEval과 Yao et al. 2024의 tau-bench. pass@k와 pass^k.</li><li>Grace et al., &quot;Demystifying Evals for AI Agents,&quot; Anthropic 2026. 역량과 신뢰가 85–88장과 맞닿아요. 8단계 로드맵의 단계 제목은 지어 적지 않아요.</li><li>Zhu et al., AutoLibra는 추가 읽기예요. 이 88장이 걷지 않으므로 숫자를 만들지 않아요.</li><li>왜 다음 편을 보나: 월요일 게스트가 SWE-bench를 어떻게 만들었는지가 Z46이에요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>정답 데이터베이스가 없는 제품은, 채점기에 무엇을 넘길지부터 적으세요. 텍스트만인지, 스크린샷 몇 장인지, 궤적인지. WebVoyager는 그 선택이 일치 75.3에서 85.3으로 움직였어요.</li><li>오라클과 잘 맞는다는 배너와, 생각만큼 안 된다는 말을 한 슬라이드로 팔지 마세요. 학습에 쓸 만한 상대 +29%와, 사이트 한 곳이 10점 넘게 빗나가는 일을 같이 보고하세요.</li><li>답 순서를 바꾸세요. 51.3과 23.8이 같은 쌍이면, 그 점수로 모델을 고르지 마세요. β가 크면 사람을 부르는 문턱을 견적에 넣으세요.</li><li>길이 통제가 상관을 0.94에서 0.98로 올려도, adversarial gain이 0.0에서 8.5면 모든 열이 좋아진 것이 아니에요. 고객에게 한 열만 보여 주지 마세요.</li><li>AutoMetrics를 쓸 때 헤드라인 +33.4 옆에 CoGym −0.034를 같이 두세요. 음수 칸을 평균이 지워 주지 않아요.</li><li>재시도한 패치 중 테스트가 승자를 고르면 pass@k. 고객 한 명이 시도 한 번을 받으면 pass^k. 보고서에는 k와 n이 없으면 숫자를 비우세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z46은 월요일 게스트예요. Carlos Jimenez와 Alexander Wettig이 SWE-bench를 어떻게 만들었는지. 강의 끝에서 그는 다음 주 안전과 월요일 게스트를 한 문장에 겹쳐요. 일정표의 수요일 안전 강의와 여기 적힌 월요일을 한 사실로 합치지는 않아요. 다음으로 열어 둘 것은 Z46이에요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z45"><span class="box" aria-hidden="true"></span><span><b>Z45 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z44-judges-learn-preference" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z44</span><span class="nv-t">채점기가 사람을 닮아 가는 과정</span></a><a href="/t/cs329z/z46-issue-pr-pair" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z46</span><span class="nv-t">문제와 정답이 이미 저장소에 붙어 있었다</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L15</span> LLM-as-Judge</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z43-three-graders" target="_top"><span class="mono">Z43</span><span class="tt">무엇을 믿을 수 있나 — 채점기 세 종류</span><span class="done-mark" data-done-mark="Z43" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z44-judges-learn-preference" target="_top"><span class="mono">Z44</span><span class="tt">채점기가 사람을 닮아 가는 과정</span><span class="done-mark" data-done-mark="Z44" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z45-trajectories-and-metrics" target="_top"><span class="mono">Z45</span><span class="tt">궤적을 채점하고 숫자를 고른다</span><span class="done-mark" data-done-mark="Z45" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 영상: <a href="https://youtu.be/J61-q-mk9y0" target="_blank" rel="noopener noreferrer">https://youtu.be/J61-q-mk9y0</a> (이 세션 약 60:00–79:55)</li><li>슬라이드: <a href="https://web.stanford.edu/class/cs329z/slides/lecture15.pdf" target="_blank" rel="noopener noreferrer">https://web.stanford.edu/class/cs329z/slides/lecture15.pdf</a> 54–88장</li><li>확인하지 않거나 말뿐인 것: airbnb.com 재현·궤적 재생(슬라이드는 라이브 스크린샷), 궤적 판정이 생각만큼 바로 되지 않았다는 말의 정량(배너와 다름), Jan Leike를 이 논문의 저자로 둔 소개, PDF 텍스트 층의 DevAI 복사(72–74, 화면이 기준), 67장이 WebVoyager 글머리에 넣은 오라클 74–93, 86장 문장의 pass@k 오타, κ의 정의(슬라이드에 없음), 행 약어의 풀어쓰기, 괄호 숫자의 표준편차 여부, Figure 5 막대의 소수 둘째 자리, AutoLibra의 숫자, Grace et al. 8단계 제목, &quot;Gemini 3.8&quot;, 마인크래프트 예가 논문인지. 다음 주 안전과 월요일 게스트의 겹침은 확정하지 않았어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>

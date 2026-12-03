@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stanford CS329Z 한국어 스터디 Z41 — L14 Fireside Chat: Andrew Ng. 비공식 학습 노트.">
+<meta name="color-scheme" content="light">
+<title>Z41 · 정답이 있는 일과 판단이 필요한 일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="cs329z.css">
+</head>
+<body data-session="Z41">
+<!-- 자동 생성 파일: scripts/sync-cs329z.mjs 가 만들어요. 직접 고치지 말고 원본 노트나 cs329z-course/ 를 고친 뒤 npm run cs329z:render 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/cs329z/0000-course-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">CS329Z <span>한국어 스터디</span></span></a>
+    <span class="tb-flag">비공식</span>
+    <span class="tb-right"><span class="mono">Z41 · 51세션</span></span>
+  </div>
+</header>
+<section class="hero hero-session">
+  <div class="wrap">
+    <p class="kicker"><span>8주차</span><span>L14 Fireside Chat: Andrew Ng</span><span>세션 2/3</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">Z41</span>
+      <div>
+        <h1>정답이 있는 일과 판단이 필요한 일</h1>
+        <p class="hero-meta">17분<i aria-hidden="true">·</i><span class="pill">노트 초안</span><i aria-hidden="true">·</i>원본 슬라이드 없음. 파이어사이드 챗, 자막의 대화 블록 7–10</p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="설명 영상">
+  <div class="wrap">
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/P7BGQl8uy2M" title="Z41 설명 영상" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="src-row"><a href="https://youtu.be/aDHf1r6ZZRA?t=863" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 강의 영상</b><span>14:23부터 28:35까지</span></a><a href="/slides/cs329z/z41/" target="_top" class="src-chip is-slides"><b>슬라이드로 보기</b><span>24장면 · 16분 46초</span></a><a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer" class="src-chip"><b>원본 코스 사이트</b><span>cs329z.stanford.edu</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 세션의 차례"><div class="wrap"><a href="#오늘의-목표">오늘의 목표</a><a href="#핵심-정리">핵심 정리</a><a href="#원본-슬라이드-지도">원본 슬라이드 지도</a><a href="#교수-강의에서-건질-말">교수 강의에서 건질 말</a><a href="#용어-사전">용어 사전</a><a href="#확인-문제">확인 문제</a><a href="#읽기-자료-안내">읽기 자료 안내</a><a href="#fde-실무-관점">FDE·실무 관점</a><a href="#다음-세션-예고">다음 세션 예고</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><blockquote><p>Stanford CS329Z &quot;Engineering AI Agents&quot; (Fall 2026) Andrew Ng 파이어사이드 챗의 가운데 부분을 우리말로 정리한 학습 노트예요. 비공식 학습 자료이고, 사실의 기준은 강의 자막이에요. 슬라이드는 없어요. 앞 편(Z40)은 블록 1–6, 오늘은 블록 7–10이에요.</p></blockquote></div>
+    <section class="sec sec-goals" id="오늘의-목표" aria-labelledby="오늘의-목표-h">
+  <h2 id="오늘의-목표-h"><span class="sec-icon" aria-hidden="true">◎</span>오늘의 목표</h2>
+  <ul class="ticks"><li>지능이 들쭉날쭉하다는 말을, 한 가지를 잘한다고 옆 일도 잘하게 되지 않는다는 뜻으로 설명할 수 있다.</li><li>검증 가능한 과제와 판단 과제를 가르고, 왜 전자는 강화학습이 잘 먹고 후자는 느린지 말할 수 있다.</li><li>벤치마크가 검증 가능한 쪽만 밝히는 일이, 예전의 퀴즈·체스·바둑 우승 이후의 과대일반화와 어떻게 같은지 연결할 수 있다.</li><li>챗봇이 일을 끝내기에는 좋고 배우기에는 나쁘다는 설계 차이를, 소셜 미디어 비유로 말할 수 있다.</li></ul>
+</section>
+<section class="sec sec-core" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>사람은 오늘 무엇이 나은가 (블록 7 앞)</h3></div>
+<div class="md"><p>Diyi가 한 걸음 물러나요. 오류 분석과, 사용자·시장이 무엇을 필요로 하는지 내다보는 일은 아직 사람이 해요. 졸업을 앞둔 컴퓨터 전공 학생에게 무엇을 말하나. 수학 문제가 풀리기 시작하면서 수학자들이 불안해한다. 자막은 &quot;MyOpenMath problems&quot;로 들려요. 올림피아드인지, 공개 문제 묶음인지, 특정 사이트인지는 확인하지 않았어요.</p>
+<ul><li>Andrew는 불안이 실재한다고 인정해요. 신입 졸업생이 취업 시장에서 고생하고, 컴퓨터 전공만의 일이 아니에요.</li><li>동시에, 사람과 언어모델·에이전트 사이에 <strong>오랫동안</strong> 사람이 훨씬 나은 과제의 집합이 크다고 해요.</li><li>비유: 한 종목 기록이 깨졌다고 운동회 전체가 끝난 것은 아니에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>들쭉날쭉한 지능 (블록 7)</h3></div>
+<div class="md"><p><strong>지능은 들쭉날쭉해요 (jagged).</strong> AI는 어떤 일은 아주 잘하고, 사람이 &quot;이걸 하면 저것도 되겠지&quot;라고 생각한 옆 일은 아주 못해요.</p>
+<ul><li>그 간극의 축은 <strong>검증 가능한 과제</strong> 대 <strong>판단</strong>이에요.</li><li><strong>검증 가능.</strong> 코드, 수학 증명처럼 객관적 정답이 있고 자동 채점이 돼요. 학습 기법이 훨씬 나아요. 강화학습 체육관이나 시뮬레이션에서 수백만 번 시도하고, 정리를 풀었는지, 코드가 맞는지 자동으로 채점해요. 지도학습 라벨도 쉬워요.</li><li><strong>판단.</strong> 정답은 하나가 아니지만 좋은 답과 나쁜 답은 여러 개고, 좋은 답이 훨씬 값져요. 예: 이 컴퓨터 시스템의 아키텍처, 긴 기능 목록에서 무엇을 먼저 만들지, 마케팅 슬로건, 어느 나라에 먼저 팔지, 어느 연령대, 영업 책임자를 지금 뽑을지 여섯 달 뒤에 뽑을지.</li><li>이 축은 이과 대 문과가 아니에요. 판단의 예에 소프트웨어 아키텍처와 채용 시점이 들어 있어요. 코드를 잘 짜는 모델이 그 코드를 어느 시스템에 넣어야 하는지를 알아서 잘한다는 뜻이 아니에요.</li><li>비유: 능선이에요. 코드와 증명은 높은 봉우리, 슬로건과 채용과 아키텍처는 아직 낮은 골짜기예요.</li><li>그림: 울퉁불퉁한 능선. 봉우리에만 불이 켜져요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>판단도 늘지만, 느리고 아프다 (블록 7 뒤)</h3></div>
+<div class="md"><p>판단 과제에서도 언어모델을 더 낫게 만들 수는 있어요. 다만 일이 많아요. 프론티어 회사가 의료 진단 같은 판단 시험을 잘하려면 전문가를 많이 고용해 비싸게 라벨하고, 관련 데이터 사전학습(라이선스일 수 있음), 중간 학습, 사후학습을 섞어요.</p>
+<ul><li>강화학습 체육관도 가능하지만 보상 함수가 정확하지 않아 <strong>보상 해킹</strong>을 하거나 정렬이 안 돼요. 보상 함수를 고칠 수는 있어요. 진전은 있지만, 검증 가능 과제보다 <strong>느리고 아파요.</strong></li><li>벤치마크도 맞고 틀림이 있는 쪽이 쉬워, 사회는 대개 검증 가능 과제만 벤치해요. 리더보드는 그 칸만 밝히고, 판단 칸은 꺼져 있어요.</li><li>지난 수십 년, AI가 돌파할 때마다 사람은 다른 일까지 과대일반화했어요. IBM Watson의 Jeopardy 우승, Deep Blue가 Kasparov를 이긴 체스, AlphaGo의 바둑. 신났지만 사람이 생각한 만큼 일반화하지 않았어요.</li><li>지금 AI는 검증 가능 과제에서 놀랍고 가치 있는 진전을 하고, 판단 과제에서도 일부 진전을 해요. 그러나 간극이 크고, 많은 사람이 판단 과제의 진전을 <strong>과대평가</strong>해요. 판단 과제에는 사람의 역할이 아직 커요.</li><li>Diyi는 안심이 되고, 일반화의 지적에도 동의해요.</li><li>비유: 퀴즈 우승 트로피를 들고 &quot;그래서 옆 일도 되나?&quot;에서 멈추는 그림이에요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>판단은 배우는데, 챗봇은 학습에 나쁘다 (블록 8)</h3></div>
+<div class="md"><p>Diyi가 &quot;judgment&quot;를 붙잡아요. 사람은 코드를 배워야 나중에 좋은 코드와 설계를 판단해요. 문제를 오래 다뤄 경험을 쌓아요. 요즘 코딩 에이전트는 아이디어만 있으면 구현이 빨라, 숙제가 몇 시간이면 끝나요. 판단이 생기는 학습 과정이 바뀌어요.</p>
+<ul><li>올해 초 연구로, 학생 숙제 점수는 오르고 시험 평균은 크게 떨어진다는 말을 해요. 숙련 위축(skill atrophy). 사람의 우위가 판단이라면, <strong>생산적 마찰</strong>을 어떻게 남길까.</li><li>이 &quot;올해 초 연구&quot;의 저자·제목·표본은 말이 없어요. 1강 슬라이드의 중등 분포나 코딩 퀴즈 연구와 같은 논문인지도 이 자막만으로는 알 수 없어요. 숫자를 합치지 않아요.</li><li>Andrew는 사회가 학습에 접근하는 방식에 문제가 있고, 자신이 그 일에 동기가 크다고 해요. 아직 공개하지 않은 일이 있어요. 이어서 &quot;논쟁적으로 들릴 수 있지만, 크고 늘어나는 엄밀한 연구가 단단히 받친다&quot;고 전제하고 말해요. <strong>AI 챗봇은 학습에 끔찍하다.</strong></li><li>대학에서도 직관과 맞아요. 챗봇을 쓴 학생은 숙제 점수가 높고, 클로즈드북 기말 점수가 낮아요. 인지적 오프로딩, 챗봇에게 생각을 맡기는 일이 배우고 남는 것을 줄여요.</li><li>그가 말하는 연구 하나는 대학의 클로즈드북 수학 기말이에요. 논문 제목은 말하지 않아요. 초등·중등부터 대학까지 이런 연구가 늘고 있다고 해요. 하락 폭의 숫자는 확인되지 않은 말이라 이 노트에 적지 않았어요. 1강의 다른 수치와 합치지 마세요. 그는 이 손실이 <strong>성인 전문가</strong>에게도 세게 일어나고, 여러 해에 걸쳐 겹치면 매우 클 것이라고 믿어요.</li><li>STEM 교육은 많은 시간을 &quot;옳은 답&quot;에 써요. 그가 STEM을 좋아하는 이유이기도 해요. LeetCode를 풀면 즐거워요. 불행히 그 정답이 있는 일을 AI가 매우 잘하게 되었어요. 사람은 판단 쪽으로 옮겨야 하고, 옳은 답을 가르치던 교육이 그 모호한 답을 가르치는 일이 도전이에요.</li><li>고등교육은 선을 위한 큰 힘이에요. 그래도 초·중등 교육과 고등교육이 판단 과제를 더 가르치도록 많은 부분을 다시 짜야 해요.</li><li>챗봇이 학습에 끔찍한 이유. 챗봇은 <strong>일을 끝내도록</strong> 설계되었고, 그 용도로는 놀라워요. 그걸로 일을 끝내라. <strong>배우도록</strong> 설계된 적은 없어요. 그래서 챗봇에게 물어 받은 답을 자신은 더 이상 기억하지 못해요.</li><li>&quot;그래도 챗봇으로 배울 수 있지 않나.&quot; 이론상 가능해요. 이론상 소셜 미디어를 무한 스크롤해도 수학을 배울 수 있어요. 좋은 수학 영상이 있으니까요. 그러나 그는 누구에게도 인기 소셜 미디어를 수학 학습법으로 가리킨 적이 없어요. 사람들이 소셜 미디어를 쓰는 방식의 절대 다수가 학습에 좋지 않고, 챗봇도 그래요.</li><li>이 말은 금지가 아니에요. 끝내는 용도로는 쓰라고 해요. 배우는 경험은 따로 설계해야 해요.</li><li>비유: 계산기는 숙제를 끝내 줘요. 계산기가 교과서는 아니에요.</li><li>그림: 생각 말풍선이 사람 머리에서 챗봇으로 이사해요. 옆에는 무한 스크롤과, 그 안에 묻힌 수학 영상 하나.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>배우라고 만든 시스템 (블록 9)</h3></div>
+<div class="md"><p>그를 흥분시키는 일. <strong>LearnVector</strong>라는 팀이, 일을 끝내기만 하는 AI가 아니라 배우게 하는 새 세대의 학습 경험을 만들려 애써요. 몇 주 또는 몇 달 안에 더 말하겠다고 해요. Coursera 등이 해 온 <strong>일대다</strong>가 아니라, 훨씬 개인화된 <strong>일대일</strong>을 설계할 수 있게 되었어요. 희망은 있지만 할 일이 많아요.</p>
+<ul><li>철자, 공개 여부, 팀 구성, 제품의 세부는 이 자막 밖을 확인하지 않았어요. 그 자신이 세부를 아직 공개 논의하지 않았다고 해요. 이 노트는 &quot;일을 끝내는 AI와 배우게 하는 AI는 따로 설계한다&quot;는 주장까지만 적어요.</li><li>비유: 일대다 강의실이 접혀, 학습자 옆의 책상 하나가 돼요.</li><li>그림: 큰 강의실이 한 사람 책상으로 접히는 간단한 도식. 제품 화면은 없어요.</li></ul></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>목적을 세 갈래로 (블록 10)</h3></div>
+<div class="md"><p>Diyi가 묶어요. 예전 생각은 &quot;AI가 일을 끝내 주게 하자&quot;였어요. 지금은 배우게 하는 AI, AI가 만든 것을 사람이 이해하게 돕는 AI도 차원이에요. 생성되는 해는 사람이 소화할 수 있는 양을 넘어요. 감독, 이해, 가르침, 협업은 과거에 잘 정의되지 않았고, 중요해질 차원이에요.</p>
+<ul><li>이 블록은 Andrew의 긴 답이 아니라, 다음 질문으로 가는 다리예요. 다음 편(Z42)이 코드를 아직 쓰고 아직 보느냐예요.</li><li>목적 세 장: 끝내기, 배우기, 사람이 결과를 이해하게 하기.</li></ul></div></li></ol>
+</section>
+<section class="sec sec-map" id="원본-슬라이드-지도" aria-labelledby="원본-슬라이드-지도-h">
+  <h2 id="원본-슬라이드-지도-h"><span class="sec-icon" aria-hidden="true">▦</span>원본 슬라이드 지도</h2>
+  <div class="md"><p>슬라이드는 없어요. 대화 블록이에요.</p>
+<div class="table-scroll"><table><thead><tr><th>블록</th><th>시각</th><th>한 줄 요약</th><th>이 세션에서</th></tr></thead><tbody><tr><td>7</td><td>14:23</td><td>들쭉날쭉한 지능. 검증 가능 대 판단. 과대일반화의 역사</td><td>핵심 1–3</td></tr><tr><td>8</td><td>20:41</td><td>판단은 경험으로 배운다. 챗봇은 끝내라고 만들어졌다</td><td>핵심 4</td></tr><tr><td>9</td><td>26:54</td><td>LearnVector. 일대일. 세부는 비공개</td><td>핵심 5</td></tr><tr><td>10</td><td>27:41</td><td>Diyi가 목적을 세 갈래로 묶는다</td><td>핵심 6</td></tr><tr><td>11–</td><td>28:37–</td><td>코드를 아직 쓰고 리뷰하나</td><td>Z42</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quotes" id="교수-강의에서-건질-말" aria-labelledby="교수-강의에서-건질-말-h">
+  <h2 id="교수-강의에서-건질-말-h"><span class="sec-icon" aria-hidden="true">❝</span>교수 강의에서 건질 말</h2>
+  <div class="md"><ul><li><a href="https://youtu.be/aDHf1r6ZZRA?t=927" target="_blank" rel="noopener noreferrer">▶ 15:27</a> 취업 불안은 실재한다. 컴퓨터 전공만의 일이 아니다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=953" target="_blank" rel="noopener noreferrer">▶ 15:53</a> 사람이 오랫동안 더 나은 과제의 집합이 크다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=962" target="_blank" rel="noopener noreferrer">▶ 16:02</a> 지능은 들쭉날쭉하다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=981" target="_blank" rel="noopener noreferrer">▶ 16:21</a> 간극의 축은 검증 가능한 과제와 판단. 사람들이 아는 것보다 크다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1002" target="_blank" rel="noopener noreferrer">▶ 16:42</a> 검증 가능 쪽은 강화학습 체육관에서 수백만 번, 자동 채점.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1052" target="_blank" rel="noopener noreferrer">▶ 17:32</a> 판단의 예: 아키텍처, 기능 우선순위.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1066" target="_blank" rel="noopener noreferrer">▶ 17:46</a> 슬로건, 첫 나라, 연령, 영업 책임자를 언제 뽑을지.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1129" target="_blank" rel="noopener noreferrer">▶ 18:49</a> 판단의 보상 함수는 해킹되기 쉽다. 고칠 수는 있다. 느리고 아프다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1162" target="_blank" rel="noopener noreferrer">▶ 19:22</a> Watson, AlphaGo, Deep Blue 이후 사람은 다른 일까지 과대일반화했다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1214" target="_blank" rel="noopener noreferrer">▶ 20:14</a> 판단 과제의 진전을 과대평가한다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1329" target="_blank" rel="noopener noreferrer">▶ 22:09</a> Diyi: 숙련 위축, 생산적 마찰.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1380" target="_blank" rel="noopener noreferrer">▶ 23:00</a> &quot;AI chatbots are terrible for learning.&quot;</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1399" target="_blank" rel="noopener noreferrer">▶ 23:19</a> 인지적 오프로딩은 배우고 남는 것을 줄인다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1495" target="_blank" rel="noopener noreferrer">▶ 24:55</a> LeetCode의 즐거움. 그 정답 있는 일을 AI가 잘하게 되었다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1551" target="_blank" rel="noopener noreferrer">▶ 25:51</a> 챗봇은 일을 끝내라고 만들어졌다. 배우라고 만들어진 적은 없다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1587" target="_blank" rel="noopener noreferrer">▶ 26:27</a> 소셜 미디어로 수학을 배우라고 가리킨 적은 없다.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1640" target="_blank" rel="noopener noreferrer">▶ 27:20</a> 일대다와 일대일. 세부는 아직.</li><li><a href="https://youtu.be/aDHf1r6ZZRA?t=1661" target="_blank" rel="noopener noreferrer">▶ 27:41</a> Diyi: 끝내기, 배우기, 사람이 이해하게 하기.</li></ul></div>
+</section>
+<section class="sec sec-terms" id="용어-사전" aria-labelledby="용어-사전-h">
+  <h2 id="용어-사전-h"><span class="sec-icon" aria-hidden="true">Aa</span>용어 사전</h2>
+  <div class="md"><div class="table-scroll"><table><thead><tr><th>용어</th><th>풀이</th></tr></thead><tbody><tr><td>들쭉날쭉한 지능(jagged intelligence)</td><td>한 가지를 잘한다고 옆 일도 잘하게 되지 않음</td></tr><tr><td>검증 가능한 과제</td><td>객관적 정답이 있어 자동 채점되는 일. 코드, 수학 증명</td></tr><tr><td>판단 과제</td><td>정답은 하나가 아니지만 좋은 답과 나쁜 답이 갈리는 일. 아키텍처, 우선순위, 슬로건, 채용 시점</td></tr><tr><td>보상 해킹</td><td>보상 함수가 부정확할 때 점수를 속이는 쪽으로 가는 일</td></tr><tr><td>과대일반화</td><td>퀴즈·체스·바둑의 돌파에서 다른 능력까지 똑똑해졌다고 읽던 버릇</td></tr><tr><td>숙련 위축(skill atrophy)</td><td>Diyi가 숙제 상승·시험 하락에 붙인 말</td></tr><tr><td>생산적 마찰</td><td>배우기 위해 일부러 남기는 마찰. Diyi의 질문</td></tr><tr><td>인지적 오프로딩</td><td>챗봇에게 생각을 맡기는 일. 배우고 남는 것이 줄어든다는 그의 설명</td></tr><tr><td>LearnVector</td><td>일을 끝내는 AI가 아니라 배우게 하는 일대일을 만든다는 팀. 세부는 비공개</td></tr><tr><td>일대다 / 일대일</td><td>많은 학생에게 같은 강의를 주는 방식과, 학습자 옆에 머무는 방식</td></tr></tbody></table></div></div>
+</section>
+<section class="sec sec-quiz" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">8문항 · 먼저 답을 정한 뒤 <b>정답과 해설</b>을 펼쳐 보세요.</p>
+<div class="md"><p><strong>1. (객관식)</strong> 이 대화에서 &quot;검증 가능한 과제&quot;의 예로 가장 가까운 것은?<br>(a) 마케팅 슬로건 (b) 영업 책임자를 언제 뽑을지 (c) 코드가 맞는가, 정리가 풀렸는가 (d) 어느 나라에 먼저 팔지</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(c). (a)(b)(d)는 판단 과제의 예예요. 블록 7.</p></div></details>
+<p><strong>2. (객관식)</strong> 들쭉날쭉한 지능이 말하는 것은?<br>(a) 모델마다 지능 지수가 조금씩 다르다 (b) 한 일을 잘해도 사람이 기대한 옆 일은 못할 수 있다 (c) 사람은 모든 판단에서 AI보다 느리다 (d) 벤치마크가 높으면 판단도 같이 올랐다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 7. (d)는 그가 경고하는 과대일반화예요.</p></div></details>
+<p><strong>3. (객관식)</strong> 판단 과제에서 강화학습이 검증 가능 과제보다 느리다고 한 이유에 가장 가까운 것은?<br>(a) 판단에는 데이터가 전혀 없다 (b) 전문가 라벨이 비싸고, 보상 함수가 부정확하면 보상 해킹이 난다 (c) 판단은 자동 채점이 더 쉽다 (d) 벤치마크가 판단만 재기 때문이다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 7. 벤치마크는 오히려 검증 가능 쪽을 재기 쉬워 판단이 과대평가된다고 해요.</p></div></details>
+<p><strong>4. (객관식)</strong> Watson, Deep Blue, AlphaGo를 그가 든 이유는?<br>(a) 그 시스템들이 판단 과제를 이미 풀었다 (b) 한 경기 우승 뒤에 사람이 다른 능력까지 과대일반화했다 (c) 그 시스템들이 실패해서 에이전트는 불가능하다 (d) 취업 시장이 그때 닫혔다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 7 [19:22]. 신났지만 일반화는 약했어요.</p></div></details>
+<p><strong>5. (객관식)</strong> &quot;AI 챗봇은 학습에 끔찍하다&quot;의 이유로 그가 든 설계 차이는?<br>(a) 챗봇은 일을 끝내도록 만들어졌고, 배우도록 만들어진 적은 없다 (b) 챗봇은 수학을 못 한다 (c) 대학에서는 효과가 없고 학교에서만 나쁘다 (d) 오픈 웨이트라서 그렇다</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(a). 블록 8. 소셜 미디어 비유가 같은 구조예요. 끝내는 용도로는 쓰라고 해요.</p></div></details>
+<p><strong>6. (객관식)</strong> LearnVector에 대해 이 대화가 실제로 말한 것은?<br>(a) 공개된 제품의 가격과 커리큘럼 (b) 일대다가 아니라 일대일을 설계할 수 있게 되었고, 세부는 아직이다 (c) 챗봇 금지가 교육 정책의 정답이다 (d) 코세라를 닫는다는 발표</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>(b). 블록 9. 철자·팀·제품 세부는 확인하지 않았고, 그도 아직 공개 논의하지 않았다고 해요.</p></div></details>
+<p><strong>7. (서술)</strong> 들쭉날쭉한 지능을, 벤치마크가 검증 가능 과제에 치우치는 이유와 연결하세요. Watson 또는 Deep Blue 중 하나를 쓰세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>AI는 어떤 일은 잘하고 옆 일은 못해요. 자동 채점이 되는 일은 강화학습으로 수백만 번 돌리기 쉽고 벤치마크도 쉬워요. 그래서 사회는 그 점수에서 판단 과제까지 과대일반화해요. Watson이 Jeopardy를 이겼을 때, 또는 Deep Blue가 체스를 이겼을 때, 사람은 다른 일까지 똑똑해졌다고 기대했지만 일반화는 약했어요.</p></div></details>
+<p><strong>8. (서술)</strong> 챗봇으로 배우지 말라는 말이 왜 금지가 아닌지, 소셜 미디어 비유로 적으세요.</p>
+<details class="ans big"><summary>정답과 해설</summary><div class="md"><p>챗봇은 일을 끝내라고 만들어졌고 그 용도로는 쓰라고 해요. 배우라고 만들어진 적은 없어요. 소셜 미디어에도 좋은 수학 영상이 있지만, 그는 그것을 수학 교과서로 지정하지 않아요. 사람들이 실제로 쓰는 방식이 학습에 좋지 않기 때문이에요. 배우는 시스템은 LearnVector처럼 따로 설계해야 한다는 주장이에요.</p></div></details></div>
+</section>
+<section class="sec sec-reading" id="읽기-자료-안내" aria-labelledby="읽기-자료-안내-h">
+  <h2 id="읽기-자료-안내-h"><span class="sec-icon" aria-hidden="true">▤</span>읽기 자료 안내</h2>
+  <div class="md"><ul><li>이 시간의 코스 페이지 칸에는 필수 읽기가 없어요.</li><li>클로즈드북 시험이 낮아진다는 연구는 제목·저자·연도·표본이 말 안에 없어요. 원문을 찾지 말고, 1강에서 본 분포와 같은 논문이라고 단정하지 마세요.</li><li>왜 다음 편을 보나: 판단이 사람의 자리라면, 코드를 손으로 치는 일과 눈으로 보는 일은 어떻게 되는지 Z42에서 갈려요.</li></ul></div>
+</section>
+<section class="sec sec-field" id="fde-실무-관점" aria-labelledby="fde-실무-관점-h">
+  <h2 id="fde-실무-관점-h"><span class="sec-icon" aria-hidden="true">→</span>FDE·실무 관점</h2>
+  <div class="md"><ul><li>고객에게 코딩 벤치마크 상승을 보여 주며 &quot;판단 업무도 곧 자동화된다&quot;고 말하지 마세요. 그가 경고한 과대일반화예요. 파일럿 범위를 검증 가능한 단계(분류, 추출, 테스트가 있는 수정)와 판단 단계(우선순위, 문안, 아키텍처)로 나누고, 후자는 사람 결재를 남기세요.</li><li>보상 함수가 대략이면 에이전트는 점수를 속이는 쪽으로 갈 수 있어요. 의료·심사·고객 응대처럼 좋은 답이 여러 개인 일은, 자동 점수만으로 학습시키지 말고 전문가 표본을 남기세요.</li><li>사내 교육에서 챗봇에게 교재를 대신시키지 마세요. 일을 끝내는 도우미와, 배우게 하는 연습은 다른 제품이에요. 생산적 마찰은 검토 질문, 빈칸, 다음 날의 짧은 확인처럼 일부러 설계해요.</li><li>Diyi의 세 목적(끝내기, 배우기, 이해)은 제안서의 성공 기준 세 줄로 바로 쓸 수 있어요. 생성량만 성공으로 두지 마세요.</li></ul></div>
+</section>
+<section class="sec sec-next" id="다음-세션-예고" aria-labelledby="다음-세션-예고-h">
+  <h2 id="다음-세션-예고-h"><span class="sec-icon" aria-hidden="true">»</span>다음 세션 예고</h2>
+  <div class="md"><p>Z42 &quot;누가 코드를 보고, 누가 판단하나&quot;에서는 같은 대화의 뒷부분이에요. 손으로 치는 코드와 눈으로 보는 리뷰를 그가 왜 내려놓았는지, 신뢰는 어디로 옮기는지, 이해 없이 시키면 무슨 일이 나는지, 그리고 청중 질문 넷을 골라 봐요.</p></div>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="Z41"><span class="box" aria-hidden="true"></span><span><b>Z41 마쳤어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/cs329z/z40-two-speeds" target="_top" class="nv nv-prev"><span class="nv-dir">← 이전 세션</span><span class="nv-id">Z40</span><span class="nv-t">80%는 빠르고, 그다음 1%가 일이다</span></a><a href="/t/cs329z/z42-who-reviews-who-judges" target="_top" class="nv nv-next"><span class="nv-dir">다음 세션 →</span><span class="nv-id">Z42</span><span class="nv-t">누가 코드를 보고, 누가 판단하나</span></a></div>
+    <div class="lecture-box"><h2><span class="mono">L14</span> Fireside Chat: Andrew Ng</h2><ol class="sess-list"><li class=""><a href="/t/cs329z/z40-two-speeds" target="_top"><span class="mono">Z40</span><span class="tt">80%는 빠르고, 그다음 1%가 일이다</span><span class="done-mark" data-done-mark="Z40" aria-hidden="true"></span></a></li><li class="now" aria-current="page"><a href="/t/cs329z/z41-verifiable-vs-judgment" target="_top"><span class="mono">Z41</span><span class="tt">정답이 있는 일과 판단이 필요한 일</span><span class="done-mark" data-done-mark="Z41" aria-hidden="true"></span></a></li><li class=""><a href="/t/cs329z/z42-who-reviews-who-judges" target="_top"><span class="mono">Z42</span><span class="tt">누가 코드를 보고, 누가 판단하나</span><span class="done-mark" data-done-mark="Z42" aria-hidden="true"></span></a></li></ol><a href="/t/cs329z/0000-course-home" target="_top" class="to-home">전체 51세션 목차 보기 →</a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>강의 영상: <a href="https://youtu.be/aDHf1r6ZZRA" target="_blank" rel="noopener noreferrer">https://youtu.be/aDHf1r6ZZRA</a> (이 세션 14:23–28:35)</li><li>슬라이드: 없음</li><li>확인하지 않고 본문 숫자로 넣지 않은 것: 클로즈드북 수학 기말의 하락 폭, 그 논문의 저자·제목·표본, &quot;MyOpenMath&quot;가 어느 시험인지, LearnVector의 공개 세부와 팀 구성. 하락 폭은 1강의 다른 연구와 합치지 않았어요. 성인 전문가에게도 손실이 겹친다는 문장은 그의 믿음으로만 적었어요.</li></ul></div></div>
+    <p class="disc"><b>비공식 한국어 학습 자료</b> · 원본: <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener noreferrer">Stanford CS329Z</a></p>
+    <p class="disc-sub">개인 학습을 위해 원본 슬라이드와 강의 영상을 우리말로 정리한 노트예요. 스탠퍼드 대학교나 강사진이 만들거나 검토한 자료가 아니고, 사실의 기준은 언제나 원본이에요. 그림은 새로 그리며 원본 이미지·로고는 쓰지 않아요.</p>
+    <p class="foot-brand"><a href="/t/cs329z/0000-course-home" target="_top">CS329Z 한국어 스터디</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+
+<script src="cs329z.js"></script>
+</body>
+</html>
