@@ -71,8 +71,10 @@ scripts/sync-fde.mjs             # Claude FDE 스터디 노트(Markdown) -> publ
 claude-fde-course/               # Claude FDE 스터디 원본 스냅샷·설정 (README에 동기화 절차)
 scripts/sync-cs329z.mjs          # Stanford CS329Z 한국어 스터디 노트 -> public/lessons/cs329z/*.html
 scripts/sync-cs329z-slides.mjs   # CS329Z 슬라이드 묶음 -> public/slides/cs329z/ (npm run cs329z:slides)
-scripts/lib/study-md.mjs         # FDE·CS329Z가 함께 쓰는 노트용 Markdown 변환기
+scripts/lib/study-md.mjs         # FDE·CS329Z·X 글 노트가 함께 쓰는 노트용 Markdown 변환기
 cs329z-course/                   # CS329Z 스터디 원본 스냅샷·설정·테마 (README에 동기화 절차)
+scripts/render-x-reading.mjs     # X에서 고른 글 노트 -> public/lessons/x-reading/*.html (npm run xread:render)
+x-reading-course/                # X에서 고른 글 원본 노트·묶음 이름·테마 (README에 글 추가 방법)
 src/                             # Vite + React 프론트엔드
 ```
 

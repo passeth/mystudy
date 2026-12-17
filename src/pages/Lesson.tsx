@@ -2,6 +2,17 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useManifest, findTopic } from "../lib/manifest";
 
+/**
+ * "X에서 고른 글" 목록에서만 써요. 줄이 나뉘면 어색한 띄어쓰기를 붙여요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에), 매인 낱말 앞(쉬는 동안).
+ * scripts/render-x-reading.mjs 의 glue 와 같은 규칙이에요.
+ */
+function keepTogether(title: string): string {
+  const words = title.replace(/'[^']{1,10}'/g, (m) => m.replace(/ /g, "\u00a0")).split(" ");
+  return words
+    .map((w, i) => w + (i === words.length - 1 ? "" : /^[가-힣]$/.test(w) || /^(동안|때|것|법)$/.test(words[i + 1]) ? "\u00a0" : " "))
+    .join("");
+}
+
 type ShareStatus = "idle" | "copied" | "shared" | "failed";
 
 export default function Lesson() {
@@ -146,6 +157,7 @@ export default function Lesson() {
         <aside
           className="lesson-sidebar"
           id="lesson-topic-list"
+          data-topic={currentTopic.id}
           aria-label={`${currentTopic.title} 레슨 목록`}
         >
           <div className="lesson-sidebar-head">
@@ -164,7 +176,7 @@ export default function Lesson() {
                 onClick={() => setSidebarOpen(false)}
               >
                 <span>{String(itemIndex + 1).padStart(2, "0")}</span>
-                <strong>{item.title}</strong>
+                <strong>{currentTopic.id === "x-reading" ? keepTogether(item.title) : item.title}</strong>
               </Link>
             ))}
           </nav>
@@ -174,7 +186,7 @@ export default function Lesson() {
           className="viewer-frame"
           src={`/${currentLesson.file}`}
           title={currentLesson.title}
-          sandbox="allow-same-origin allow-popups allow-scripts allow-top-navigation-by-user-activation"
+          sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-scripts allow-top-navigation-by-user-activation"
         />
       </div>
     </div>

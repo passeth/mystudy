@@ -11,8 +11,9 @@
     "cs329z:sync": "node scripts/sync-cs329z.mjs",
     "cs329z:render": "node scripts/sync-cs329z.mjs --render-only",
     "cs329z:slides": "node scripts/sync-cs329z-slides.mjs",
-    "dev": "npm run gen-manifest && vite",
-    "prebuild": "node scripts/gen-manifest.mjs",
+    "xread:render": "node scripts/render-x-reading.mjs",
+    "dev": "npm run xread:render && npm run gen-manifest && vite",
+    "prebuild": "node scripts/render-x-reading.mjs && node scripts/gen-manifest.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
