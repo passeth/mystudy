@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T11:03:34.037Z",
+  "generatedAt": "2026-12-17T12:13:48.264Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1340,6 +1340,52 @@
           "title": "Z51 · 담합·오용, 그리고 설계로 막기",
           "subtitle": "Stanford CS329Z 한국어 스터디 Z51 — L17 Agent Safety & Guardrails. 비공식 학습 노트.",
           "file": "lessons/cs329z/z51-collusion-defenses.html"
+        }
+      ]
+    },
+    {
+      "id": "x-reading",
+      "title": "X에서 고른 글",
+      "subtitle": "저장해 둔 X 글을 끝까지 읽고 원문과 1차 자료로 확인해 우리말로 정리한 읽기 노트 — 핵심 정리, 사실과 주장 구분, 확인 문제",
+      "color": "mint",
+      "order": 13,
+      "home": "0000-home",
+      "lessons": [
+        {
+          "id": "0000-home",
+          "title": "X에서 고른 글 · 전체 목록",
+          "subtitle": "X에서 저장한 글을 원문과 1차 자료로 확인해 우리말로 정리한 읽기 노트",
+          "file": "lessons/x-reading/0000-home.html"
+        },
+        {
+          "id": "a01-graph-engineering-book",
+          "title": "A1 · 아는 것도 할 일도 그래프로 그려 보기",
+          "subtitle": "지식 그래프(무엇을 아는가)와 에이전트 그래프(무엇을 하는가)를 함께 다룬 453쪽 무료 책이에요. 낱말은 질문에서 거꾸로 뽑고, 일의 순서는 실패했을 때 무엇을 버리는지 보고 정해요.",
+          "file": "lessons/x-reading/a01-graph-engineering-book.html"
+        },
+        {
+          "id": "a02-semantica-decision-records",
+          "title": "A2 · AI의 판단에 '왜'를 남기는 도구, Semantica",
+          "subtitle": "AI가 내린 결정을 이유, 출처, 앞뒤 관계와 함께 그래프로 남기는 오픈소스예요. 도구를 쓰지 않더라도 결정을 어떻게 기록할지 배울 수 있어요.",
+          "file": "lessons/x-reading/a02-semantica-decision-records.html"
+        },
+        {
+          "id": "a03-cerebras-knowledge-base",
+          "title": "A3 · 회사 지식을 한 번에 찾게 만든 방법",
+          "subtitle": "Cerebras가 사내 지식 저장소를 만든 기록이에요. 자료는 원래 있던 곳에서 가져와 표 하나에 모으고, 여러 검색 방법의 순위를 합쳐서 답을 찾아요.",
+          "file": "lessons/x-reading/a03-cerebras-knowledge-base.html"
+        },
+        {
+          "id": "a04-ai-fluency-small-business",
+          "title": "A4 · 작은 사업체를 위한 앤트로픽 무료 강의, 4D로 일 나누기",
+          "subtitle": "AI에게 맡길지 정하고(위임), 잘 설명하고, 결과를 가려내고, 끝까지 책임지는 네 가지 습관을 배우는 무료 강의예요. 강의에 나온 연습을 바로 해 볼 수 있게 정리했어요.",
+          "file": "lessons/x-reading/a04-ai-fluency-small-business.html"
+        },
+        {
+          "id": "a05-finding-unknowns",
+          "title": "A5 · AI에게 일을 맡기기 전에 '모르는 것'부터 찾기",
+          "subtitle": "AI가 엉뚱한 결과를 내는 까닭은 내가 말하지 않은 빈칸을 AI가 짐작으로 채우기 때문이에요. 일하기 전, 하는 동안, 끝난 뒤에 빈칸을 찾는 여덟 가지 방법을 정리했어요.",
+          "file": "lessons/x-reading/a05-finding-unknowns.html"
         }
       ]
     }

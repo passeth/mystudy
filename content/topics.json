@@ -83,5 +83,13 @@
     "color": "mint",
     "order": 12,
     "home": "0000-course-home"
+  },
+  {
+    "id": "x-reading",
+    "title": "X에서 고른 글",
+    "subtitle": "저장해 둔 X 글을 끝까지 읽고 원문과 1차 자료로 확인해 우리말로 정리한 읽기 노트 — 핵심 정리, 사실과 주장 구분, 확인 문제",
+    "color": "mint",
+    "order": 13,
+    "home": "0000-home"
   }
 ]

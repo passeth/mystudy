@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="지식 그래프(무엇을 아는가)와 에이전트 그래프(무엇을 하는가)를 함께 다룬 453쪽 무료 책이에요. 낱말은 질문에서 거꾸로 뽑고, 일의 순서는 실패했을 때 무엇을 버리는지 보고 정해요.">
+<meta name="color-scheme" content="light">
+<title>A1 · 아는 것도 할 일도 그래프로 그려 보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../cs329z/cs329z.css">
+<link rel="stylesheet" href="x-reading.css">
+</head>
+<body>
+<!-- 자동 생성 파일: scripts/render-x-reading.mjs 가 만들어요. x-reading-course/ 의 노트를 고친 뒤 npm run build 하세요. -->
+<header class="topbar">
+  <div class="wrap">
+    <a href="/t/x-reading/0000-home" target="_top" class="tb-brand"><span class="tb-dot" aria-hidden="true"></span><span class="tb-name">X에서 고른 글</span></a>
+    <span class="tb-flag">읽기 노트</span>
+    <span class="tb-right"><span class="mono">A1</span></span>
+  </div>
+</header>
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker"><span>묶음 A</span><span>온톨로지·지식·생각하는 법</span></p>
+    <div class="hero-row">
+      <span class="hero-num" aria-hidden="true">A1</span>
+      <div>
+        <h1>아는 것도 할 일도 그래프로 그려 보기</h1>
+        <p class="hero-meta"><span>리프 메타 (@leafmeta)</span><i aria-hidden="true">·</i><span>2026년 8월 2일 글</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="waves" aria-hidden="true"></div>
+</section>
+<section class="stage" aria-label="원문과 1차 자료">
+  <div class="wrap">
+    <div class="src-row"><a href="https://x.com/leafmeta/status/2083768641145938336" target="_blank" rel="noopener noreferrer" class="src-chip is-origin"><b>원문 글</b><span>X @leafmeta</span></a><a href="https://github.com/leaf-kit/book-graph-engineering" target="_blank" rel="noopener noreferrer" class="src-chip"><b>책 저장소와 목차</b><span>확인한 1차 자료</span></a><a href="https://github.com/leaf-kit/book-graph-engineering/releases/tag/v2026.08.02" target="_blank" rel="noopener noreferrer" class="src-chip"><b>책 PDF가 있는 릴리스</b><span>확인한 1차 자료</span></a><a href="https://github.com/leaf-kit/book-graph-engineering/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="src-chip"><b>라이선스 (CC BY 4.0)</b><span>확인한 1차 자료</span></a></div>
+  </div>
+</section>
+<nav class="jump" aria-label="이 글의 차례"><div class="wrap"><a href="#읽은-범위">읽은 범위</a><a href="#왜-배울-만한가">왜 배울 만한가</a><a href="#핵심-정리">핵심 정리</a><a href="#써먹어-보기">써먹어 보기</a><a href="#사실과-주장">사실과 주장</a><a href="#확인-문제">확인 문제</a></div></nav>
+<main class="note">
+  <div class="wrap">
+    <div class="lede md"><p>글쓴이가 직접 쓴 책 『그래프 엔지니어링』을 무료로 공개하며 올린 글이에요. 책은 <strong>무엇을 아는가</strong>와 <strong>무엇을 하는가</strong>를 둘 다 점과 선으로 그려 보자고 말해요.</p></div>
+    <p class="legend"><b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 1차 자료로 확인하지 못한 글쓴이의 말이에요. 자료는 2026년 12월 17일에 확인했어요.</p>
+    <section class="sec" id="읽은-범위" aria-labelledby="읽은-범위-h">
+  <h2 id="읽은-범위-h"><span class="sec-icon" aria-hidden="true">▤</span>읽은 범위</h2>
+  <div class="md boxed"><p>책 전체를 읽지는 않았어요. 아래 부분만 읽었고, 이 노트의 정리도 여기에서만 가져왔어요.</p>
+<ul><li><strong>차례 전체</strong>와 저장소 소개 글, 라이선스</li><li><strong>서문</strong> (xiii~xvii쪽)</li><li><strong>12장</strong> 온톨로지를 3주 만에 갈아엎은 이야기 (117~125쪽)</li><li><strong>18장</strong> 체인은 어디서 부러지는가 (179~188쪽)</li><li><strong>35장</strong> 3년 뒤 틀렸을 가능성이 가장 큰 주장 5개 (385~396쪽)</li></ul>
+<p>나머지 31개 장과 부록은 제목만 봤기 때문에 내용을 요약하지 않았어요. 예제 코드도 실행하지 않았어요.</p></div>
+</section>
+<section class="sec" id="왜-배울-만한가" aria-labelledby="왜-배울-만한가-h">
+  <h2 id="왜-배울-만한가-h"><span class="sec-icon" aria-hidden="true">◎</span>왜 배울 만한가</h2>
+  <div class="md boxed"><ul><li><strong>정리하다가 지치는 일</strong>을 줄여 줘요. 자료를 분류할 때 어디까지 나눠야 끝나는지 정하는 방법이 나와요.</li><li><strong>AI에게 여러 단계 일을 맡길 때</strong> 어디서 자주 멈추는지, 멈추면 무엇을 잃는지 그림으로 볼 수 있어요.</li><li>글쓴이가 <strong>자기 주장이 틀리는 조건</strong>을 먼저 적어 뒀어요. 자신 있게 말하는 글을 읽을 때 쓸 좋은 잣대예요.</li></ul></div>
+</section>
+<section class="sec" id="핵심-정리" aria-labelledby="핵심-정리-h">
+  <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
+  
+<ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>그래프는 점과 선으로 관계를 적는 방법이에요</h3></div>
+<div class="md"><p>여기서 <strong>그래프</strong>는 막대그래프가 아니라, 점(노드)과 점을 잇는 선(엣지)으로 그린 그림이에요. 책은 이 그림을 두 군데에 써요.</p>
+<div class="table-scroll"><table><thead><tr><th>이름</th><th>묻는 것</th><th>예</th></tr></thead><tbody><tr><td>지식 그래프</td><td>무엇을 아는가</td><td>민지 → 이끈다 → 포장팀</td></tr><tr><td>에이전트 그래프</td><td>무엇을 하는가</td><td>자료 찾기 → 요약 → 검토 → (부족하면 다시 요약)</td></tr></tbody></table></div>
+<p><strong>에이전트</strong>는 목표를 받으면 도구를 쓰면서 여러 단계를 스스로 이어 가는 AI를 말해요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">02</span><h3>낱말 약속은 질문 다섯 개에서 거꾸로 뽑아요</h3></div>
+<div class="md"><p><strong>온톨로지</strong>는 우리 일에서 쓰는 개념과 관계에 이름을 붙여 둔 약속이에요. 어렵게 들리지만 책은 &quot;어휘 정하기&quot;라고 불러도 된다고 해요.</p>
+<p>큰 개념부터 차례로 쪼개면 언제 끝났는지 알 수 없어요. 그래서 답하고 싶은 질문을 먼저 적고, 그 문장에 나온 낱말만 정해요. &quot;부품 X를 쓴 제품 중 리콜된 것은?&quot;이라는 질문에서는 부품, 제품, 사용, 리콜이 나와요. 적어 둔 질문에 모두 답할 수 있으면 끝이에요.</p>
+<p><span class="claim"><b class="claim-tag">글쓴이 주장</b> 이렇게 바꿔서 214개였던 분류를 18개로 줄였고, 고치는 데 3주가 걸렸다고 해요.</span></p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">03</span><h3>나눌지 말지는 &quot;따로 적을 정보가 있나&quot;로 정해요</h3></div>
+<div class="md"><p>볼트와 너트가 다른 물건이라고 해서 꼭 다른 분류로 만들 필요는 없어요. 볼트에만 적는 정보가 있고 그 정보로 자주 찾는다면 나누고, 아니면 &quot;종류&quot; 칸 하나로 충분해요.</p>
+<p>규칙을 문서에만 적고 검사하지 않는 것도 조심해야 해요. 사람들이 문서를 믿고 실제와 다른 기대를 하게 되기 때문이에요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">04</span><h3>한 줄로 이은 일은 중간에 멈추면 앞의 결과도 버려요</h3></div>
+<div class="md"><p>단계를 한 줄로 이어 놓은 방식을 <strong>체인</strong>이라고 불러요. 세 번째 단계에서 실패해 처음부터 다시 하면, 잘 끝난 첫째와 둘째 결과까지 버리게 돼요.</p>
+<p><strong>상태 그래프</strong>는 단계마다 결과를 저장해 두는 방식이에요. 실패한 단계만 다시 하거나 앞 단계로 되돌아갈 수 있어요. 이때 줄어드는 것은 <strong>실패하는 횟수가 아니라 실패했을 때 드는 값</strong>이에요.</p>
+<p><span class="claim"><b class="claim-tag">글쓴이 주장</b> 글쓴이의 사례에서는 평균 시간이 96초에서 74초로 줄었지만, 셋째 단계의 실패율 18%는 그대로였다고 해요.</span></p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">05</span><h3>&quot;세 번까지만&quot;은 부탁이 아니라 숫자로 적어요</h3></div>
+<div class="md"><p>AI에게 글로 &quot;세 번까지만 해 봐&quot;라고 쓰면 부탁이에요. 몇 번 했는지 세는 칸을 두고 프로그램이 멈추게 하면 약속이 돼요. 책의 기준은 간단해요. 맞고 틀림을 시험할 수 있는 조건은 코드로 정하고, 애매한 판단만 AI에게 맡겨요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">06</span><h3>대부분은 그래프까지 필요 없어요</h3></div>
+<div class="md"><p>글쓴이는 그래프가 지나친 경우를 묻고 &quot;대부분의 경우&quot;라고 스스로 답해요. 단계가 두세 개이고 실패가 드물면 한 줄로 이은 방식이 더 싸요.</p>
+<p>비용도 늘어요. 앤트로픽은 자기 데이터에서 에이전트가 일반 채팅의 약 4배, 여러 에이전트를 함께 쓰는 방식은 약 15배의 토큰을 쓴다고 밝혔어요. <strong>토큰</strong>은 AI가 글을 읽고 쓸 때 세는 단위이고, 요금도 보통 이것으로 매겨요.</p></div></li>
+<li class="card"><div class="card-head"><span class="card-num">07</span><h3>틀릴 조건을 함께 적어야 주장이에요</h3></div>
+<div class="md"><p>35장에서 글쓴이는 자기 주장 다섯 개를 골라 &quot;무엇이 참이면 내가 틀리는지&quot;를 적었어요. 다섯 개에 매긴 확신은 평균 46%예요. &quot;에이전트 그래프 엔지니어링&quot;이라는 말이 자리 잡을 거라는 확신은 20%뿐이에요.</p>
+<p>틀릴 조건을 적을 수 없는 문장은 주장이 아니라 의견으로 보자는 것이 이 장의 규칙이에요.</p></div></li></ol>
+</section>
+<section class="sec" id="써먹어-보기" aria-labelledby="써먹어-보기-h">
+  <h2 id="써먹어-보기-h"><span class="sec-icon" aria-hidden="true">→</span>써먹어 보기</h2>
+  <div class="md boxed"><ol><li>요즘 정리하고 싶은 자료를 하나 떠올리고, 그 자료로 <strong>답하고 싶은 질문 다섯 개</strong>를 문장으로 적어요.</li><li>문장에 나온 낱말에 동그라미를 쳐요. 처음에는 그 낱말만 분류로 써요.</li><li>자주 하는 일 하나를 네모 서너 개로 그려요. 네모마다 &quot;실패하면 어디로 돌아가나&quot;와 &quot;몇 번까지 다시 하나&quot;를 적어요.</li></ol></div>
+</section>
+<section class="sec" id="사실과-주장" aria-labelledby="사실과-주장-h">
+  <h2 id="사실과-주장-h"><span class="sec-icon" aria-hidden="true">✓</span>사실과 주장</h2>
+  
+<ul class="facts"><li class="fact fact-ok"><span class="fact-tag">확인함</span><div class="md">본문 35장, 부록 6편, 453쪽이고 무료예요. PDF를 받아 쪽수를 세었고, 파일 지문(SHA-256)도 저장소에 적힌 값과 같았어요.</div></li>
+<li class="fact fact-ok"><span class="fact-tag">확인함</span><div class="md">CC BY 4.0 라이선스예요. 글쓴이와 책 이름을 밝히면 복사하고 고치고 상업적으로 쓸 수 있다고 LICENSE 파일에 적혀 있어요. 이 노트에는 책의 그림을 싣지 않았어요.</div></li>
+<li class="fact fact-ok"><span class="fact-tag">확인함</span><div class="md">채팅의 약 4배, 약 15배라는 토큰 수치는 앤트로픽의 원문에 있어요. 앤트로픽이 자기 데이터에서 잰 값이에요.</div></li>
+<li class="fact fact-ok"><span class="fact-tag">확인함</span><div class="md">글에 나오는 GQL(그래프에 질문하는 언어)은 ISO/IEC 39075:2024로 나온 국제 표준이에요. &quot;1987년 SQL 이후 ISO의 첫 새 데이터베이스 언어&quot;라는 설명은 Neo4j 블로그에서도 확인했어요. ISO 사이트의 해당 쪽은 자동 접속이 막혀 열지 못했어요.</div></li>
+<li class="fact fact-claim"><span class="fact-tag">글쓴이 주장</span><div class="md">214개에서 18개, 3주, 96초에서 74초 같은 숫자는 글쓴이의 경험이에요. 책은 장애 사례에 나오는 회사와 사람 이름이 모두 가명이라고 밝혀요.</div></li>
+<li class="fact fact-claim"><span class="fact-tag">글쓴이 주장</span><div class="md">&quot;조건이 다섯 개쯤이면 사람이 다 볼 수 없다&quot;, &quot;분류는 15~30개가 알맞다&quot; 같은 기준은 근거가 자기 경험뿐이라고 글쓴이도 장 끝에 적었어요.</div></li>
+<li class="fact fact-unknown"><span class="fact-tag">확인 못 함</span><div class="md">X 글에 나오는 &quot;문서 1만 건에서 뽑은 관계의 절반이 거짓이었다&quot;는 이야기는 15장의 제목으로만 봤어요. 본문은 읽지 않았어요.</div></li></ul>
+</section>
+<section class="sec" id="확인-문제" aria-labelledby="확인-문제-h">
+  <h2 id="확인-문제-h"><span class="sec-icon" aria-hidden="true">?</span>확인 문제</h2>
+  <p class="quiz-hint">5문항 · 보기를 누르면 바로 채점돼요. 서술형은 먼저 생각해 본 뒤 예시 답을 펼쳐 보세요.</p>
+<ol class="quiz"><li class="q" data-answer="0"><p class="qq"><span class="qn">Q1</span><span>지식 그래프와 에이전트 그래프의 차이로 맞는 것은?</span></p>
+  <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>지식 그래프는 무엇을 아는지, 에이전트 그래프는 무엇을 하는지 적는다</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>지식 그래프는 사람이, 에이전트 그래프는 AI만 그릴 수 있다</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>지식 그래프는 점으로, 에이전트 그래프는 막대로 그린다</span></button></div>
+  <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>둘 다 점과 선으로 그리지만 담는 것이 달라요. 앞은 사실과 관계, 뒤는 할 일의 순서와 갈림길이에요.</p></div></li>
+<li class="q" data-answer="1"><p class="qq"><span class="qn">Q2</span><span>낱말 약속(온톨로지)을 질문에서 거꾸로 뽑으면 가장 좋은 점은?</span></p>
+  <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>세상의 모든 개념을 빠짐없이 담을 수 있다</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>언제 끝났는지 알 수 있다</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>전문가에게 묻지 않아도 된다</span></button></div>
+  <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>큰 개념부터 쪼개면 &quot;충분히 정확한가&quot;에 답이 없어 끝나지 않아요. 질문을 먼저 적으면 그 질문에 답이 나올 때 멈출 수 있어요.</p></div></li>
+<li class="q" data-answer="2"><p class="qq"><span class="qn">Q3</span><span>체인을 상태 그래프로 바꾸면 직접 줄어드는 것은?</span></p>
+  <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>어려운 단계가 실패할 확률</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>필요한 단계의 수</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>실패했을 때 버리는 앞 단계의 결과</span></button></div>
+  <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>끝난 단계의 결과를 저장해 두니 그 부분을 다시 하지 않아도 돼요. 어려운 단계가 실패할 확률은 그대로라서 따로 고쳐야 해요.</p></div></li>
+<li class="q"><p class="qq"><span class="qn">Q4</span><span>&quot;세 번까지만 다시 해 봐&quot;를 AI에게 글로만 적으면 왜 부족할까요?</span></p>
+  <details class="ans"><summary>예시 답 보기</summary><div class="md"><p>글로 적은 말은 부탁이라 AI가 지키지 않을 수 있어요. 몇 번 했는지 따로 세고, 정한 수가 되면 프로그램이 멈추게 해야 해요.</p></div></details></li>
+<li class="q"><p class="qq"><span class="qn">Q5</span><span>&quot;우리 팀은 회의가 너무 많다&quot;를 틀릴 조건이 있는 주장으로 바꿔 보세요.</span></p>
+  <details class="ans"><summary>예시 답 보기</summary><div class="md"><p>&quot;회의를 주 3번으로 줄이면 한 달 뒤 마감을 넘긴 일이 줄어든다. 줄지 않으면 내 생각이 틀린 것이다.&quot; 무엇을 재고, 어떤 결과면 틀린 것인지 들어 있으면 돼요.</p></div></details></li></ol>
+</section>
+  </div>
+</main>
+<section class="finish" aria-label="마무리">
+  <div class="wrap">
+    <label class="done-box"><input type="checkbox" data-done="A1"><span class="box" aria-hidden="true"></span><span><b>A1 읽었어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+    <div class="nv-row"><a href="/t/x-reading/0000-home" target="_top" class="nv nv-prev"><span class="nv-dir">← 목록</span><span class="nv-t">전체 글 보기</span></a><a href="/t/x-reading/a02-semantica-decision-records" target="_top" class="nv nv-next"><span class="nv-dir">다음 글 →</span><span class="nv-id">A2</span><span class="nv-t">AI의 판단에 '왜'를 남기는 도구, Semantica</span></a></div>
+  </div>
+</section>
+<footer class="foot" role="contentinfo">
+  <div class="wrap">
+    <div class="sources"><h2>출처</h2><div class="md"><ul><li>원문 글: 리프 메타(@leafmeta), X, 2026년 8월 2일. <a href="https://x.com/leafmeta/status/2083768641145938336" target="_blank" rel="noopener noreferrer">https://x.com/leafmeta/status/2083768641145938336</a></li><li>책: 리프 메타, 『그래프 엔지니어링』, v2026.08.02, CC BY 4.0. <a href="https://github.com/leaf-kit/book-graph-engineering" target="_blank" rel="noopener noreferrer">https://github.com/leaf-kit/book-graph-engineering</a></li><li>토큰 수치: Anthropic, &quot;How we built our multi-agent research system&quot;. <a href="https://www.anthropic.com/engineering/multi-agent-research-system" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/multi-agent-research-system</a></li><li>GQL 표준: ISO/IEC JTC 1 소개. <a href="https://jtc1info.org/slug/gql-database-language/" target="_blank" rel="noopener noreferrer">https://jtc1info.org/slug/gql-database-language/</a> · Neo4j 블로그. <a href="https://neo4j.com/blog/cypher-and-gql/gql-international-standard/" target="_blank" rel="noopener noreferrer">https://neo4j.com/blog/cypher-and-gql/gql-international-standard/</a></li></ul></div></div>
+    <p class="disc"><b>개인 학습용 정리 노트</b></p>
+    <p class="disc-sub">원문을 읽고 우리말로 다시 정리했어요. 글쓴이나 소개된 회사가 만들거나 검토한 자료가 아니에요. 원문의 그림과 영상은 싣지 않고 링크만 걸었고, 기준은 언제나 원문이에요.</p>
+    <p class="foot-brand"><a href="/t/x-reading/0000-home" target="_top">X에서 고른 글</a> <span aria-hidden="true">·</span> mystudy</p>
+  </div>
+</footer>
+<script src="x-reading.js"></script>
+</body>
+</html>
