@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T13:25:30.022Z",
+  "generatedAt": "2026-12-17T14:21:05.176Z",
   "topics": [
     {
       "id": "pif-cpsr",
@@ -1386,6 +1386,168 @@
           "title": "A5 · AI에게 일을 맡기기 전에 '모르는 것'부터 찾기",
           "subtitle": "글쓴이는 AI가 긴 일을 하고 엉뚱한 결과를 냈다면, 내가 밝히지 않은 빈칸이 남아 있었을 가능성이 크다고 말해요. 일하기 전, 하는 동안, 끝난 뒤에 빈칸을 찾는 여덟 가지 방법을 정리했어요.",
           "file": "lessons/x-reading/a05-finding-unknowns.html"
+        },
+        {
+          "id": "b01-always-on-agents",
+          "title": "B1 · 늘 켜진 AI는 사실 거의 잠들어 있어요",
+          "subtitle": "앤트로픽이 낸",
+          "file": "lessons/x-reading/b01-always-on-agents.html"
+        },
+        {
+          "id": "b02-more-agents-or-one",
+          "title": "B2 · 에이전트는 많을수록 좋을까요?",
+          "subtitle": "구글 연구진이 같은 예산으로 혼자 일하는 AI와 팀으로 일하는 AI를 견줬어요. 나눌 수 있는 일에서는 팀이 크게 앞섰고, 차례대로 해야 하는 일에서는 모든 팀이 졌어요.",
+          "file": "lessons/x-reading/b02-more-agents-or-one.html"
+        },
+        {
+          "id": "b03-open-knowledge-format",
+          "title": "B3 · AI가 쓴 문서, 무엇을 보고 믿을까요?",
+          "subtitle": "구글이 시작한 지식 문서 형식(OKF)은 문서 맨 위에 출처, 쓴 이, 확인한 이, 다시 볼 날짜를 적게 해요. 믿어도 되는지를 본문을 읽기 전에 가릴 수 있어요.",
+          "file": "lessons/x-reading/b03-open-knowledge-format.html"
+        },
+        {
+          "id": "b04-deepseek-super-agent",
+          "title": "B4 · 대화하는 AI와 일하는 AI를 나누기",
+          "subtitle": "DeepSeek 팀이 쓴 설계 글이에요. 사람과 말하는 AI 하나와 일만 하는 AI 여럿을 나누고, 일을 넘기라고 부탁하는 대신 넘길 수밖에 없는 구조를 만들었어요.",
+          "file": "lessons/x-reading/b04-deepseek-super-agent.html"
+        },
+        {
+          "id": "b05-how-anthropic-uses-skills",
+          "title": "B5 · 스킬은 글이 아니라 폴더예요",
+          "subtitle": "앤트로픽이 스킬 수백 개를 쓰며 배운 점이에요. 뻔한 말은 빼고, 자주 틀리는 곳을 적고, 자세한 자료는 필요할 때만 꺼내 읽게 해요.",
+          "file": "lessons/x-reading/b05-how-anthropic-uses-skills.html"
+        },
+        {
+          "id": "b06-dreaming-memory",
+          "title": "B6 · AI의 기억, 쉬는 동안 바로잡기",
+          "subtitle": "AI가 적어 둔 메모는 틀릴 수 있어요. 앤트로픽은 일이 끝난 뒤 원래 기록과 대조해 고치고, 합치고, 지우는 일을",
+          "file": "lessons/x-reading/b06-dreaming-memory.html"
+        },
+        {
+          "id": "b07-instruction-debt-audit",
+          "title": "B7 · AI에게 준 지시문도 대청소가 필요해요",
+          "subtitle": "쌓인 규칙끼리 부딪히거나 낡으면 AI가 엉뚱하게 멈추거나 헛일을 해요. 고치지 말고 먼저 살펴보게 하는 점검 순서를, OpenAI와 앤트로픽의 공식 안내와 견줘 정리했어요.",
+          "file": "lessons/x-reading/b07-instruction-debt-audit.html"
+        },
+        {
+          "id": "c01-rebuild-one-department",
+          "title": "C1 · 한 부서를 골라 처음부터 끝까지 다시 짜기",
+          "subtitle": "AI를 어디부터 들일지 묻는 큰 회사에 건네는 조언이에요. 있는 일을 그대로 자동화하지 말고, 실제 단계를 다 찾아 지울 것부터 지우라고 해요.",
+          "file": "lessons/x-reading/c01-rebuild-one-department.html"
+        },
+        {
+          "id": "c02-inflearn-ax-lessons",
+          "title": "C2 · 56명 회사가 AI로 일하며 배운 19가지",
+          "subtitle": "인프런을 만드는 회사의 CTO가 AI로 일하는 방식을 바꾸며 얻은 생각을 정리했어요. 사람의 의욕, 쌓아 둔 기록, 되돌릴 수 있는 환경, 보안이 큰 줄기예요.",
+          "file": "lessons/x-reading/c02-inflearn-ax-lessons.html"
+        },
+        {
+          "id": "c03-twelve-questions-before-ai",
+          "title": "C3 · AI를 들이기 전에 묻는 질문 12개",
+          "subtitle": "회사 대표들이 AI 도입을 상담할 때 가장 많이 묻는 질문과 답이에요. 시작, 증명, 책임, 계약의 네 묶음으로 다시 정리했어요.",
+          "file": "lessons/x-reading/c03-twelve-questions-before-ai.html"
+        },
+        {
+          "id": "c04-seven-steps-to-agentic-org",
+          "title": "C4 · 회사의 AI 쓰기를 나눈 일곱 단계",
+          "subtitle": "회사가 AI 도구를 쓰는 데서 에이전트가 일을 이어 가는 데까지 일곱 단계로 나눈 글이에요. 화려한 마지막 단계보다, 내 노트북 밖에서 혼자 도는 4단계가 고비라고 해요.",
+          "file": "lessons/x-reading/c04-seven-steps-to-agentic-org.html"
+        },
+        {
+          "id": "c05-steps-of-ai-adoption",
+          "title": "C5 · 우리 팀은 AI 도입의 어느 단계일까",
+          "subtitle": "Claude Code를 만든 Boris Cherny의 단계표를 한국어로 옮겨 소개한 글이에요. 단계마다 무엇이 일을 막는지, 다음으로 가려면 어떤 안전장치가 필요한지 보여 줘요.",
+          "file": "lessons/x-reading/c05-steps-of-ai-adoption.html"
+        },
+        {
+          "id": "c06-agents-and-product-quality",
+          "title": "C6 · AI가 대신 사 주면 좋은 제품이 이길까",
+          "subtitle": "Stripe 대표 Patrick Collison이 AI가 물건을 대신 골라 주는 세상을 내다본 메모예요. 사실이 아니라 예측이라서, 지금까지 나온 실험과 나란히 놓고 읽어요.",
+          "file": "lessons/x-reading/c06-agents-and-product-quality.html"
+        },
+        {
+          "id": "c07-winston-how-to-speak",
+          "title": "C7 · 윈스턴 교수의 말하기 강의",
+          "subtitle": "MIT 패트릭 윈스턴 교수의 1시간 강의",
+          "file": "lessons/x-reading/c07-winston-how-to-speak.html"
+        },
+        {
+          "id": "d01-cartoon-haircare-ad",
+          "title": "D1 · 말 한마디 없이 통하는 만화 광고",
+          "subtitle": "헤어 세럼을 바른 사람과 털 없는 고양이가 주인공인 15초 광고를 뜯어봐요. 장면을 짜는 법과 함께, 국내 화장품 광고에서는 왜 그대로 따라 하면 안 되는지도 다뤄요.",
+          "file": "lessons/x-reading/d01-cartoon-haircare-ad.html"
+        },
+        {
+          "id": "d02-ai-podcast-ads",
+          "title": "D2 · 엿듣는 대화처럼 만드는 팟캐스트 광고",
+          "subtitle": "두 사람이 나누는 대화로 제품을 알리는 광고를 여섯 가지로 나누고, 대본과 시험 순서를 정리했어요. AI로 만든 가짜 전문가와 가짜 후기는 왜 따라 하면 안 되는지도 짚어요.",
+          "file": "lessons/x-reading/d02-ai-podcast-ads.html"
+        },
+        {
+          "id": "d03-persona-angle-format",
+          "title": "D3 · 광고 576개를 짜는 세 가지 축",
+          "subtitle": "고객 유형 4, 이야기 각도 12, 형식 12를 곱해 광고 칸을 만드는 방법이에요. 많이 만드는 요령보다, 어떤 순서로 칸을 채우고 언제 접을지가 핵심이에요.",
+          "file": "lessons/x-reading/d03-persona-angle-format.html"
+        },
+        {
+          "id": "d04-funnel-per-persona",
+          "title": "D4 · 손님마다 깔때기를 따로 봐요",
+          "subtitle": "잘된 광고만 남기고 나머지를 끄면 새 손님을 데려오던 광고까지 사라질 수 있어요. 고객 유형별로, 단계별로 나눠서 맡은 일을 했는지 보는 방법이에요.",
+          "file": "lessons/x-reading/d04-funnel-per-persona.html"
+        },
+        {
+          "id": "d05-rem-competitor-evidence",
+          "title": "D5 · 공개 자료로 경쟁사 마케팅 읽기",
+          "subtitle": "홈페이지 주소를 넣으면 공개된 흔적을 모아 주는 무료 도구 REM을 소개해요. 도구를 안 써도 배울 것은 하나, 본 것과 짐작한 것과 모르는 것을 나눠 적는 법이에요.",
+          "file": "lessons/x-reading/d05-rem-competitor-evidence.html"
+        },
+        {
+          "id": "e01-ai-sitcom-production",
+          "title": "E1 · AI 시트콤 광고, 재료부터 맞추기",
+          "subtitle": "한국어 AI 시트콤 광고를 만든 사람의 제작 기록이에요. 명령어를 다듬기 전에 얼굴, 배경, 자리 배치를 맞춰 두면 여러 사람이 나오는 장면이 덜 흔들린다고 해요.",
+          "file": "lessons/x-reading/e01-ai-sitcom-production.html"
+        },
+        {
+          "id": "e02-ai-sitcom-planning",
+          "title": "E2 · AI 영상, 이야기 뼈대부터 세우기",
+          "subtitle": "같은 시트콤 광고의 기획편이에요. 떠오르는 낱말로 참고 자료를 찾고, 전체 이야기의 뼈대를 정한 다음, 어디서 크게 웃길지를 AI와 함께 다듬어요.",
+          "file": "lessons/x-reading/e02-ai-sitcom-planning.html"
+        },
+        {
+          "id": "e03-screenwriting-skills",
+          "title": "E3 · AI에게 대본 쓰는 순서를 지키게 하기",
+          "subtitle": "대본 쓰기 책 수십 권을 AI용 작업 설명서로 정리한 공개 자료예요. 만든 사람은 새 지식보다, 쓰기 전에 채울 표와 쓴 뒤에 볼 점검표가 더 쓸모 있었다고 말해요.",
+          "file": "lessons/x-reading/e03-screenwriting-skills.html"
+        },
+        {
+          "id": "e04-harvey-tailored-films",
+          "title": "E4 · 고객마다 다른 영상을 많이 만드는 구조",
+          "subtitle": "법률 AI 회사 Harvey의 마케팅 팀이 영업하려는 회사마다 다른 소개 영상을 만든 기록이에요. 멋진 영상 하나보다, 다시 쓸 부품과 시연 목록과 검사를 먼저 갖춘 점이 핵심이에요.",
+          "file": "lessons/x-reading/e04-harvey-tailored-films.html"
+        },
+        {
+          "id": "e05-image-prompting-guide",
+          "title": "E5 · 이미지 AI에게 그림을 부탁하는 법",
+          "subtitle": "OpenAI의 공식 이미지 안내를 기준으로 정리했어요. 어디에 쓸지부터 말하고, 고칠 때는 바꿀 것과 지킬 것을 나눠 적고, 한 번에 하나씩 바꿔요.",
+          "file": "lessons/x-reading/e05-image-prompting-guide.html"
+        },
+        {
+          "id": "f01-businesses-in-chatgpt",
+          "title": "F1 · ChatGPT에 내 가게를 등록하는 법",
+          "subtitle": "ChatGPT 안에 회사 프로필을 만들고 관리하는 기능이 시험판으로 나왔어요. 글쓴이의 열 가지 생각을 OpenAI 공식 문서와 견주고, 글이 나온 뒤 달라진 조건도 정리했어요.",
+          "file": "lessons/x-reading/f01-businesses-in-chatgpt.html"
+        },
+        {
+          "id": "f02-ai-readable-homepage",
+          "title": "F2 · AI도 읽기 쉬운 홈페이지 만들기",
+          "subtitle": "AI가 내 홈페이지를 제대로 읽게 하는 11가지 방법을 네 묶음으로 다시 정리했어요. 구글과 메타의 공식 문서와 견줘, 근거가 있는 것과 글쓴이의 경험인 것을 나눴어요.",
+          "file": "lessons/x-reading/f02-ai-readable-homepage.html"
+        },
+        {
+          "id": "f03-pdf-inspector",
+          "title": "F3 · PDF를 글과 표로 빠르게 바꾸기",
+          "subtitle": "PDF가 글자로 됐는지 사진인지 먼저 가려내고, 글자로 된 것만 빠르게 바꿔 주는 무료 도구예요. 왜 먼저 가려내는지 배우고, 한글 문서에서 조심할 점도 살펴봐요.",
+          "file": "lessons/x-reading/f03-pdf-inspector.html"
         }
       ]
     }

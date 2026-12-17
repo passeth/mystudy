@@ -38,7 +38,7 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
 .src { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px; background: var(--hair); border-bottom: 1px solid var(--ink); }
 .src .cell { border: 0; background: var(--paper); }
 .src .cell:last-child { grid-column: span var(--last); }
-.src .cell:nth-child(n+5) { padding-left: 18px; }
+.src .row { padding-left: var(--p); }
 .src .go:hover { background: var(--ink); }
 
 /* ---------- 도면판과 선 글자 */
@@ -102,15 +102,14 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
 .md ol > li { counter-increment: n; position: relative; padding-left: 38px; }
 .md ol > li::before { content: counter(n); position: absolute; left: 0; top: .28em; width: 23px; height: 23px; border: 1px solid var(--ink); font: 500 12.5px/21px var(--mono); text-align: center; }
 .md code { padding: 0 2px; border-bottom: 1px solid var(--hair); font: 500 .88em var(--mono); }
-.md pre { padding: 16px; border: 1px solid var(--hair); overflow-x: auto; font: 400 14px/1.7 var(--mono); }
+.md pre { padding: 16px; border: 1px solid var(--hair); overflow-x: auto; font: 400 14px/1.7 var(--mono); white-space: pre-wrap; }
 .md pre code { border: 0; }
 .table-scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--ink); font-size: 15.5px; line-height: 1.6; }
-th, td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+th, td { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; overflow-wrap: break-word; }
 th + th, td + td { padding-left: 16px; border-left: 1px solid var(--hair); }
 th { border-bottom-color: var(--ink); font-size: 13.5px; font-weight: 500; color: var(--mute); }
 .src-list { font-size: 15px; line-height: 1.75; }
-.claim { display: block; }
 .claim-tag { display: inline-block; padding: 0 7px; border: 1px solid var(--ink); font-size: 12.5px; line-height: 1.5; font-weight: 600; vertical-align: .08em; }
 
 /* 핵심 정리 */
@@ -277,6 +276,9 @@ th { border-bottom-color: var(--ink); font-size: 13.5px; font-weight: 500; color
   .facts .md { padding: 12px 0 0; font-size: 16px; }
   .stamp { margin: 0; }
   table { font-size: 15px; }
+  th, td { padding-right: 10px; }
+  th + th, td + td { padding-left: 10px; }
+  th:last-child, td:last-child { padding-right: 0; }
   .tick { padding: 24px var(--p); }
   .step .cell:first-child { padding-left: var(--p); }
   .step .t { font-size: 16.5px; }
