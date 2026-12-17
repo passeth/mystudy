@@ -43,16 +43,16 @@
 <main class="note">
   <div class="wrap">
     <div class="lede md"><p>글쓴이가 직접 쓴 책 『그래프 엔지니어링』을 무료로 공개하며 올린 글이에요. 책은 <strong>무엇을 아는가</strong>와 <strong>무엇을 하는가</strong>를 둘 다 점과 선으로 그려 보자고 말해요.</p></div>
-    <p class="legend"><b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 1차 자료로 확인하지 못한 글쓴이의 말이에요. 자료는 2026년 12월 17일에 확인했어요.</p>
+    <p class="legend">본문은 원문과 1차 자료의 설명을 정리한 것이라, 모두 확인된 사실은 아니에요. 무엇을 확인했는지는 <a href="#사실과-주장">사실과 주장</a> 칸에 나눠 적었어요. 본문에서 <b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 특히 글쓴이의 말로만 알 수 있는 숫자, 경험, 생각이에요. 자료는 2026년 12월 17일에 봤어요.</p>
     <section class="sec" id="읽은-범위" aria-labelledby="읽은-범위-h">
   <h2 id="읽은-범위-h"><span class="sec-icon" aria-hidden="true">▤</span>읽은 범위</h2>
   <div class="md boxed"><p>책 전체를 읽지는 않았어요. 아래 부분만 읽었고, 이 노트의 정리도 여기에서만 가져왔어요.</p>
-<ul><li><strong>차례 전체</strong>와 저장소 소개 글, 라이선스</li><li><strong>서문</strong> (xiii~xvii쪽)</li><li><strong>12장</strong> 온톨로지를 3주 만에 갈아엎은 이야기 (117~125쪽)</li><li><strong>18장</strong> 체인은 어디서 부러지는가 (179~188쪽)</li><li><strong>35장</strong> 3년 뒤 틀렸을 가능성이 가장 큰 주장 5개 (385~396쪽)</li></ul>
-<p>나머지 31개 장과 부록은 제목만 봤기 때문에 내용을 요약하지 않았어요. 예제 코드도 실행하지 않았어요.</p></div>
+<ul><li><strong>차례 전체</strong>와 저장소 소개 글, 라이선스</li><li><strong>판권 쪽</strong> (v쪽)</li><li><strong>서문</strong> (xiii~xvii쪽)</li><li><strong>12장</strong> 온톨로지를 3주 만에 갈아엎은 이야기 (117~125쪽)</li><li><strong>18장</strong> 체인은 어디서 부러지는가 (179~188쪽)</li><li><strong>35장</strong> 3년 뒤 틀렸을 가능성이 가장 큰 주장 5개 (385~396쪽)</li></ul>
+<p>나머지 32개 장과 부록은 제목만 봤기 때문에 내용을 요약하지 않았어요. 예제 코드도 실행하지 않았어요.</p></div>
 </section>
 <section class="sec" id="왜-배울-만한가" aria-labelledby="왜-배울-만한가-h">
   <h2 id="왜-배울-만한가-h"><span class="sec-icon" aria-hidden="true">◎</span>왜 배울 만한가</h2>
-  <div class="md boxed"><ul><li><strong>정리하다가 지치는 일</strong>을 줄여 줘요. 자료를 분류할 때 어디까지 나눠야 끝나는지 정하는 방법이 나와요.</li><li><strong>AI에게 여러 단계 일을 맡길 때</strong> 어디서 자주 멈추는지, 멈추면 무엇을 잃는지 그림으로 볼 수 있어요.</li><li>글쓴이가 <strong>자기 주장이 틀리는 조건</strong>을 먼저 적어 뒀어요. 자신 있게 말하는 글을 읽을 때 쓸 좋은 잣대예요.</li></ul></div>
+  <div class="md boxed"><ul><li><strong>자료를 분류하다 지친 적이 있다면</strong> 도움이 돼요. 어디까지 나눠야 끝나는지 정하는 방법이 나와요.</li><li><strong>AI에게 여러 단계 일을 맡길 때</strong> 어디서 자주 멈추는지, 멈추면 무엇을 잃는지 그림으로 볼 수 있어요.</li><li>글쓴이가 <strong>자기 주장이 틀리는 조건</strong>을 먼저 적어 뒀어요. 자신 있게 말하는 글을 읽을 때 쓸 좋은 잣대예요.</li></ul></div>
 </section>
 <section class="sec" id="핵심-정리" aria-labelledby="핵심-정리-h">
   <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
@@ -60,22 +60,24 @@
 <ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>그래프는 점과 선으로 관계를 적는 방법이에요</h3></div>
 <div class="md"><p>여기서 <strong>그래프</strong>는 막대그래프가 아니라, 점(노드)과 점을 잇는 선(엣지)으로 그린 그림이에요. 책은 이 그림을 두 군데에 써요.</p>
 <div class="table-scroll"><table><thead><tr><th>이름</th><th>묻는 것</th><th>예</th></tr></thead><tbody><tr><td>지식 그래프</td><td>무엇을 아는가</td><td>민지 → 이끈다 → 포장팀</td></tr><tr><td>에이전트 그래프</td><td>무엇을 하는가</td><td>자료 찾기 → 요약 → 검토 → (부족하면 다시 요약)</td></tr></tbody></table></div>
+<p>표의 예는 이해를 도우려고 새로 만든 것이에요.</p>
 <p><strong>에이전트</strong>는 목표를 받으면 도구를 쓰면서 여러 단계를 스스로 이어 가는 AI를 말해요.</p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">02</span><h3>낱말 약속은 질문 다섯 개에서 거꾸로 뽑아요</h3></div>
 <div class="md"><p><strong>온톨로지</strong>는 우리 일에서 쓰는 개념과 관계에 이름을 붙여 둔 약속이에요. 어렵게 들리지만 책은 &quot;어휘 정하기&quot;라고 불러도 된다고 해요.</p>
-<p>큰 개념부터 차례로 쪼개면 언제 끝났는지 알 수 없어요. 그래서 답하고 싶은 질문을 먼저 적고, 그 문장에 나온 낱말만 정해요. &quot;부품 X를 쓴 제품 중 리콜된 것은?&quot;이라는 질문에서는 부품, 제품, 사용, 리콜이 나와요. 적어 둔 질문에 모두 답할 수 있으면 끝이에요.</p>
+<p>글쓴이에 따르면 큰 개념부터 차례로 쪼갤 때는 언제 끝났는지 알 수 없어요. 그래서 답하고 싶은 질문을 먼저 적고, 그 문장에 나온 낱말만 정해요. &quot;부품 X를 쓴 제품 중 리콜된 것은?&quot;이라는 질문에서는 부품, 제품, 사용, 리콜이 나와요. 적어 둔 질문에 모두 답할 수 있으면 끝이에요.</p>
+<p>다만 의료 코드나 회계 계정처럼 규정이 분류를 정해 둔 분야에는 이 방법이 맞지 않을 거라고 글쓴이도 적었어요.</p>
 <p><span class="claim"><b class="claim-tag">글쓴이 주장</b> 이렇게 바꿔서 214개였던 분류를 18개로 줄였고, 고치는 데 3주가 걸렸다고 해요.</span></p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">03</span><h3>나눌지 말지는 &quot;따로 적을 정보가 있나&quot;로 정해요</h3></div>
-<div class="md"><p>볼트와 너트가 다른 물건이라고 해서 꼭 다른 분류로 만들 필요는 없어요. 볼트에만 적는 정보가 있고 그 정보로 자주 찾는다면 나누고, 아니면 &quot;종류&quot; 칸 하나로 충분해요.</p>
-<p>규칙을 문서에만 적고 검사하지 않는 것도 조심해야 해요. 사람들이 문서를 믿고 실제와 다른 기대를 하게 되기 때문이에요.</p></div></li>
+<div class="md"><p>볼트와 너트가 다른 물건이라고 해서 꼭 다른 분류로 만들 필요는 없다고 글쓴이는 말해요. 볼트에만 적는 정보가 있고 그 정보로 자주 찾는다면 나누고, 아니면 &quot;종류&quot; 칸 하나로 충분해요.</p>
+<p>글쓴이는 규칙을 문서에만 적고 검사하지 않는 것이 가장 위험하다고 봐요. 사람들이 문서를 믿고 실제와 다른 기대를 하게 된다는 거예요.</p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">04</span><h3>한 줄로 이은 일은 중간에 멈추면 앞의 결과도 버려요</h3></div>
 <div class="md"><p>단계를 한 줄로 이어 놓은 방식을 <strong>체인</strong>이라고 불러요. 세 번째 단계에서 실패해 처음부터 다시 하면, 잘 끝난 첫째와 둘째 결과까지 버리게 돼요.</p>
-<p><strong>상태 그래프</strong>는 단계마다 결과를 저장해 두는 방식이에요. 실패한 단계만 다시 하거나 앞 단계로 되돌아갈 수 있어요. 이때 줄어드는 것은 <strong>실패하는 횟수가 아니라 실패했을 때 드는 값</strong>이에요.</p>
+<p><strong>상태 그래프</strong>는 단계마다 결과를 저장해 두는 방식이에요. 실패한 단계만 다시 하거나 앞 단계로 되돌아갈 수 있어요. 글쓴이에 따르면 이때 줄어드는 것은 <strong>실패하는 횟수가 아니라 실패했을 때 드는 값</strong>이에요.</p>
 <p><span class="claim"><b class="claim-tag">글쓴이 주장</b> 글쓴이의 사례에서는 평균 시간이 96초에서 74초로 줄었지만, 셋째 단계의 실패율 18%는 그대로였다고 해요.</span></p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">05</span><h3>&quot;세 번까지만&quot;은 부탁이 아니라 숫자로 적어요</h3></div>
-<div class="md"><p>AI에게 글로 &quot;세 번까지만 해 봐&quot;라고 쓰면 부탁이에요. 몇 번 했는지 세는 칸을 두고 프로그램이 멈추게 하면 약속이 돼요. 책의 기준은 간단해요. 맞고 틀림을 시험할 수 있는 조건은 코드로 정하고, 애매한 판단만 AI에게 맡겨요.</p></div></li>
+<div class="md"><p>AI에게 글로 &quot;세 번까지만 해 봐&quot;라고 쓰면 부탁이고, 몇 번 했는지 세는 칸을 두고 프로그램이 멈추게 하면 보장이라고 책은 말해요. 나누는 기준은 이래요. 맞고 틀림을 시험할 수 있는 조건은 코드로 정하고, 애매한 판단만 AI에게 맡겨요.</p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">06</span><h3>대부분은 그래프까지 필요 없어요</h3></div>
-<div class="md"><p>글쓴이는 그래프가 지나친 경우를 묻고 &quot;대부분의 경우&quot;라고 스스로 답해요. 단계가 두세 개이고 실패가 드물면 한 줄로 이은 방식이 더 싸요.</p>
+<div class="md"><p>글쓴이는 그래프가 지나친 경우를 묻고 &quot;대부분의 경우&quot;라고 스스로 답해요. 단계가 두세 개이고 실패가 드물면 한 줄로 이은 방식이 더 싸다고 해요.</p>
 <p>비용도 늘어요. 앤트로픽은 자기 데이터에서 에이전트가 일반 채팅의 약 4배, 여러 에이전트를 함께 쓰는 방식은 약 15배의 토큰을 쓴다고 밝혔어요. <strong>토큰</strong>은 AI가 글을 읽고 쓸 때 세는 단위이고, 요금도 보통 이것으로 매겨요.</p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">07</span><h3>틀릴 조건을 함께 적어야 주장이에요</h3></div>
 <div class="md"><p>35장에서 글쓴이는 자기 주장 다섯 개를 골라 &quot;무엇이 참이면 내가 틀리는지&quot;를 적었어요. 다섯 개에 매긴 확신은 평균 46%예요. &quot;에이전트 그래프 엔지니어링&quot;이라는 말이 자리 잡을 거라는 확신은 20%뿐이에요.</p>
@@ -105,9 +107,9 @@
 <li class="q" data-answer="1"><p class="qq"><span class="qn">Q2</span><span>낱말 약속(온톨로지)을 질문에서 거꾸로 뽑으면 가장 좋은 점은?</span></p>
   <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>세상의 모든 개념을 빠짐없이 담을 수 있다</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>언제 끝났는지 알 수 있다</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>전문가에게 묻지 않아도 된다</span></button></div>
   <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>큰 개념부터 쪼개면 &quot;충분히 정확한가&quot;에 답이 없어 끝나지 않아요. 질문을 먼저 적으면 그 질문에 답이 나올 때 멈출 수 있어요.</p></div></li>
-<li class="q" data-answer="2"><p class="qq"><span class="qn">Q3</span><span>체인을 상태 그래프로 바꾸면 직접 줄어드는 것은?</span></p>
+<li class="q" data-answer="2"><p class="qq"><span class="qn">Q3</span><span>책에 따르면, 체인을 상태 그래프로 바꿀 때 줄어드는 것은?</span></p>
   <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>어려운 단계가 실패할 확률</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>필요한 단계의 수</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>실패했을 때 버리는 앞 단계의 결과</span></button></div>
-  <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>끝난 단계의 결과를 저장해 두니 그 부분을 다시 하지 않아도 돼요. 어려운 단계가 실패할 확률은 그대로라서 따로 고쳐야 해요.</p></div></li>
+  <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>끝난 단계의 결과를 저장해 두니 그 부분을 다시 하지 않아도 돼요. 글쓴이의 사례에서도 어려운 단계의 실패율은 그대로였어요.</p></div></li>
 <li class="q"><p class="qq"><span class="qn">Q4</span><span>&quot;세 번까지만 다시 해 봐&quot;를 AI에게 글로만 적으면 왜 부족할까요?</span></p>
   <details class="ans"><summary>예시 답 보기</summary><div class="md"><p>글로 적은 말은 부탁이라 AI가 지키지 않을 수 있어요. 몇 번 했는지 따로 세고, 정한 수가 되면 프로그램이 멈추게 해야 해요.</p></div></details></li>
 <li class="q"><p class="qq"><span class="qn">Q5</span><span>&quot;우리 팀은 회의가 너무 많다&quot;를 틀릴 조건이 있는 주장으로 바꿔 보세요.</span></p>

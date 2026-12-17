@@ -43,16 +43,16 @@
 <main class="note">
   <div class="wrap">
     <div class="lede md"><p>AI용 칩을 만들고 AI 실행 서비스를 파는 회사 Cerebras가, 직원들이 쓰는 지식 검색 도구를 어떻게 만들었는지 쓴 긴 글이에요. 쓴 사람은 Isaac Tai, Daniel Kim, Mike Gao예요. 같은 내용이 공식 블로그에도 있어요. 아래 작동 방식은 모두 <strong>Cerebras가 스스로 설명한 것</strong>이에요.</p></div>
-    <p class="legend"><b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 1차 자료로 확인하지 못한 글쓴이의 말이에요. 자료는 2026년 12월 17일에 확인했어요.</p>
+    <p class="legend">본문은 원문과 1차 자료의 설명을 정리한 것이라, 모두 확인된 사실은 아니에요. 무엇을 확인했는지는 <a href="#사실과-주장">사실과 주장</a> 칸에 나눠 적었어요. 본문에서 <b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 특히 글쓴이의 말로만 알 수 있는 숫자, 경험, 생각이에요. 자료는 2026년 12월 17일에 봤어요.</p>
     <section class="sec" id="왜-배울-만한가" aria-labelledby="왜-배울-만한가-h">
   <h2 id="왜-배울-만한가-h"><span class="sec-icon" aria-hidden="true">◎</span>왜 배울 만한가</h2>
-  <div class="md boxed"><ul><li>&quot;그 자료 어디 있지?&quot;, &quot;이건 누가 잘 알지?&quot;는 <strong>어느 팀에나 있는 질문</strong>이에요.</li><li>새 도구로 모두 옮기자는 계획이 왜 자주 실패하는지, 다른 길은 무엇인지 보여 줘요.</li><li>AI 검색이 엉뚱한 답을 낼 때 <strong>어느 단계를 의심해야 하는지</strong> 알 수 있어요.</li></ul></div>
+  <div class="md boxed"><ul><li>&quot;그 자료 어디 있지?&quot;, &quot;이건 누가 잘 알지?&quot;는 <strong>어느 팀에나 있는 질문</strong>이에요.</li><li>모두 새 도구로 옮기자는 계획을 Cerebras가 왜 고르지 않았는지, 대신 무엇을 했는지 볼 수 있어요.</li><li>AI 검색이 엉뚱한 답을 낼 때 <strong>어느 단계를 의심해야 하는지</strong> 알 수 있어요.</li></ul></div>
 </section>
 <section class="sec" id="핵심-정리" aria-labelledby="핵심-정리-h">
   <h2 id="핵심-정리-h"><span class="sec-icon" aria-hidden="true">◆</span>핵심 정리</h2>
   
 <ol class="cards"><li class="card"><div class="card-head"><span class="card-num">01</span><h3>사람을 옮기지 않고 자료를 가져와요</h3></div>
-<div class="md"><p>대화는 슬랙(업무용 채팅)에서, 코드는 깃허브에서, 일정은 지라(업무 관리 도구)에서 나와요. 모두 한 도구로 옮기자는 계획은 듣기에는 좋지만 잘되지 않는다고 글은 말해요. 각 도구가 그 일에 맞게 만들어졌기 때문이에요.</p>
+<div class="md"><p>대화는 슬랙(업무용 채팅)에서, 코드는 깃허브에서, 일이 어디까지 됐는지는 지라(업무 관리 도구)에서 나와요. 모두 한 도구로 옮기자는 계획은 듣기에는 좋지만 잘되지 않는다고 글은 말해요. 각 도구가 그 일에 맞게 만들어졌기 때문이라는 거예요.</p>
 <p>그래서 일하는 방식은 그대로 두고, 자료만 각 도구에서 <strong>꾸준히 가져왔어요.</strong></p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">02</span><h3>모은 자료는 표 하나에 같은 모양으로 쌓아요</h3></div>
 <div class="md"><p>가져온 것은 모두 데이터베이스의 표 하나에 들어가요. 한 줄에는 요약, 꼬리표(어디서, 누가, 언제), <strong>임베딩</strong>이 있어요. 임베딩은 글의 뜻을 숫자 목록으로 바꾼 것이라, 낱말이 달라도 뜻이 가까운 글을 찾게 해 줘요.</p>
@@ -71,7 +71,7 @@
 <p><span class="claim"><b class="claim-tag">글쓴이 주장</b> Cerebras는 이렇게 고른 20개를 작은 AI가 0~10점으로 다시 매겨 10개를 남기고, 앞뒤 문단을 붙인다고 해요.</span></p></div></li>
 <li class="card"><div class="card-head"><span class="card-num">06</span><h3>찾기 전에 어디를 볼지 좁혀요</h3></div>
 <div class="md"><p>질문이 들어오면 먼저 AI가 어떤 자료를 볼지 고르고, 여러 곳을 동시에 찾은 뒤, 마지막 AI가 출처와 함께 답을 써요.</p>
-<p>자료가 많아지니 &quot;모든 곳에서 찾기&quot;는 오히려 쓸모가 줄었어요. 그래서 팀마다 필요한 채널, 코드, 문서를 묶은 <strong>프로젝트</strong>를 만들고 그 안에서 먼저 찾아요. 새로 온 사람은 어느 채널이 중요한지 몰라도 기본 프로젝트 덕분에 바로 쓸 수 있어요.</p></div></li></ol>
+<p>자료가 많아지니 &quot;모든 곳에서 찾기&quot;는 오히려 쓸모가 줄었다고 해요. 그래서 팀마다 필요한 채널, 코드, 문서를 묶은 <strong>프로젝트</strong>를 만들고 그 안에서 먼저 찾아요. 새로 온 사람은 어느 채널이 중요한지 몰라도 기본 프로젝트 덕분에 좋은 답을 얻는다는 것이 Cerebras의 설명이에요.</p></div></li></ol>
 </section>
 <section class="sec" id="써먹어-보기" aria-labelledby="써먹어-보기-h">
   <h2 id="써먹어-보기-h"><span class="sec-icon" aria-hidden="true">→</span>써먹어 보기</h2>
@@ -100,7 +100,7 @@
 <li class="q" data-answer="2"><p class="qq"><span class="qn">Q3</span><span>RRF로 순위를 합쳐요. &quot;가&quot;는 한 목록에서만 1위, &quot;나&quot;는 세 목록에서 모두 5위예요. 무엇이 앞서나요?</span></p>
   <div class="opts"><button class="opt" type="button"><span class="opt-k">a</span><span>가. 1위가 있으니까</span></button><button class="opt" type="button"><span class="opt-k">b</span><span>둘이 같다</span></button><button class="opt" type="button"><span class="opt-k">c</span><span>나. 3 × 1/65이 1/61보다 크니까</span></button></div>
   <div class="why md" aria-live="polite" hidden><p class="why-h"></p><p>3 ÷ 65는 약 0.0462이고 1 ÷ 61은 약 0.0164예요. RRF는 한 번의 1위보다 여러 곳에서 고르게 뽑힌 것을 높여 줘요.</p></div></li>
-<li class="q"><p class="qq"><span class="qn">Q4</span><span>자료가 많아졌는데 &quot;전부에서 찾기&quot;가 왜 덜 쓸모 있어졌을까요? 해결책도 적어 보세요.</span></p>
+<li class="q"><p class="qq"><span class="qn">Q4</span><span>Cerebras는 자료가 많아지자 &quot;모든 곳에서 찾기&quot;의 쓸모가 줄었다고 해요. 왜 그랬을까요? 해결책도 적어 보세요.</span></p>
   <details class="ans"><summary>예시 답 보기</summary><div class="md"><p>다른 팀의 자료가 섞여 나와 필요한 답이 묻히기 때문이에요. 팀이나 주제마다 볼 자료를 묶어 두고 그 안에서 먼저 찾게 하면 돼요.</p></div></details></li>
 <li class="q"><p class="qq"><span class="qn">Q5</span><span>채팅 한 줄만 저장하면 어떤 문제가 생기나요?</span></p>
   <details class="ans"><summary>예시 답 보기</summary><div class="md"><p>앞뒤 대화가 없어 무슨 뜻인지 알 수 없어요. 짧은 말이 엉뚱한 질문과 비슷하다고 뽑히기도 해요. 그래서 대화 전체를 다시 읽어 정리해요.</p></div></details></li></ol>

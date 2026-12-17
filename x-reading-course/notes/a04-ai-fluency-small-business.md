@@ -46,6 +46,8 @@ primary: ["공식 강의 (한국어)|https://academy.claude.com/ko/courses/ai-fl
 
 ## 핵심 정리
 
+아래 내용은 강의가 가르치는 방법을 간추려 다시 쓴 것이에요. 효과를 재 본 결과는 아니에요.
+
 ### AI를 잘 쓰는 습관을 네 가지로 나눠요
 
 강의는 이것을 **4D 프레임워크**라고 불러요. 영어로 모두 D로 시작하는 네 낱말이에요. 한국어 페이지에서도 쪽마다 번역이 조금씩 달라서, 영어를 함께 알아 두면 덜 헷갈려요.
@@ -82,6 +84,8 @@ primary: ["공식 강의 (한국어)|https://academy.claude.com/ko/courses/ai-fl
 - **과정**: 어떤 순서로 할지. 먼저 볼 자료, 중간에 물어볼 때
 - **태도**: 어떻게 행동할지. 말투, 하지 말아야 할 것, 모르면 모른다고 말하기
 
+항목마다 붙인 예는 이해를 도우려고 새로 적은 것이에요.
+
 ### AI는 틀린 말도 자신 있게 해요
 
 강의가 꼽은 한계는 네 가지예요.
@@ -115,7 +119,7 @@ primary: ["공식 강의 (한국어)|https://academy.claude.com/ko/courses/ai-fl
 
 - [확인] 강의는 무료예요. 공식 페이지의 글과 연습이 로그인 없이 열렸어요.
 - [확인] 페이팔을 포함한 여러 곳이 함께 만들었어요. 강의 소개에 이름이 나와요.
-- [확인] 4D 프레임워크는 Rick Dakan과 Joseph Feller가 만든 틀을 바탕으로 해요. 강의 자료의 라이선스는 CC BY-NC-SA 4.0이에요.
+- [확인] 4D 프레임워크는 Rick Dakan과 Joseph Feller가 만든 틀을 바탕으로 해요. 강의의 라이선스는 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko)이에요. 출처를 밝히고, 돈벌이가 아닌 곳에, 같은 조건으로 나누면 고쳐 써도 된다는 뜻이에요.
 - [다름] 글은 "한국어 더빙/자막 모두 지원"이라고 했어요. 확인해 보니 글과 대본은 한국어가 있지만, 영상은 일부만 한국어 음성이 있었어요. 위의 표를 봐 주세요. 글이 올라온 8월과 지금이 다를 수도 있어요.
 - [다름] 글에 걸린 주소(anthropic.skilljar.com)를 열면 이제 사이트를 옮겼다는 안내가 나와요. 강의는 Claude Academy라는 새 사이트에 있고, 이 노트의 링크는 새 주소예요.
 - [주장] 커리큘럼이 "현실적이고 좋다", 개발자나 더 큰 회사의 실무자에게도 도움이 된다는 말은 글쓴이의 평가예요.
@@ -149,5 +153,6 @@ primary: ["공식 강의 (한국어)|https://academy.claude.com/ko/courses/ai-fl
 ## 출처
 
 - 원문 글: lucas(@lucas_flatwhite), X, 2026년 8월 8일. https://x.com/lucas_flatwhite/status/2086018027863285912
-- 강의: Anthropic, 「소규모 비즈니스를 위한 AI 역량」(AI Fluency for small businesses), CC BY-NC-SA 4.0. https://academy.claude.com/ko/courses/ai-fluency-for-small-businesses
+- 강의: Anthropic, 「소규모 비즈니스를 위한 AI 역량」(AI Fluency for small businesses), PayPal, Prospect Butcher Company, MAKS TIPM Rebuilders와 함께 제작. https://academy.claude.com/ko/courses/ai-fluency-for-small-businesses
+- 라이선스: 이 노트의 강의 안내, 핵심 정리, 써먹어 보기, 확인 문제는 강의 내용을 간추려 다시 썼고, 그 부분은 강의와 같은 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ko)을 따라요.
 - 강의 영상 재생목록(유튜브). https://www.youtube.com/playlist?list=PLF3CXpJN6uoA

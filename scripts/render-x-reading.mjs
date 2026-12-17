@@ -6,7 +6,7 @@
  *   npm run build             # prebuild 에서 이 스크립트와 manifest 생성이 함께 돌아요
  *
  * 글을 더할 때 이 파일은 고치지 않아요. x-reading-course/notes/ 에 Markdown 파일 하나를 넣고,
- * 새 묶음이면 x-reading-course/groups.json 에 한 줄을 더하면 돼요(형식은 x-reading-course/README.md).
+ * 새 묶음이면 x-reading-course/groups.json 에 id·title·desc 한 항목을 더하면 돼요(형식은 x-reading-course/README.md).
  * 필수 항목이 빠진 노트가 있으면 이유를 모두 출력하고 빌드를 멈춰요.
  *
  * Markdown 변환기는 scripts/lib/study-md.mjs, 화면 바탕은 CS329Z 스타일(cs329z.css)을 함께 써요.
@@ -38,7 +38,7 @@ const ICONS = {
 const VERDICTS = {
   확인: ["ok", "확인함"],
   주장: ["claim", "글쓴이 주장"],
-  다름: ["diff", "지금은 달라요"],
+  다름: ["diff", "원문과 달라요"],
   미확인: ["unknown", "확인 못 함"],
 };
 
@@ -66,6 +66,16 @@ function kstDate(iso) {
 }
 
 // ---------------------------------------------------------------- 읽기·검사
+
+const REQUIRED_GROUP = ["id", "title", "desc"];
+
+function checkGroups(groups) {
+  groups.forEach((g, i) => {
+    const name = `groups.json ${i + 1}번째 묶음${g.id ? `(${g.id})` : ""}`;
+    for (const k of REQUIRED_GROUP) if (typeof g[k] !== "string" || isBlank(g[k])) problems.push(`${name}: ${k} 값이 없거나 비어 있어요`);
+    if (g.id && groups.findIndex((x) => x.id === g.id) !== i) problems.push(`${name}: id가 겹쳐요`);
+  });
+}
 
 function loadNotes(groups) {
   const files = readdirSync(notesDir).filter((f) => f.endsWith(".md")).sort();
@@ -224,6 +234,8 @@ function renderNote(n, i, notes, group) {
   const skip = new Set(["출처", "정답과 해설"]);
   const body = n.sections.filter((s) => !skip.has(s.title));
   const sources = n.sections.find((s) => s.title === "출처");
+  /** 본문에 {주장: …} 표시가 있을 때만 표시 설명을 붙여요 */
+  const marked = [n.pre, ...body.map((s) => s.lines)].some((ls) => ls.some((l) => l.includes("{주장:")));
   const navCard = (x, dir) => {
     const label = dir === "prev" ? "← 이전 글" : "다음 글 →";
     return x
@@ -253,7 +265,7 @@ function renderNote(n, i, notes, group) {
 <main class="note">
   <div class="wrap">
     <div class="lede md">${nonBlank(n.pre) ? md(n.pre) : `<p>${mdInline(m.summary)}</p>`}</div>
-    <p class="legend"><b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 1차 자료로 확인하지 못한 글쓴이의 말이에요. 자료는 ${esc(m.checked)}에 확인했어요.</p>
+    <p class="legend">본문은 원문과 1차 자료의 설명을 정리한 것이라, 모두 확인된 사실은 아니에요. 무엇을 확인했는지는 <a href="#${slugId("사실과 주장")}">사실과 주장</a> 칸에 나눠 적었어요.${marked ? ` 본문에서 <b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 특히 글쓴이의 말로만 알 수 있는 숫자, 경험, 생각이에요.` : ""} 자료는 ${esc(m.checked)}에 봤어요.</p>
     ${body.map((s) => sectionHtml(s, n)).join("\n")}
   </div>
 </main>
@@ -274,7 +286,7 @@ function renderHome(groups, notes) {
   <div class="wrap">
     <p class="kicker"><span>X 북마크</span><span>우리말 읽기 노트</span></p>
     <h1 class="home-title">X에서 고른 글</h1>
-    <p class="home-sub">저장만 해 둔 글을 끝까지 읽고, 원문과 1차 자료로 확인해 정리했어요</p>
+    <p class="home-sub">저장만 해 둔 글을 끝까지 읽고, 1차 자료와 견줘 정리했어요</p>
     <div class="progress" aria-live="polite">
       <div class="progress-top"><span>읽은 글</span><span><b data-progress-count>0</b> / ${notes.length}</span></div>
       <div class="bar"><i data-progress-bar style="width:0%"></i></div>
@@ -301,7 +313,7 @@ function renderHome(groups, notes) {
 ${foot()}`;
   return page({
     title: "X에서 고른 글 · 전체 목록",
-    description: "X에서 저장한 글을 원문과 1차 자료로 확인해 우리말로 정리한 읽기 노트",
+    description: "X에서 저장한 글을 1차 자료와 견줘 우리말로 정리한 읽기 노트",
     body: html,
     count: notes.length,
   });
@@ -310,6 +322,7 @@ ${foot()}`;
 // ---------------------------------------------------------------- main
 
 const allGroups = JSON.parse(readFileSync(join(courseDir, "groups.json"), "utf8"));
+checkGroups(allGroups);
 const loaded = loadNotes(allGroups);
 const ids = loaded.map((n) => n.meta.id);
 ids.forEach((id, i) => { if (ids.indexOf(id) !== i) problems.push(`${loaded[i].file}: id ${id}가 겹쳐요`); });
@@ -323,7 +336,7 @@ if (!problems.length) {
   notes.forEach((n, i) => pages.push([n.slug, renderNote(n, i, notes, groups.find((g) => g.id === n.meta.group))]));
 }
 if (problems.length) {
-  console.error(`✗ x-reading: 노트에 고칠 곳이 ${problems.length}개 있어요\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+  console.error(`✗ x-reading: 고칠 곳이 ${problems.length}개 있어요\n${problems.map((p) => `  - ${p}`).join("\n")}`);
   process.exit(1);
 }
 
