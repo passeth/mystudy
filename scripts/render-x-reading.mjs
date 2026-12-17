@@ -9,7 +9,8 @@
  * 새 묶음이면 x-reading-course/groups.json 에 id·title·desc 한 항목을 더하면 돼요(형식은 x-reading-course/README.md).
  * 필수 항목이 빠진 노트가 있으면 이유를 모두 출력하고 빌드를 멈춰요.
  *
- * Markdown 변환기는 scripts/lib/study-md.mjs, 화면 바탕은 CS329Z 스타일(cs329z.css)을 함께 써요.
+ * Markdown 변환기는 scripts/lib/study-md.mjs, 선으로 그린 큰 글자는 scripts/lib/draft-glyphs.mjs 예요.
+ * 화면 스타일은 x-reading-course/assets/ 에 따로 있고 다른 주제의 스타일을 불러 쓰지 않아요.
  * 확인 문제 형식은 Claude FDE 노트와 같아요(`- (a) 보기`, 정답은 `1. (b). 해설`).
  */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
@@ -19,6 +20,7 @@ import {
   esc, inline, isBlank, LIST_RE, collectList, renderBlocks, renderItem,
   parseFrontmatter, splitSections, topOrderedItems, FENCE_RE,
 } from "./lib/study-md.mjs";
+import { canDraw, draftNumber, draftTitle } from "./lib/draft-glyphs.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const courseDir = join(root, "x-reading-course");
@@ -30,16 +32,12 @@ const NOTE_RE = /^[a-z]\d{2}-[a-z0-9-]+\.md$/;
 
 const REQUIRED_META = ["id", "group", "title", "summary", "author", "handle", "url", "posted", "checked", "primary"];
 const REQUIRED_SECTIONS = ["왜 배울 만한가", "핵심 정리", "사실과 주장", "확인 문제", "정답과 해설", "출처"];
-const ICONS = {
-  "읽은 범위": "▤", "왜 배울 만한가": "◎", "핵심 정리": "◆", "강의 안내": "▶",
-  "써먹어 보기": "→", "사실과 주장": "✓", "확인 문제": "?",
-};
-/** `## 사실과 주장` 목록의 [표시] → 배지 */
+/** `## 사실과 주장` 목록의 [표시] → 모양, 글자, 기호 */
 const VERDICTS = {
-  확인: ["ok", "확인함"],
-  주장: ["claim", "글쓴이 주장"],
-  다름: ["diff", "원문과 달라요"],
-  미확인: ["unknown", "확인 못 함"],
+  확인: ["ok", "확인함", "✓"],
+  주장: ["claim", "글쓴이 주장", "“"],
+  다름: ["diff", "원문과 달라요", "≠"],
+  미확인: ["unknown", "확인 못 함", "?"],
 };
 
 const problems = [];
@@ -53,9 +51,25 @@ const out = (to, html, cls = "") =>
 
 /** `{주장: …}` → 눈에 띄는 "글쓴이 주장" 표시 */
 const CLAIM_OPEN = '<span class="claim"><b class="claim-tag">글쓴이 주장</b> ';
-const claims = (html) => html.replace(/\{주장:\s*([^{}]*)\}/g, (_m, t) => `${CLAIM_OPEN}${t}</span>`);
+const claims = (html) => html
+  .replace(/<code>([^<]{1,22})<\/code>/g, '<code class="nb">$1</code>')
+  .replace(/\{주장:\s*([^{}]*)\}/g, (_m, t) => `${CLAIM_OPEN}${t}</span>`);
 const md = (lines, opts) => claims(renderBlocks(lines, opts));
 const mdInline = (s) => claims(inline(s));
+
+/**
+ * 제목에서 줄이 나뉘면 어색한 곳의 띄어쓰기를 붙여 둬요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에).
+ * 왼쪽 목록은 src/pages/Lesson.tsx 가 같은 규칙으로 붙여요.
+ */
+const NBSP = "\u00a0";
+const glue = (t) => t
+  .replace(/'[^']{1,10}'/g, (m) => m.replace(/ /g, NBSP))
+  .split(" ").map((w, i, all) => w + (i === all.length - 1 ? "" : /^[가-힣]$/.test(w) ? NBSP : " ")).join("");
+const titleHtml = (t) => inline(glue(t));
+
+/** 글자 폭 어림(em). 나뉘지 않는 가장 긴 덩어리가 휴대폰 폭을 넘지 않게 제목 크기를 낮추는 데 써요 */
+const widthEm = (t) => [...t].reduce((w, c) => w + (/[가-힣]/.test(c) ? 0.95 : /[A-Z0-9]/.test(c) ? 0.7 : /[a-z]/.test(c) ? 0.58 : 0.35), 0);
+const longestEm = (t) => Math.max(...glue(t).split(" ").map(widthEm)).toFixed(1);
 
 /** 글이 올라온 시각(UTC) → 한국 날짜 */
 function kstDate(iso) {
@@ -91,6 +105,7 @@ function loadNotes(groups) {
       const sec = sections.find((x) => x.title === s);
       if (!sec || !nonBlank(sec.lines)) bad(`"## ${s}" 칸이 없거나 비어 있어요`);
     }
+    if (meta.id && !canDraw(meta.id)) bad(`id ${meta.id}를 선 글자로 그릴 수 없어요. 대문자 하나와 숫자로 적거나 scripts/lib/draft-glyphs.mjs 에 글자를 더해 주세요`);
     if (meta.group && !groupIds.has(meta.group)) bad(`묶음 ${meta.group}이 groups.json에 없어요`);
     if (meta.posted && Number.isNaN(Date.parse(meta.posted))) bad(`posted 날짜를 읽지 못했어요: ${meta.posted}`);
     const primary = (Array.isArray(meta.primary) ? meta.primary : []).map((p) => {
@@ -118,17 +133,18 @@ function splitSub(lines) {
   return { lead, subs };
 }
 
-function cardsHtml(lines) {
+function pointsHtml(lines) {
   const { lead, subs } = splitSub(lines);
-  return `${nonBlank(lead) ? `<div class="md">${md(lead)}</div>` : ""}
-<ol class="cards">${subs.map((s, i) => `<li class="card"><div class="card-head"><span class="card-num">${String(i + 1).padStart(2, "0")}</span><h3>${mdInline(s.title)}</h3></div>
-<div class="md">${md(s.lines)}</div></li>`).join("\n")}</ol>`;
+  return `${nonBlank(lead) ? `<div class="pad md">${md(lead)}</div>` : ""}
+<ol class="pts">${subs.map((s, i) => `<li><span class="no">${String(i + 1).padStart(2, "0")}</span><div><h3>${claims(titleHtml(s.title))}</h3>
+<div class="md">${md(s.lines)}</div></div></li>`).join("\n")}</ol>`;
 }
 
 function factsHtml(lines, n) {
   const first = lines.findIndex((l) => LIST_RE.test(l));
   if (first < 0) { problems.push(`${n.file}: "사실과 주장"은 "- [확인] …" 목록이어야 해요`); return ""; }
   const list = collectList(lines, first);
+  const count = new Map();
   const items = list.items.map((b) => {
     const m = b[0].match(/^\[([^\]]+)\]\s*(.*)$/);
     const v = m && VERDICTS[m[1]];
@@ -136,9 +152,11 @@ function factsHtml(lines, n) {
       problems.push(`${n.file}: "사실과 주장" 항목 앞에 ${Object.keys(VERDICTS).map((k) => `[${k}]`).join(" ")} 중 하나가 필요해요: ${b[0]}`);
       return "";
     }
-    return `<li class="fact fact-${v[0]}"><span class="fact-tag">${v[1]}</span><div class="md">${claims(renderItem([m[2], ...b.slice(1)]))}</div></li>`;
+    count.set(v, (count.get(v) || 0) + 1);
+    return `<li><span class="stamp s-${v[0]}"><i aria-hidden="true">${v[2]}</i>${v[1]}</span><div class="md">${claims(renderItem([m[2], ...b.slice(1)]))}</div></li>`;
   });
-  return `${nonBlank(lines.slice(0, first)) ? `<div class="md">${md(lines.slice(0, first))}</div>` : ""}
+  return `${nonBlank(lines.slice(0, first)) ? `<div class="pad md">${md(lines.slice(0, first))}</div>` : ""}
+<p class="tally">${Object.values(VERDICTS).filter((v) => count.has(v)).map((v) => `<span>${v[1]} <b>${count.get(v)}</b></span>`).join("")}</p>
 <ul class="facts">${items.join("\n")}</ul>`;
 }
 
@@ -157,33 +175,34 @@ function quizHtml(n) {
     const opts = it.body.map((l) => l.match(OPT_RE)).filter(Boolean);
     const qLines = it.body.filter((l) => !OPT_RE.test(l));
     const ans = a.items[k].body;
-    const head = `<p class="qq"><span class="qn">Q${it.num}</span><span>${claims(renderBlocks(qLines, { tight: true }))}</span></p>`;
+    const head = `<span class="no">Q${it.num}</span><div><div class="qq">${md(qLines, { tight: true })}</div>`;
     if (!opts.length) {
       const body = [ans[0].replace(/^예시 답\s*:\s*/, ""), ...ans.slice(1)];
       return `<li class="q">${head}
-  <details class="ans"><summary>예시 답 보기</summary><div class="md">${md(body)}</div></details></li>`;
+  <details class="ans"><summary>예시 답 보기</summary><div class="md">${md(body)}</div></details></div></li>`;
     }
     const m = ans[0].match(/^\(([a-h])\)\.?\s+(.*)$/);
     const right = m ? opts.findIndex((o) => o[1] === m[1]) : -1;
     if (right < 0) { problems.push(`${n.file} ${it.num}번: 정답은 "(b). 해설" 형식이고 보기 안에 있어야 해요`); return ""; }
     return `<li class="q" data-answer="${right}">${head}
   <div class="opts">${opts.map((o) => `<button class="opt" type="button"><span class="opt-k">${o[1]}</span><span>${mdInline(o[2])}</span></button>`).join("")}</div>
-  <div class="why md" aria-live="polite" hidden><p class="why-h"></p>${md([m[2], ...ans.slice(1)])}</div></li>`;
+  <div class="why md" aria-live="polite" hidden><p class="why-h"></p>${md([m[2], ...ans.slice(1)])}</div></div></li>`;
   });
-  return `<p class="quiz-hint">${items.length}문항 · 보기를 누르면 바로 채점돼요. 서술형은 먼저 생각해 본 뒤 예시 답을 펼쳐 보세요.</p>
+  return `<p class="hint">${items.length}문항 · 보기를 누르면 바로 채점돼요. 서술형은 먼저 생각해 본 뒤 예시 답을 펼쳐 보세요.</p>
 <ol class="quiz">${items.join("\n")}</ol>`;
 }
 
+/** 본문 띠: 왼쪽에 칸 제목, 오른쪽에 내용 */
+const band = (id, title, inner) => `<section class="band" id="${id}" aria-labelledby="${id}-h">
+  <div class="rail"><h2 id="${id}-h">${inline(title)}</h2></div>
+  <div class="body">${inner}</div>
+</section>`;
+
 function sectionHtml(s, n) {
-  const id = slugId(s.title);
-  const inner = s.title === "핵심 정리" ? cardsHtml(s.lines)
+  return band(slugId(s.title), s.title, s.title === "핵심 정리" ? pointsHtml(s.lines)
     : s.title === "사실과 주장" ? factsHtml(s.lines, n)
     : s.title === "확인 문제" ? quizHtml(n)
-    : `<div class="md boxed">${md(s.lines)}</div>`;
-  return `<section class="sec" id="${id}" aria-labelledby="${id}-h">
-  <h2 id="${id}-h"><span class="sec-icon" aria-hidden="true">${ICONS[s.title] || "#"}</span>${inline(s.title)}</h2>
-  ${inner}
-</section>`;
+    : `<div class="pad md">${md(s.lines)}</div>`);
 }
 
 // ---------------------------------------------------------------- 페이지
@@ -199,8 +218,7 @@ function page({ title, description, body, count = 0 }) {
 <title>${esc(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="../cs329z/cs329z.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="x-reading.css">
 </head>
 <body${count ? ` data-total="${count}"` : ""}>
@@ -212,103 +230,92 @@ ${body}
 `;
 }
 
-const topbar = (right) => `<header class="topbar">
-  <div class="wrap">
-    ${link(homeHref, `<span class="tb-dot" aria-hidden="true"></span><span class="tb-name">X에서 고른 글</span>`, "tb-brand")}
-    <span class="tb-flag">읽기 노트</span>
-    <span class="tb-right">${right}</span>
-  </div>
-</header>`;
+const label = (k, v) => `<span class="k">${k}</span><span class="v">${v}</span>`;
+const cell = (k, v) => `<div class="cell">${label(k, v)}</div>`;
+const corners = '<i class="cr tl"></i><i class="cr tr"></i><i class="cr bl"></i><i class="cr br"></i>';
+const SITE = "X에서 고른 글";
+/** 선으로 그린 "X에서 고른 글" 판. 넓은 화면은 한 줄, 휴대폰은 두 줄 */
+const wordPlate = (tag) => `<${tag} class="plate plate-word"><span class="vh">${SITE}</span><span class="one">${draftTitle([SITE])}</span><span class="two">${draftTitle(["X에서", "고른 글"], { H: 132, lead: 30 })}</span>${corners}</${tag}>`;
 
-const foot = (extra = "") => `<footer class="foot" role="contentinfo">
-  <div class="wrap">
-    ${extra}
-    <p class="disc"><b>개인 학습용 정리 노트</b></p>
-    <p class="disc-sub">원문을 읽고 우리말로 다시 정리했어요. 글쓴이나 소개된 회사가 만들거나 검토한 자료가 아니에요. 원문의 그림과 영상은 싣지 않고 링크만 걸었고, 기준은 언제나 원문이에요.</p>
-    <p class="foot-brand">${link(homeHref, "X에서 고른 글")} <span aria-hidden="true">·</span> mystudy</p>
-  </div>
+const foot = () => `<footer class="foot">
+  <p><b>개인 학습용 정리 노트</b>원문을 읽고 우리말로 다시 정리했어요. 글쓴이나 소개된 회사가 만들거나 검토한 자료가 아니에요. 원문의 그림과 영상은 싣지 않고 링크만 걸었고, 기준은 언제나 원문이에요.</p>
+  <div class="foot-links">${link(homeHref, SITE)}${link("/", "mystudy")}</div>
 </footer>`;
+
+/** 원문과 1차 자료 칸. 한 줄에 많아야 4개이고, 마지막 칸이 남는 자리를 채워요 */
+function sourcesHtml(n) {
+  const cells = [[n.meta.url, label("원문 글", `X ${esc(n.meta.handle)}`)], ...n.primary.map((p) => [p.url, label("1차 자료", esc(p.label))])];
+  const cols = cells.length <= 4 ? cells.length : cells.length % 4 && cells.length % 3 === 0 ? 3 : 4;
+  const last = (cols - (cells.length % cols)) % cols + 1;
+  return `<div class="src" style="--cols:${cols};--last:${last}">${cells.map(([url, html]) => out(url, html, "cell go")).join("")}</div>`;
+}
 
 function renderNote(n, i, notes, group) {
   const m = n.meta;
   const skip = new Set(["출처", "정답과 해설"]);
   const body = n.sections.filter((s) => !skip.has(s.title));
   const sources = n.sections.find((s) => s.title === "출처");
+  const mates = notes.filter((x) => x.meta.group === group.id);
   /** 본문에 {주장: …} 표시가 있을 때만 표시 설명을 붙여요 */
   const marked = [n.pre, ...body.map((s) => s.lines)].some((ls) => ls.some((l) => l.includes("{주장:")));
-  const navCard = (x, dir) => {
-    const label = dir === "prev" ? "← 이전 글" : "다음 글 →";
-    return x
-      ? link(href(x.slug), `<span class="nv-dir">${label}</span><span class="nv-id">${esc(x.meta.id)}</span><span class="nv-t">${inline(x.meta.title)}</span>`, `nv nv-${dir}`)
-      : link(homeHref, `<span class="nv-dir">${label.replace(/이전 글|다음 글/, "목록")}</span><span class="nv-t">전체 글 보기</span>`, `nv nv-${dir}`);
-  };
-  const html = `${topbar(`<span class="mono">${esc(m.id)}</span>`)}
-<section class="hero">
-  <div class="wrap">
-    <p class="kicker"><span>묶음 ${esc(group.id)}</span><span>${esc(group.title)}</span></p>
-    <div class="hero-row">
-      <span class="hero-num" aria-hidden="true">${esc(m.id)}</span>
-      <div>
-        <h1>${inline(m.title)}</h1>
-        <p class="hero-meta"><span>${esc(m.author)} (${esc(m.handle)})</span><i aria-hidden="true">·</i><span>${kstDate(m.posted)} 글</span></p>
-      </div>
-    </div>
-  </div>
-  <div class="waves" aria-hidden="true"></div>
+  const navCell = (x, dir) => (x
+    ? link(href(x.slug), `<span class="k">${dir} ${esc(x.meta.id)}</span><span class="t">${titleHtml(x.meta.title)}</span>`, "cell go")
+    : link(homeHref, '<span class="k">목록</span><span class="t">전체 글 보기</span>', "cell go"));
+  const html = `<div class="cells head">${cell("글", esc(m.id))}${cell(`묶음 ${esc(group.id)}`, esc(group.title))}${cell("글쓴이", `${esc(m.author)} (${esc(m.handle)})`)}${cell("글 날짜", kstDate(m.posted))}</div>
+<header class="title">
+  <div class="plate plate-no">${draftNumber(m.id)}<ol class="pos" aria-label="묶음 ${esc(group.id)} ${mates.length}편 가운데 ${mates.indexOf(n) + 1}번째">${mates.map((x) => `<li${x === n ? ' class="on"' : ""}>${esc(x.meta.id)}</li>`).join("")}</ol>${corners}</div>
+  <h1 style="--em:${longestEm(m.title)}">${titleHtml(m.title)}</h1>
+</header>
+${sourcesHtml(n)}
+<nav class="jump" aria-label="이 글의 차례">${body.map((s) => `<a href="#${slugId(s.title)}">${esc(s.title)}</a>`).join("")}</nav>
+<main>
+<section class="intro" aria-label="글 소개">
+  <div class="lede md">${nonBlank(n.pre) ? md(n.pre) : `<p>${mdInline(m.summary)}</p>`}</div>
+  <p class="legend">본문은 원문과 1차 자료의 설명을 정리한 것이라, 모두 확인된 사실은 아니에요. 무엇을 확인했는지는 <a href="#${slugId("사실과 주장")}">사실과 주장</a> 칸에 나눠 적었어요.${marked ? ` 본문에서 <b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 특히 글쓴이의 말로만 알 수 있는 숫자, 경험, 생각이에요.` : ""} 자료는 ${esc(m.checked)}에 봤어요.</p>
 </section>
-<section class="stage" aria-label="원문과 1차 자료">
-  <div class="wrap">
-    <div class="src-row">${out(m.url, `<b>원문 글</b><span>X ${esc(m.handle)}</span>`, "src-chip is-origin")}${n.primary.map((p) => out(p.url, `<b>${esc(p.label)}</b><span>확인한 1차 자료</span>`, "src-chip")).join("")}</div>
-  </div>
-</section>
-<nav class="jump" aria-label="이 글의 차례"><div class="wrap">${body.map((s) => `<a href="#${slugId(s.title)}">${esc(s.title)}</a>`).join("")}</div></nav>
-<main class="note">
-  <div class="wrap">
-    <div class="lede md">${nonBlank(n.pre) ? md(n.pre) : `<p>${mdInline(m.summary)}</p>`}</div>
-    <p class="legend">본문은 원문과 1차 자료의 설명을 정리한 것이라, 모두 확인된 사실은 아니에요. 무엇을 확인했는지는 <a href="#${slugId("사실과 주장")}">사실과 주장</a> 칸에 나눠 적었어요.${marked ? ` 본문에서 <b class="claim-tag">글쓴이 주장</b> 표시가 붙은 문장은 특히 글쓴이의 말로만 알 수 있는 숫자, 경험, 생각이에요.` : ""} 자료는 ${esc(m.checked)}에 봤어요.</p>
-    ${body.map((s) => sectionHtml(s, n)).join("\n")}
-  </div>
+${body.map((s) => sectionHtml(s, n)).join("\n")}
 </main>
-<section class="finish" aria-label="마무리">
-  <div class="wrap">
-    <label class="done-box"><input type="checkbox" data-done="${esc(m.id)}"><span class="box" aria-hidden="true"></span><span><b>${esc(m.id)} 읽었어요</b><small>이 브라우저에만 저장돼요</small></span></label>
-    <div class="nv-row">${navCard(notes[i - 1], "prev")}${navCard(notes[i + 1], "next")}</div>
-  </div>
-</section>
-${foot(`<div class="sources"><h2>출처</h2><div class="md">${md(sources.lines)}</div></div>`)}`;
+<label class="tick"><input type="checkbox" data-done="${esc(m.id)}"><span class="box" aria-hidden="true"></span><span><b>${esc(m.id)} 읽었어요</b><small>이 브라우저에만 저장돼요</small></span></label>
+${band("출처", "출처", `<div class="pad md src-list">${md(sources.lines)}</div>`)}
+<nav class="cells step" aria-label="앞뒤 글">${navCell(notes[i - 1], "이전 글")}${navCell(notes[i + 1], "다음 글")}</nav>
+${link(homeHref, wordPlate("span"), "endword")}
+${foot()}`;
   return page({ title: `${m.id} · ${m.title}`, description: m.summary, body: html });
+}
+
+/** 진도 자. 글마다 눈금 하나, 묶음이 여럿이면 묶음이 시작되는 눈금을 길게 하고 기호를 붙여요 */
+function rulerHtml(groups, notes) {
+  const total = notes.length;
+  const pct = (i) => `${+((i / total) * 100).toFixed(3)}%`;
+  const starts = groups.map((g) => [g.id, notes.findIndex((n) => n.meta.group === g.id)]);
+  const tick = (x, h) => `<line x1="${x}" x2="${x}" y1="${22 - h}" y2="22"/>`;
+  const long = new Set(groups.length > 1 ? starts.map((s) => s[1]) : notes.map((_n, i) => i));
+  const small = total > 10 ? [] : notes.flatMap((_n, i) => [0.25, 0.5, 0.75].map((d) => tick(pct(i + d), 7)));
+  return `<div class="ruler"><svg aria-hidden="true">${notes.map((_n, i) => tick(pct(i), long.has(i) ? 22 : 12)).join("")}${small.join("")}</svg><i data-progress-bar style="width:0%"></i></div>${groups.length > 1
+    ? `<div class="ruler-ids" aria-hidden="true">${starts.map(([id, i]) => `<span style="left:${pct(i)}">${esc(id)}</span>`).join("")}</div>` : ""}`;
 }
 
 function renderHome(groups, notes) {
   const overview = readFileSync(join(courseDir, "overview.md"), "utf8").split("\n");
-  const html = `${topbar(`<a href="/" target="_top">mystudy</a>`)}
-<section class="hero hero-home">
-  <div class="wrap">
-    <p class="kicker"><span>X 북마크</span><span>우리말 읽기 노트</span></p>
-    <h1 class="home-title">X에서 고른 글</h1>
-    <p class="home-sub">저장만 해 둔 글을 끝까지 읽고, 1차 자료와 견줘 정리했어요</p>
-    <div class="progress" aria-live="polite">
-      <div class="progress-top"><span>읽은 글</span><span><b data-progress-count>0</b> / ${notes.length}</span></div>
-      <div class="bar"><i data-progress-bar style="width:0%"></i></div>
-    </div>
-  </div>
-  <div class="waves" aria-hidden="true"></div>
-</section>
-<main class="note home-note">
-  <div class="wrap">
-    <div class="md boxed">${md(overview)}</div>
-    ${groups.length > 1 ? `<p class="group-jump">${groups.map((g) => `<a href="#g-${esc(g.id)}"><b>${esc(g.id)}</b> ${esc(g.title)}</a>`).join("")}</p>` : ""}
-    ${groups.map((g) => {
-      const list = notes.filter((n) => n.meta.group === g.id);
-      return `<section class="sec" id="g-${esc(g.id)}" aria-labelledby="g-${esc(g.id)}-h">
-      <h2 id="g-${esc(g.id)}-h"><span class="sec-icon" aria-hidden="true">${esc(g.id)}</span>${esc(g.title)}<small class="mono">${list.length}편</small></h2>
-      <p class="group-desc">${esc(g.desc)}</p>
-      <ul class="reads">${list.map((n) => `<li>${link(href(n.slug), `<span class="read-id">${esc(n.meta.id)}</span>
-        <span class="read-body"><b>${inline(n.meta.title)}</b><span class="read-sum">${esc(n.meta.summary)}</span><small>${esc(n.meta.author)} · ${kstDate(n.meta.posted)}</small></span>
-        <span class="done-mark" data-done-mark="${esc(n.meta.id)}" aria-hidden="true"></span>`)}</li>`).join("\n")}</ul>
-    </section>`;
-    }).join("\n")}
-  </div>
+  const cut = overview.findIndex((l) => LIST_RE.test(l));
+  const [intro, points] = cut < 0 ? [overview, []] : [overview.slice(0, cut), overview.slice(cut)];
+  const html = `<div class="cells head head-home">${cell("X 북마크", "우리말 읽기 노트")}${cell("묶음", `${groups.length}개`)}${cell("글", `${notes.length}편`)}${link("/", label("전체 주제", "mystudy"), "cell go")}</div>
+${wordPlate("h1")}
+<div class="lead">
+  <p class="say">저장만 해 둔 글을 끝까지 읽고, 1차 자료와 견줘 정리했어요</p>
+  <div class="prog"><p aria-live="polite"><span class="k">읽은 글</span><span class="big"><b data-progress-count>0</b> / ${notes.length}</span></p>${rulerHtml(groups, notes)}</div>
+</div>
+<main>
+${groups.length > 1 ? `<nav class="index" aria-label="묶음">${groups.map((g) => `<a href="#g-${esc(g.id)}"><b>${esc(g.id)}</b><span>${esc(g.title)}</span><small>${notes.filter((n) => n.meta.group === g.id).length}편</small></a>`).join("")}</nav>` : ""}
+${groups.map((g) => {
+    const list = notes.filter((n) => n.meta.group === g.id);
+    return `<section class="grp" id="g-${esc(g.id)}" aria-labelledby="g-${esc(g.id)}-h">
+  <div class="grp-head"><span class="k">묶음 ${esc(g.id)}</span><h2 id="g-${esc(g.id)}-h">${esc(g.title)}</h2><p>${esc(g.desc)}</p></div>
+  <ol class="grid">${list.map((n) => `<li data-done-mark="${esc(n.meta.id)}">${link(href(n.slug), `<span class="num">${draftNumber(n.meta.id, 0.7)}</span><span class="rd">읽었어요</span>
+    <h3><span class="vh">${esc(n.meta.id)} </span>${titleHtml(n.meta.title)}</h3><p>${esc(n.meta.summary)}</p><span class="by">${esc(n.meta.author)}<span>${kstDate(n.meta.posted)}</span></span>`)}</li>`).join("\n")}</ol>
+</section>`;
+  }).join("\n")}
+<section class="ov" aria-label="이 노트를 읽는 법"><div class="md">${md(intro)}</div>${nonBlank(points) ? `<div class="md">${md(points)}</div>` : ""}</section>
 </main>
 ${foot()}`;
   return page({
