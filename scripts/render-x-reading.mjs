@@ -49,22 +49,24 @@ const link = (to, html, cls = "") => `<a href="${to}" target="_top"${cls ? ` cla
 const out = (to, html, cls = "") =>
   `<a href="${esc(to)}" target="_blank" rel="noopener noreferrer"${cls ? ` class="${cls}"` : ""}>${html}</a>`;
 
-/** `{주장: …}` → 눈에 띄는 "글쓴이 주장" 표시 */
-const CLAIM_OPEN = '<span class="claim"><b class="claim-tag">글쓴이 주장</b> ';
+/** `{주장: …}` → 눈에 띄는 "글쓴이 주장" 표시. 표시만 줄 끝에 남지 않게 첫 낱말과 묶어요 */
+const claimHtml = (t) => `<span class="claim">${t.replace(/^([^\s<]*)/, '<span class="nb"><b class="claim-tag">글쓴이 주장</b> $1</span>')}</span>`;
+/** `37%만`, `(책임)을`의 조사가 다음 줄로 혼자 넘어가지 않게 보이지 않는 이음 글자를 넣어요 */
 const claims = (html) => html
+  .replace(/([%)])(?=[가-힣])/g, "$1\u2060")
   .replace(/<code>([^<]{1,22})<\/code>/g, '<code class="nb">$1</code>')
-  .replace(/\{주장:\s*([^{}]*)\}/g, (_m, t) => `${CLAIM_OPEN}${t}</span>`);
+  .replace(/\{주장:\s*([^{}]*)\}/g, (_m, t) => claimHtml(t));
 const md = (lines, opts) => claims(renderBlocks(lines, opts));
 const mdInline = (s) => claims(inline(s));
 
 /**
- * 제목에서 줄이 나뉘면 어색한 곳의 띄어쓰기를 붙여 둬요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에).
+ * 제목에서 줄이 나뉘면 어색한 곳의 띄어쓰기를 붙여 둬요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에), 매인 낱말 앞(쉬는 동안).
  * 왼쪽 목록은 src/pages/Lesson.tsx 가 같은 규칙으로 붙여요.
  */
 const NBSP = "\u00a0";
 const glue = (t) => t
   .replace(/'[^']{1,10}'/g, (m) => m.replace(/ /g, NBSP))
-  .split(" ").map((w, i, all) => w + (i === all.length - 1 ? "" : /^[가-힣]$/.test(w) ? NBSP : " ")).join("");
+  .split(" ").map((w, i, all) => w + (i === all.length - 1 ? "" : /^[가-힣]$/.test(w) || /^(동안|때|것|법)$/.test(all[i + 1]) ? NBSP : " ")).join("");
 const titleHtml = (t) => inline(glue(t));
 
 /** 글자 폭 어림(em). 나뉘지 않는 가장 긴 덩어리가 휴대폰 폭을 넘지 않게 제목 크기를 낮추는 데 써요 */
@@ -247,7 +249,7 @@ function sourcesHtml(n) {
   const cells = [[n.meta.url, label("원문 글", `X ${esc(n.meta.handle)}`)], ...n.primary.map((p) => [p.url, label("1차 자료", esc(p.label))])];
   const cols = cells.length <= 4 ? cells.length : cells.length % 4 && cells.length % 3 === 0 ? 3 : 4;
   const last = (cols - (cells.length % cols)) % cols + 1;
-  return `<div class="src" style="--cols:${cols};--last:${last}">${cells.map(([url, html]) => out(url, html, "cell go")).join("")}</div>`;
+  return `<div class="src" style="--cols:${cols};--last:${last}">${cells.map(([url, html], i) => out(url, html, i % cols ? "cell go" : "cell go row")).join("")}</div>`;
 }
 
 function renderNote(n, i, notes, group) {

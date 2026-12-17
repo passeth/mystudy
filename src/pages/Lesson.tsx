@@ -3,13 +3,13 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useManifest, findTopic } from "../lib/manifest";
 
 /**
- * "X에서 고른 글" 목록에서만 써요. 줄이 나뉘면 어색한 띄어쓰기를 붙여요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에).
+ * "X에서 고른 글" 목록에서만 써요. 줄이 나뉘면 어색한 띄어쓰기를 붙여요: 짧은 따옴표 안('모르는 것'), 한 글자 낱말 뒤(한 번에), 매인 낱말 앞(쉬는 동안).
  * scripts/render-x-reading.mjs 의 glue 와 같은 규칙이에요.
  */
 function keepTogether(title: string): string {
   const words = title.replace(/'[^']{1,10}'/g, (m) => m.replace(/ /g, "\u00a0")).split(" ");
   return words
-    .map((w, i) => w + (i === words.length - 1 ? "" : /^[가-힣]$/.test(w) ? "\u00a0" : " "))
+    .map((w, i) => w + (i === words.length - 1 ? "" : /^[가-힣]$/.test(w) || /^(동안|때|것|법)$/.test(words[i + 1]) ? "\u00a0" : " "))
     .join("");
 }
 
