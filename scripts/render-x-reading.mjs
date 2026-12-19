@@ -246,7 +246,7 @@ const foot = () => `<footer class="foot">
 
 /** 원문과 1차 자료 칸. 한 줄에 많아야 4개이고, 마지막 칸이 남는 자리를 채워요 */
 function sourcesHtml(n) {
-  const cells = [[n.meta.url, label("원문 글", `X ${esc(n.meta.handle)}`)], ...n.primary.map((p) => [p.url, label("1차 자료", esc(p.label))])];
+  const cells = [[n.meta.url, label("원문 글", `${/^https:\/\/(x|twitter)\.com\//.test(n.meta.url) ? "X " : ""}${esc(n.meta.handle)}`)], ...n.primary.map((p) => [p.url, label("1차 자료", esc(p.label))])];
   const cols = cells.length <= 4 ? cells.length : cells.length % 4 && cells.length % 3 === 0 ? 3 : 4;
   const last = (cols - (cells.length % cols)) % cols + 1;
   return `<div class="src" style="--cols:${cols};--last:${last}">${cells.map(([url, html], i) => out(url, html, i % cols ? "cell go" : "cell go row")).join("")}</div>`;
